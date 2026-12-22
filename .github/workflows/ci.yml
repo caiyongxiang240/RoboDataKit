@@ -58,7 +58,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install package and test dependencies
         run: |
-          python -m pip install '.[analysis,curate,dev]'
+          python -m pip install '.[analysis,curate,convert,dev]'
           if [ "${{ matrix.python }}" = "3.12" ]; then
             sudo apt-get update -qq
             sudo apt-get install -y libosmesa6 libglfw3
@@ -68,6 +68,13 @@ jobs:
           python -m pip check
       - name: Run regression suite
         run: python -m unittest discover -s tests
+      - name: Convert a two-camera recording and verify both directions
+        run: |
+          python examples/make_conversion_demo.py lab11
+          robodatakit convert lab11/source.h5 --mapping lab11/mapping.json --to lerobot --output lab11/robot --report lab11/out.json
+          robodatakit check lab11/robot
+          robodatakit convert lab11/robot --to hdf5 --output lab11/aligned.h5
+          robodatakit verify-conversion lab11/source.h5 lab11/aligned.h5 --mapping lab11/mapping.json
       - name: Exercise the installed CLI with synthetic data
         run: |
           python examples/make_curation_demo.py lab08
