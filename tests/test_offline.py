@@ -130,6 +130,20 @@ class PhysicalBaseline(unittest.TestCase):
         }
         export_subsets(root, self.out, report)
 
+    def test_future_state_is_not_a_training_input(self):
+        from robodatakit.convert_lerobot import META
+
+        split = self.out / "train"
+        (split / META).write_text("{}")
+        path = split / MAP
+        table = pq.read_table(path)
+        times = table["source_timestamp"].to_numpy()
+        pq.write_table(table.append_column("state_time", pa.array(times - 0.01)), path)
+        OfflineLearner().run(self.out)
+        pq.write_table(table.append_column("state_time", pa.array(times + 0.01)), path)
+        with self.assertRaisesRegex(ValueError, "future state"):
+            OfflineLearner().run(self.out)
+
     def test_training_only_scaling_and_clipping(self):
         learner = OfflineLearner(policy=ClipPolicy(), samples=256)
         metrics = learner.run(self.out)
