@@ -1,0 +1,25 @@
+# 版本记录
+
+## 1.0.0
+
+- 新增 `vision-prepare`、`grasp-demo`、`vision-train` 和 `vision-eval`，保留早期命令及模型格式。视觉检查点独立存储，仅支持推理和复评。
+- 图像采样同时检查重编码后的 PTS 和上次导出保存的相机源时钟，阻止未来画面进入当前观测。对应回归测试见 `tests/test_vision_data.py`。
+- 增加共享视觉编码器、相机顺序校验、状态查询注意力、视觉 ACT 与条件扩散。双路示教和闭环回放可在自包含 HTML 查看。
+- 新增 MuJoCo 笛卡尔平行夹爪、接触和连续抬升判据、配对场景、Wilson 区间、动作时序集成实验。
+- 原路线中的 HDF5、RLDS、ROS 2 转换和 VLM 语义标注仍待实现。见 `ROADMAP.md`。
+
+## 0.9.0
+
+- 引入可选 PyTorch 训练依赖，以及 `train`、`benchmark`、`evaluate` 三个命令。支持 MLP、Transformer、ACT 风格 CVAE 与条件扩散四种状态模型。
+- 增加轨迹内窗口、有效动作掩码、三种序列采样方式、配对随机种子、检查点复评及续训。`load_policy` 可加载完整动作块与单步策略。
+- 增加二维到达任务、目标位置偏移实验、固定预算数据对照和 SO-101 保持当前关节指令基线。提供离线交互报告与 JSON、JSONL。
+- 修复加载导出数据时没有复核机器人类型与跨分区相同数值轨迹的问题。见 `tests.test_training.Training.test_identical_stream_or_wrong_robot_after_export_rejected`。
+- 将 CPU 训练、断点续训与复评加入 Python 3.12 的 GitHub Actions 任务。保留不安装 PyTorch 的 3.11 测试路径。
+
+## 0.8.0
+
+- 新增 `curate` 命令、固定尺度的数值近重复分组、同源与采集会话隔离、训练池内去重及六种预算选样方法。
+- 修正首版划分算法优先选择大组导致验证集重复样本偏多的问题。回归用例为 `tests.test_curate_select.Curation.test_groups_do_not_pack_duplicates_into_validation`。
+- 分别生成可独立读取的训练、验证目录。支持数值表与多相机视频，保留原始轨迹和帧的来源映射。
+- 新增可替换的离线模型、动作策略和经验回放，复制时保留配置并清空训练状态。测试覆盖默认设置与自定义嵌套参数。
+- 引入 GitHub Actions、Ruff 和 PR、缺陷反馈模板。v0.7 及更早的 CLI 命令仍可使用。

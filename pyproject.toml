@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robodatakit"
+version = "1.0.0"
+description = "Check, review, clean, score, analyze, curate and learn from LeRobot v3 trajectories offline"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyarrow>=16", "numpy>=1.23"]
+
+[project.optional-dependencies]
+vision = ["torch>=2.6,<3", "torchvision>=0.21", "pandas>=2","av>=12","Pillow>=10.1"]
+sim = ["mujoco>=3.3.7,<4", "Pillow>=10.1"]
+train = ["torch>=2.6,<3", "pandas>=2"]
+curate = ["pandas>=2", "scipy>=1.9", "scikit-learn>=1.3,<1.8", "av>=12", "Pillow>=10.1"]
+dev = ["ruff==0.11.12"]
+analysis = ["pandas>=2", "scipy>=1.9", "scikit-learn>=1.3,<1.8", "umap-learn>=0.5.7,<0.6"]
+replay = ["av>=12", "Pillow>=10.1"]
+score = ["av>=12", "Pillow>=10.1"]
+clean = ["av>=12", "Pillow>=10.1", "pandas>=2"]
+
+[project.scripts]
+robodatakit = "robodatakit.cli:main"
+
+[tool.setuptools]
+packages = ["robodatakit"]
+
+[tool.setuptools.package-data]
+robodatakit = ["vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
+
+
+[tool.ruff]
+line-length = 105
+target-version = "py39"
+extend-exclude = ["build", "dist", "*.egg-info"]
