@@ -13,7 +13,7 @@
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[analysis,curate,dev,train,vision,sim]'
+python -m pip install -e '.[analysis,curate,convert,dev,train,vision,sim]'
 python -m pip check
 python -m unittest tests.test_curate_split -v
 python -m unittest discover -s tests
@@ -39,6 +39,10 @@ robodatakit check subsets/validation
 ```
 
 打开 `check08.html`，核对 `subsets/curation.json` 中的训练预算、验证集和两次泄漏审计。验证集 ID 应与 `features.fit_ids` 无交集。若改动影响视频或 LeRobot 读取，请补充对应的回放或加载结果，并注明测试数据来源。
+
+## 转换模块回归
+
+运行 `python -m unittest discover -s tests -p 'test_conversion*.py' -v`。用[双相机示例](CONVERSION.md)复核两种选帧策略，检查时间偏差的方向、未选帧数和逐像素回读。新增输入格式时，请给出已知正确的源帧序列，并用一个损坏的副本验证错误定位。
 
 ## 训练模块回归
 
