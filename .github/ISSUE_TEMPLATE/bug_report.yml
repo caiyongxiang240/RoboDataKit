@@ -1,0 +1,36 @@
+name: 缺陷报告
+description: 提供最小复现步骤，帮助维护者定位问题并补充回归测试
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请优先使用 examples 中的合成数据复现。请移除访问令牌、私人路径和未授权的数据或视频。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写 RoboDataKit 版本或提交号、Python 版本、操作系统，涉及视频时附上 PyAV 版本，仿真请附 MuJoCo 版本与渲染后端。
+      placeholder: RoboDataKit 1.0.0 / Python 3.12 / Ubuntu
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现步骤
+      description: 包括数据生成方式、命令、配置差异和随机种子。尽量给出可复制执行的命令。
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 附上退出码、脱敏后的错误日志或报告中异常的字段。
+    validations:
+      required: true
