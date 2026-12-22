@@ -1,0 +1,561 @@
+{
+  "schema": "robodatakit.review/1",
+  "run_id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc",
+  "episode": 1,
+  "config": {
+    "max_speed": [
+      193,
+      165,
+      130,
+      115,
+      75,
+      145
+    ],
+    "max_acceleration": [
+      1700,
+      1800,
+      1400,
+      1300,
+      700,
+      2100
+    ],
+    "max_action_step": [
+      7.15,
+      5.6,
+      4.4,
+      5,
+      3,
+      7.2
+    ],
+    "idle_speed": 0.15,
+    "idle_range": 0.09,
+    "idle_seconds": 0.55
+  },
+  "exported_at": "2026-12-22T17:07:04.657Z",
+  "events": [
+    {
+      "rule": "stationary_segment",
+      "detail": "low motion for 0.833333s",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 0,
+      "slot": 0,
+      "end_frame": 25,
+      "start_s": 0,
+      "end_s": 0.8333333134651184,
+      "duration_s": 0.8333333134651184,
+      "axes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "span": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:0:25:stationary_segment",
+      "end_slot": 25,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09
+      ],
+      "axis_names": [
+        "shoulder_pan.pos",
+        "shoulder_lift.pos",
+        "elbow_flex.pos",
+        "wrist_flex.pos",
+        "wrist_roll.pos",
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:03.693Z"
+      }
+    },
+    {
+      "rule": "action_jump",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 42,
+      "slot": 42,
+      "dt_s": 0.03333330154418945,
+      "time_s": 1.399999976158142,
+      "axes": [
+        1,
+        2
+      ],
+      "values": [
+        5.726318359375,
+        -4.46063232421875
+      ],
+      "limits": [
+        5.6,
+        4.4
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:42:42:action_jump",
+      "end_slot": 42,
+      "end_frame": 42,
+      "start_s": 1.399999976158142,
+      "end_s": 1.399999976158142,
+      "axis_names": [
+        "shoulder_lift.pos",
+        "elbow_flex.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:03.775Z"
+      }
+    },
+    {
+      "rule": "joint_speed",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 49,
+      "slot": 49,
+      "dt_s": 0.03333330154418945,
+      "time_s": 1.6333333253860474,
+      "axes": [
+        1
+      ],
+      "values": [
+        168.34194978899936
+      ],
+      "limits": [
+        165
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:49:49:joint_speed",
+      "end_slot": 49,
+      "end_frame": 49,
+      "start_s": 1.6333333253860474,
+      "end_s": 1.6333333253860474,
+      "axis_names": [
+        "shoulder_lift.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:03.857Z"
+      }
+    },
+    {
+      "rule": "action_jump",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 122,
+      "slot": 122,
+      "dt_s": 0.03333330154418945,
+      "time_s": 4.066666603088379,
+      "axes": [
+        5
+      ],
+      "values": [
+        -8.578052520751953
+      ],
+      "limits": [
+        7.2
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:122:122:action_jump",
+      "end_slot": 122,
+      "end_frame": 122,
+      "start_s": 4.066666603088379,
+      "end_s": 4.066666603088379,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:03.941Z"
+      }
+    },
+    {
+      "rule": "joint_speed",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 125,
+      "slot": 125,
+      "dt_s": 0.03333330154418945,
+      "time_s": 4.166666507720947,
+      "axes": [
+        5
+      ],
+      "values": [
+        -151.0068521564981
+      ],
+      "limits": [
+        145
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:125:125:joint_speed",
+      "end_slot": 125,
+      "end_frame": 125,
+      "start_s": 4.166666507720947,
+      "end_s": 4.166666507720947,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "confirmed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.025Z"
+      }
+    },
+    {
+      "rule": "joint_acceleration",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 126,
+      "slot": 126,
+      "left_dt_s": 0.03333330154418945,
+      "right_dt_s": 0.03333330154418945,
+      "time_s": 4.199999809265137,
+      "axes": [
+        5
+      ],
+      "values": [
+        3382.556548223372
+      ],
+      "limits": [
+        2100
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:126:126:joint_acceleration",
+      "end_slot": 126,
+      "end_frame": 126,
+      "start_s": 4.199999809265137,
+      "end_s": 4.199999809265137,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "confirmed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.091Z"
+      }
+    },
+    {
+      "rule": "joint_speed",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 126,
+      "slot": 126,
+      "dt_s": 0.03333330154418945,
+      "time_s": 4.199999809265137,
+      "axes": [
+        5
+      ],
+      "values": [
+        -159.06055360846864
+      ],
+      "limits": [
+        145
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:126:126:joint_speed",
+      "end_slot": 126,
+      "end_frame": 126,
+      "start_s": 4.199999809265137,
+      "end_s": 4.199999809265137,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "confirmed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.158Z"
+      }
+    },
+    {
+      "rule": "action_jump",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 196,
+      "slot": 196,
+      "dt_s": 0.03333330154418945,
+      "time_s": 6.5333333015441895,
+      "axes": [
+        5
+      ],
+      "values": [
+        -7.650695443153381
+      ],
+      "limits": [
+        7.2
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:196:196:action_jump",
+      "end_slot": 196,
+      "end_frame": 196,
+      "start_s": 6.5333333015441895,
+      "end_s": 6.5333333015441895,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.225Z"
+      }
+    },
+    {
+      "rule": "joint_acceleration",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 200,
+      "slot": 200,
+      "left_dt_s": 0.03333330154418945,
+      "right_dt_s": 0.03333330154418945,
+      "time_s": 6.666666507720947,
+      "axes": [
+        5
+      ],
+      "values": [
+        2295.3062444785114
+      ],
+      "limits": [
+        2100
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:200:200:joint_acceleration",
+      "end_slot": 200,
+      "end_frame": 200,
+      "start_s": 6.666666507720947,
+      "end_s": 6.666666507720947,
+      "axis_names": [
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.291Z"
+      }
+    },
+    {
+      "rule": "action_jump",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 201,
+      "slot": 201,
+      "dt_s": 0.03333330154418945,
+      "time_s": 6.699999809265137,
+      "axes": [
+        0
+      ],
+      "values": [
+        -7.205883026123047
+      ],
+      "limits": [
+        7.15
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:201:201:action_jump",
+      "end_slot": 201,
+      "end_frame": 201,
+      "start_s": 6.699999809265137,
+      "end_s": 6.699999809265137,
+      "axis_names": [
+        "shoulder_pan.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.358Z"
+      }
+    },
+    {
+      "rule": "joint_speed",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 206,
+      "slot": 206,
+      "dt_s": 0.03333330154418945,
+      "time_s": 6.866666793823242,
+      "axes": [
+        0
+      ],
+      "values": [
+        -194.01210213861668
+      ],
+      "limits": [
+        193
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:206:206:joint_speed",
+      "end_slot": 206,
+      "end_frame": 206,
+      "start_s": 6.866666793823242,
+      "end_s": 6.866666793823242,
+      "axis_names": [
+        "shoulder_pan.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.425Z"
+      }
+    },
+    {
+      "rule": "joint_acceleration",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 211,
+      "slot": 211,
+      "left_dt_s": 0.03333330154418945,
+      "right_dt_s": 0.03333330154418945,
+      "time_s": 7.0333333015441895,
+      "axes": [
+        0
+      ],
+      "values": [
+        1724.5529643099633
+      ],
+      "limits": [
+        1700
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:211:211:joint_acceleration",
+      "end_slot": 211,
+      "end_frame": 211,
+      "start_s": 7.0333333015441895,
+      "end_s": 7.0333333015441895,
+      "axis_names": [
+        "shoulder_pan.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.491Z"
+      }
+    },
+    {
+      "rule": "joint_acceleration",
+      "detail": "absolute value above configured limit",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 232,
+      "slot": 232,
+      "left_dt_s": 0.03333330154418945,
+      "right_dt_s": 0.033333778381347656,
+      "time_s": 7.733333110809326,
+      "axes": [
+        1
+      ],
+      "values": [
+        1809.0494095590525
+      ],
+      "limits": [
+        1800
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:232:232:joint_acceleration",
+      "end_slot": 232,
+      "end_frame": 232,
+      "start_s": 7.733333110809326,
+      "end_s": 7.733333110809326,
+      "axis_names": [
+        "shoulder_lift.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.558Z"
+      }
+    },
+    {
+      "rule": "stationary_segment",
+      "detail": "low motion for 0.733333s",
+      "warn": true,
+      "file": "data/chunk-000/file-000.parquet",
+      "episode": 1,
+      "frame": 243,
+      "slot": 243,
+      "end_frame": 265,
+      "start_s": 8.100000381469727,
+      "end_s": 8.833333015441895,
+      "duration_s": 0.733332633972168,
+      "axes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "span": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "51e41daee920012a678988b52abc0b9597358e78a8d5e6771475285e0146d7cc:1:243:265:stationary_segment",
+      "end_slot": 265,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09
+      ],
+      "axis_names": [
+        "shoulder_pan.pos",
+        "shoulder_lift.pos",
+        "elbow_flex.pos",
+        "wrist_flex.pos",
+        "wrist_roll.pos",
+        "gripper.pos"
+      ],
+      "review": {
+        "status": "dismissed",
+        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "updated_at": "2026-12-22T17:07:04.624Z"
+      }
+    }
+  ]
+}

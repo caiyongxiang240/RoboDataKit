@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "format": "v3.0",
+  "fps": 30,
+  "interval_tolerance": 0.2,
+  "episodes_seen": 50,
+  "rows_read": 11939,
+  "errors": 0,
+  "warnings": 0,
+  "counts": {},
+  "examples": [],
+  "max_examples_per_rule": 10,
+  "scope": "metadata and numeric frame tables",
+  "unchecked": [
+    "video",
+    "cross_modal_sync",
+    "task_labels",
+    "physical_plausibility"
+  ],
+  "trajectory": {
+    "config": {},
+    "axis_names": {
+      "observation.state": [
+        "shoulder_pan.pos",
+        "shoulder_lift.pos",
+        "elbow_flex.pos",
+        "wrist_flex.pos",
+        "wrist_roll.pos",
+        "gripper.pos"
+      ],
+      "action": [
+        "shoulder_pan.pos",
+        "shoulder_lift.pos",
+        "elbow_flex.pos",
+        "wrist_flex.pos",
+        "wrist_roll.pos",
+        "gripper.pos"
+      ]
+    },
+    "valid_windows": {
+      "joint_speed": 11889,
+      "joint_acceleration": 11839,
+      "action_jump": 11889
+    },
+    "peak_abs": {
+      "joint_speed": [
+        217.96426578928546,
+        266.33196480938415,
+        182.87702282732698,
+        175.49829053715757,
+        106.95978828409984,
+        213.42304556183393
+      ],
+      "joint_acceleration": [
+        1724.556222781215,
+        3467.330527080636,
+        2662.4867677412,
+        2518.0231438101637,
+        1230.7732215359395,
+        4409.348737807643
+      ],
+      "action_jump": [
+        7.720588684082031,
+        10.273689270019531,
+        7.009559631347656,
+        6.03485107421875,
+        4.053718566894531,
+        13.523956894874573
+      ]
+    },
+    "stationary_seconds": null,
+    "units": {
+      "joint_speed": "state/s",
+      "joint_acceleration": "state/s^2",
+      "action_jump": "action/step",
+      "stationary_seconds": "s"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# CPU vision and physics environment for the v1.0 experiments
+-r training-py312.txt
+torchvision==0.23.0
+mujoco==3.3.7

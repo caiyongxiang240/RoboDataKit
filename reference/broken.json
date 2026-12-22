@@ -1,0 +1,43 @@
+{
+  "status": "FAIL",
+  "format": "v3.0",
+  "fps": 30,
+  "interval_tolerance": 0.2,
+  "episodes_seen": 3,
+  "rows_read": 18,
+  "errors": 2,
+  "warnings": 0,
+  "counts": {
+    "non_finite": 1,
+    "time_order": 1
+  },
+  "examples": [
+    {
+      "rule": "non_finite",
+      "severity": "error",
+      "detail": "invalid components [0]",
+      "field": "action",
+      "file": "data/chunk-000/file-000.parquet",
+      "row": 8,
+      "episode": 1,
+      "frame": 2
+    },
+    {
+      "rule": "time_order",
+      "severity": "error",
+      "detail": "delta=0s",
+      "file": "data/chunk-000/file-001.parquet",
+      "row": 3,
+      "episode": 2,
+      "frame": 3
+    }
+  ],
+  "max_examples_per_rule": 10,
+  "scope": "metadata and numeric frame tables",
+  "unchecked": [
+    "video",
+    "cross_modal_sync",
+    "task_labels",
+    "physical_plausibility"
+  ]
+}

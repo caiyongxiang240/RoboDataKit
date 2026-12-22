@@ -1,0 +1,154 @@
+{
+  "status": "WARN",
+  "format": "v3.0",
+  "fps": 10,
+  "interval_tolerance": 0.2,
+  "episodes_seen": 3,
+  "rows_read": 18,
+  "errors": 0,
+  "warnings": 4,
+  "counts": {
+    "action_jump": 1,
+    "joint_acceleration": 1,
+    "joint_speed": 1,
+    "stationary_segment": 1
+  },
+  "examples": [
+    {
+      "rule": "joint_speed",
+      "severity": "warning",
+      "detail": "absolute value above configured limit",
+      "file": "data/chunk-000/file-000.parquet",
+      "row": 5,
+      "episode": 0,
+      "frame": 5,
+      "dt_s": 0.09999999403953552,
+      "time_s": 0.5,
+      "axes": [
+        0
+      ],
+      "values": [
+        4.000000298023242
+      ],
+      "limits": [
+        3.0
+      ]
+    },
+    {
+      "rule": "joint_acceleration",
+      "severity": "warning",
+      "detail": "absolute value above configured limit",
+      "file": "data/chunk-000/file-000.parquet",
+      "row": 4,
+      "episode": 0,
+      "frame": 4,
+      "left_dt_s": 0.09999999403953552,
+      "right_dt_s": 0.09999999403953552,
+      "time_s": 0.4000000059604645,
+      "axes": [
+        0
+      ],
+      "values": [
+        30.000004768372044
+      ],
+      "limits": [
+        20.0
+      ]
+    },
+    {
+      "rule": "action_jump",
+      "severity": "warning",
+      "detail": "absolute value above configured limit",
+      "file": "data/chunk-000/file-000.parquet",
+      "row": 9,
+      "episode": 1,
+      "frame": 3,
+      "dt_s": 0.10000000894069672,
+      "time_s": 0.30000001192092896,
+      "axes": [
+        0
+      ],
+      "values": [
+        0.6999999731779099
+      ],
+      "limits": [
+        0.5
+      ]
+    },
+    {
+      "rule": "stationary_segment",
+      "severity": "warning",
+      "detail": "low motion for 0.5s",
+      "file": "data/chunk-000/file-001.parquet",
+      "row": 0,
+      "episode": 2,
+      "frame": 0,
+      "end_frame": 5,
+      "start_s": 0.0,
+      "end_s": 0.5,
+      "duration_s": 0.5,
+      "axes": [
+        0,
+        1
+      ],
+      "span": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "max_examples_per_rule": 10,
+  "scope": "metadata and numeric frame tables",
+  "unchecked": [
+    "video",
+    "cross_modal_sync",
+    "task_labels",
+    "physical_plausibility"
+  ],
+  "trajectory": {
+    "config": {
+      "max_speed": 3,
+      "max_acceleration": 20,
+      "max_action_step": 0.5,
+      "idle_speed": 0.05,
+      "idle_range": 0.01,
+      "idle_seconds": 0.5
+    },
+    "axis_names": {
+      "observation.state": [
+        "x",
+        "y"
+      ],
+      "action": [
+        "x",
+        "y"
+      ]
+    },
+    "valid_windows": {
+      "joint_speed": 15,
+      "joint_acceleration": 12,
+      "action_jump": 15
+    },
+    "peak_abs": {
+      "joint_speed": [
+        4.000000298023242,
+        0.0
+      ],
+      "joint_acceleration": [
+        30.000004768372044,
+        0.0
+      ],
+      "action_jump": [
+        0.6999999731779099,
+        0.0
+      ]
+    },
+    "stationary_seconds": 0.5,
+    "units": {
+      "joint_speed": "state/s",
+      "joint_acceleration": "state/s^2",
+      "action_jump": "action/step",
+      "stationary_seconds": "s"
+    }
+  }
+}

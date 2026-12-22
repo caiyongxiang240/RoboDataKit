@@ -1,0 +1,4 @@
+# CPython 3.12 environment for the v0.8 examples
+-r analysis-py312.txt
+av==15.1.0
+pillow==13.0.0

@@ -1,0 +1,3 @@
+# CPU demonstration plans, CPython 3.12
+-r curation-py312.txt
+torch==2.8.0

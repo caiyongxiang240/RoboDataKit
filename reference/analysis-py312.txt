@@ -1,0 +1,10 @@
+# Numerics used for the two v0.7 example reports under CPython 3.12
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.6.1
+umap-learn==0.5.9.post2
+numba==0.61.2
+llvmlite==0.44.0
+pynndescent==0.8.2
+pyarrow==21.0.0
+pandas==2.3.3
