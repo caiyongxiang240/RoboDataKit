@@ -1,0 +1,9 @@
+{
+  "joint_units": ["m", "m", "m/s", "m/s", "m", "m"],
+  "action_units": ["m/s", "m/s"],
+  "joint_limits": [[-1, 1], [-1, 1], [-1, 1], [-1, 1], [-1, 1], [-1, 1]],
+  "action_limits": [[-1, 1], [-1, 1]],
+  "length_steps": 32,
+  "pca_variance": 0.95,
+  "k_max": 8
+}

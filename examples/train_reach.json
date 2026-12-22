@@ -1,0 +1,13 @@
+{
+  "model": "mlp",
+  "method": "kcenter",
+  "budget": 8,
+  "history": 4,
+  "horizon": 6,
+  "replay": "episode",
+  "seed": 42,
+  "batch_size": 64,
+  "steps": 600,
+  "log_every": 50,
+  "rollout": true
+}

@@ -1,0 +1,66 @@
+{
+  "title": "二维到达 · 数据预算",
+  "note": "固定 MLP 和 600 次更新。各方法按固定顺序取前 N 条示教，三次训练只更换训练种子。64 条时三种方法共用相同数据。",
+  "common": {
+    "steps": 600,
+    "history": 4,
+    "horizon": 6,
+    "batch_size": 64,
+    "rollout": true
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "cases": [
+    {
+      "method": "random",
+      "budget": 8
+    },
+    {
+      "method": "kcenter",
+      "budget": 8
+    },
+    {
+      "method": "hybrid",
+      "budget": 8
+    },
+    {
+      "method": "random",
+      "budget": 16
+    },
+    {
+      "method": "kcenter",
+      "budget": 16
+    },
+    {
+      "method": "hybrid",
+      "budget": 16
+    },
+    {
+      "method": "random",
+      "budget": 32
+    },
+    {
+      "method": "kcenter",
+      "budget": 32
+    },
+    {
+      "method": "hybrid",
+      "budget": 32
+    },
+    {
+      "method": "random",
+      "budget": 64
+    },
+    {
+      "method": "kcenter",
+      "budget": 64
+    },
+    {
+      "method": "hybrid",
+      "budget": 64
+    }
+  ]
+}

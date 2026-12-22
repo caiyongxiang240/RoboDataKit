@@ -1,0 +1,6 @@
+{
+  "title": "双视角训练流程自检",
+  "common": {"steps": 3, "warmup": 2, "batch_size": 8},
+  "trials": 1,
+  "cases": [{"encoder": "resnet_tiny", "model": "act"}]
+}

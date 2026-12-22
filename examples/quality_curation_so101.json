@@ -1,0 +1,11 @@
+{
+  "trajectory": {
+    "max_speed": 180,
+    "max_acceleration": 1800,
+    "max_jerk": 54000,
+    "max_action_step": 6,
+    "idle_speed": 0.15,
+    "idle_range": 0.09,
+    "idle_seconds": 0.55
+  }
+}

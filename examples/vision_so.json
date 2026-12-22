@@ -1,0 +1,41 @@
+{
+  "title": "SO-101 · 双视角动作预测",
+  "trials": 0,
+  "common": {
+    "steps": 600,
+    "warmup": 220,
+    "anchor": false,
+    "history": 3,
+    "horizon": 4,
+    "seed": 42
+  },
+  "cases": [
+    {
+      "model": "act",
+      "fusion": "state"
+    },
+    {
+      "model": "act",
+      "views": [
+        0
+      ]
+    },
+    {
+      "model": "act"
+    },
+    {
+      "model": "act",
+      "fusion": "attention"
+    },
+    {
+      "model": "diffusion"
+    },
+    {
+      "model": "mlp"
+    },
+    {
+      "model": "act",
+      "encoder": "vit_tiny"
+    }
+  ]
+}

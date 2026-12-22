@@ -1,0 +1,26 @@
+{
+  "joint_units": ["rad", "rad", "rad", "比例"],
+  "action_units": ["rad", "rad", "rad", "比例"],
+  "joint_limits": [[-1.2, 1.2], [-0.4, 1.7], [-2.7, -0.2], [0.0, 1.0]],
+  "action_limits": [[-1.2, 1.2], [-0.4, 1.7], [-2.7, -0.2], [0.0, 1.0]],
+  "saturation_margin": 0.02,
+  "bins": 24,
+  "length_steps": 32,
+  "pca_variance": 0.95,
+  "neighbors": 10,
+  "min_dist": 0.15,
+  "k_max": 8,
+  "seed": 42,
+  "workspace": {
+    "source": "dh",
+    "frame": "base",
+    "lower": [0.1, -0.225, 0.025],
+    "upper": [0.325, 0.225, 0.225],
+    "bins": [9, 18, 8],
+    "links": [
+      {"axis": 0, "scale": 1.0, "offset": 0.0, "a": 0.0, "d": 0.13, "alpha": 1.5707963267948966},
+      {"axis": 1, "scale": 1.0, "offset": 0.0, "a": 0.2, "d": 0.0, "alpha": 0.0},
+      {"axis": 2, "scale": 1.0, "offset": 0.0, "a": 0.16, "d": 0.0, "alpha": 0.0}
+    ]
+  }
+}

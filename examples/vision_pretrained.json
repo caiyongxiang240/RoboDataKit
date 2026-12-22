@@ -1,0 +1,5 @@
+{
+  "title": "冻结 ImageNet 特征与 ACT",
+  "common": {"steps": 600, "warmup": 0, "history": 3, "horizon": 4},
+  "cases": [{"encoder": "resnet18"}, {"encoder": "vit_b_16"}]
+}

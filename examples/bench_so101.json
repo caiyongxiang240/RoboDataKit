@@ -1,0 +1,30 @@
+{
+  "title": "SO-101 · 动作预测",
+  "note": "10 条训练、10 条验证，使用关节状态预测同帧起的六路指令。各轴参考尺度为 100 个记录单位。无图像输入，未做真机测试。",
+  "common": {
+    "steps": 600,
+    "history": 4,
+    "horizon": 6,
+    "batch_size": 64,
+    "rollout": false
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "cases": [
+    {
+      "model": "mlp"
+    },
+    {
+      "model": "transformer"
+    },
+    {
+      "model": "act"
+    },
+    {
+      "model": "diffusion"
+    }
+  ]
+}

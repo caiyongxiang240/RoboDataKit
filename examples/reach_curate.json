@@ -1,0 +1,11 @@
+{
+  "budget": 64,
+  "method": "hybrid",
+  "seed": 42,
+  "min_score": 80,
+  "min_coverage": 0.9,
+  "validation_fraction": 0.2,
+  "near_threshold": 0.001,
+  "state_scale": [2, 2, 2, 2, 2, 2],
+  "action_scale": [2, 2]
+}

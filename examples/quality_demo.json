@@ -1,0 +1,95 @@
+{
+  "trajectory": {
+    "max_speed": 4,
+    "max_acceleration": 25,
+    "max_action_step": 0.5,
+    "idle_speed": 0.05,
+    "idle_range": 0.01,
+    "idle_seconds": 0.5,
+    "max_jerk": 300
+  },
+  "weights": {
+    "integrity": 20,
+    "motion": 15,
+    "action": 10,
+    "video": 15,
+    "sync": 15,
+    "redundancy": 10,
+    "review": 15
+  },
+  "tolerance": 0.2,
+  "anchors": {
+    "invalid": [
+      0,
+      0.05
+    ],
+    "jitter": [
+      0,
+      0.1
+    ],
+    "speed": [
+      0,
+      0.1
+    ],
+    "acceleration": [
+      0,
+      0.1
+    ],
+    "jerk": [
+      0,
+      0.1
+    ],
+    "action": [
+      0,
+      0.1
+    ],
+    "exposure": [
+      0,
+      0.1
+    ],
+    "blur": [
+      0.01,
+      0.25
+    ],
+    "freeze": [
+      0.02,
+      0.3
+    ],
+    "missing": [
+      0,
+      0.05
+    ],
+    "skew": [
+      0.1,
+      1.0
+    ],
+    "idle": [
+      0.15,
+      0.65
+    ],
+    "duplicate": [
+      0,
+      1.0
+    ],
+    "confirmed": [
+      0,
+      0.1
+    ]
+  },
+  "video": {
+    "width": 160,
+    "dark": 8,
+    "bright": 247,
+    "clipped_fraction": 0.95,
+    "min_laplacian": 12.0,
+    "freeze_mad": 0.3,
+    "freeze_seconds": 0.5
+  },
+  "gates": {
+    "min_score": 80,
+    "min_dimension": 60,
+    "min_coverage": 0.8,
+    "block_missing": 0.02,
+    "review_skew": 0.75
+  }
+}

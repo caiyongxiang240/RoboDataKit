@@ -1,0 +1,30 @@
+{
+  "title": "二维到达 · 策略对照",
+  "note": "64 条示教，16 条离线验证。每个种子使用相同的 64 组常规目标和 64 组外移目标。成功须在最后三步都进入 6 cm 且速度不超过 0.12 m/s。",
+  "common": {
+    "steps": 600,
+    "history": 4,
+    "horizon": 6,
+    "batch_size": 64,
+    "rollout": true
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "cases": [
+    {
+      "model": "mlp"
+    },
+    {
+      "model": "transformer"
+    },
+    {
+      "model": "act"
+    },
+    {
+      "model": "diffusion"
+    }
+  ]
+}

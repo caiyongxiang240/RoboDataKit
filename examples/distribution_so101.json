@@ -1,0 +1,9 @@
+{
+  "bins": 24,
+  "length_steps": 32,
+  "pca_variance": 0.95,
+  "neighbors": 10,
+  "min_dist": 0.15,
+  "k_max": 8,
+  "seed": 42
+}

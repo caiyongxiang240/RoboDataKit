@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 裁剪前后对照</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;--bg:#0c1016;--panel:#131a23;--line:#2a3745;--quiet:#a6b5c8;--mint:#68e2c3;--ink:#edf4f9;--blue:#94baff;--orange:#ffaf77}
+body{background:var(--bg);color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1060px;padding:0 24px 18px}
+header,.row,.group,.caption,.tools,#legend,#cuts,#switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.caption,.tools{justify-content:space-between}
+header{padding:18px 0}svg{color:var(--mint)}h1,h2,figure,dl,dd{margin:0}
+h1{font-size:19px;letter-spacing:-.6px}h2{font-size:15px;font-weight:560;border-left:1px solid #364351;padding-left:14px;margin-left:4px}
+#summary,.hint,footer{color:var(--quiet);font-size:13px}
+#summary b{color:var(--ink);font-size:15px;font-weight:620}#summary b:nth-child(2){color:var(--mint)}#summary b:nth-child(3){color:var(--orange)}
+#screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+section,figure{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure{--accent:var(--blue)}figure+figure{--accent:var(--mint)}figure.gap{--accent:var(--orange)}
+.caption{padding:10px 15px;font-weight:620}.caption>span{color:var(--accent);font:600 15px ui-monospace,monospace}
+.caption>strong:before,#legend button:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
+.photo{aspect-ratio:4/3;position:relative;background:#080b0f;display:grid;place-items:center}
+.photo img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+.missing{text-align:center;line-height:2;color:var(--quiet);padding:8px}
+.missing span{display:block;color:var(--accent);font-weight:600;font-size:17px}
+.gap .photo{background:repeating-linear-gradient(135deg,#171c24,#171c24 6px,#1c2129 6px,#1c2129 7px)}
+dl{display:flex;justify-content:space-between;padding:11px 15px 12px;gap:4px}
+dt{font-size:12px;color:var(--quiet);margin-bottom:3px}dd,#position{font:600 15px ui-monospace,monospace}
+section{margin-top:14px;padding:14px 17px 12px}.tools{gap:8px}.row{gap:6px}
+button{font:inherit;font-size:13px;color:var(--ink);background:#1c2633;border:1px solid #364556;border-radius:7px;cursor:pointer;padding:6px 11px}
+button:hover:not(:disabled){border-color:var(--mint)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{color:var(--mint);background:#17352f;border-color:#387f70}
+#switch,.group,#cuts{gap:7px}#position{min-width:95px;text-align:center}.step{font-size:20px;line-height:19px;width:34px;padding:6px}
+#track{height:34px;position:relative;display:flex;align-items:center;margin:7px 6px 0}
+#track i{height:11px;background:var(--accent);border-radius:2px}
+#track i+i{box-shadow:inset 1px 0 #111a26}input{position:absolute;inset:0 -7px;width:calc(100% + 14px);height:34px;margin:0;appearance:none;cursor:pointer;background:transparent}
+input::-webkit-slider-thumb{appearance:none;height:25px;width:14px;border:3px solid #0d161f;border-radius:5px;background:white}
+input::-moz-range-thumb{box-sizing:border-box;height:25px;width:14px;border:3px solid #0d161f;border-radius:5px;background:white}
+#legend{gap:5px 20px}#legend button{color:var(--accent);background:none;border:0;border-radius:2px;padding:4px 0}
+#legend button:hover{text-decoration:underline}#legend button:before{border-radius:2px}
+.jump{border-top:1px solid var(--line);padding-top:12px;margin-top:9px}
+#cuts button b{font:600 13px ui-monospace,monospace;margin-left:5px}
+#explain{font-size:13px;line-height:1.8;color:#c3d0e1;margin:10px 0 0}
+.bottom{padding-top:13px;gap:10px}footer{padding:12px 0;color:var(--quiet);overflow-wrap:anywhere}
+summary{cursor:pointer;color:#c8d4de}footer div,details{margin-top:4px}pre{white-space:pre-wrap}a{color:var(--mint)}
+@media(max-width:760px){
+ main{padding:0 12px 12px}.hint{font-size:12px}#screens{gap:8px}header{padding:12px 0;gap:5px}
+ .caption{padding:8px 10px}dl{padding:8px 10px}dd,.caption>span{font-size:13px}.missing span{font-size:14px}
+ section{padding:10px 12px}.tools{gap:10px}button{padding:6px 9px}#legend{gap:4px 12px}
+}
+@media(max-width:570px){
+ h1{font-size:17px}h2{font-size:14px}#summary{font-size:12px}
+ .caption{flex-direction:column;align-items:flex-start;gap:3px;font-size:13px}
+ dl{flex-direction:column}dl>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ dt,.missing{font-size:11px}dd{font-size:12px}#switch{order:-1;width:100%}#switch button{flex:1}
+ .hint{font-size:11px}#position{min-width:78px;font-size:13px}#legend button{font-size:12px}
+ #cuts{display:grid;width:100%;grid-template-columns:repeat(2,1fr);gap:6px}.jump .hint{display:none}
+ #explain{font-size:12px}.missing span{font-size:13px}.missing{line-height:1.6}
+}
+</style>
+</head>
+<body><main>
+<header>
+ <div class="group">
+  <svg width="27" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+  <h1>RoboDataKit</h1><h2>裁剪前后对照</h2>
+ </div>
+ <div id="summary">原始 <b></b> 帧　保留 <b></b> 帧　移除 <b></b> 帧　导出 <b></b> 条轨迹</div>
+</header>
+<div id="screens"></div>
+<template id="pane">
+ <figure>
+  <div class="caption"><strong></strong><span></span></div>
+  <div class="photo"><img hidden alt=""><div class="missing" hidden><span></span><div></div></div></div>
+  <dl><div><dt>全局索引</dt><dd></dd></div><div><dt>轨迹时间</dt><dd></dd></div><div><dt>视频 PTS</dt><dd></dd></div></dl>
+ </figure>
+</template>
+<section aria-label="按原始帧号核对导出结果">
+ <div class="tools">
+  <div class="group"><strong>原始帧</strong>
+   <button id="prev" class="step" aria-label="上一帧">‹</button>
+   <div id="position"></div><button id="next" class="step" aria-label="下一帧">›</button>
+  </div>
+  <div id="switch" role="group" aria-label="选择摄像头"></div>
+ </div>
+ <div id="track"><input type="range" id="seek" min="0" aria-label="原始帧号"></div>
+ <div class="row"><div id="legend"></div><span class="hint">拖动滑块或按 ← → 逐帧查看</span></div>
+ <div class="row jump"><div id="cuts"></div><span class="hint">两侧画面分别从原始和导出视频解码</span></div>
+ <p id="explain" aria-live="polite"></p>
+</section>
+<footer><!-- CREDIT --></footer>
+</main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const d = JSON.parse(document.getElementById('payload').textContent);
+const $ = id => document.getElementById(id);
+const N = d.mapping.length;
+const counts = [N, d.retained, N - d.retained, Object.keys(d.after).length];
+document.querySelectorAll('#summary b').forEach((b, i) => b.textContent = counts[i]);
+const panes = ['原始轨迹', '导出轨迹'].map(title => {
+ const figure = $('pane').content.firstElementChild.cloneNode(true);
+ figure.querySelector('strong').textContent = title;
+ $('screens').append(figure);
+ return figure;
+});
+const button = (area, label, action) => {
+ const b = document.createElement('button');
+ b.textContent = label; b.onclick = action; $(area).append(b); return b;
+};
+let camera = 0, frame = 0, pending = 0;
+const views = d.keys.map((key, k) => {
+ const name = key.replace(/^observation\.images\./, '');
+ const label = ({up:'俯视 · up', side:'侧视 · side'})[name] || name;
+ const b = button('switch', label, () => {camera = k; show(frame)});
+ b.title = key; return b;
+});
+const groups = [];
+for(let i = 0; i < N; i++) {
+ const ep = d.mapping[i]?.[0] ?? null;
+ if(!groups.length || groups[groups.length - 1].ep !== ep) groups.push({ep, first:i, last:i});
+ else groups[groups.length - 1].last = i;
+}
+const gaps = groups.filter(g => g.ep === null);
+const range = g => 'F' + g.first + (g.last > g.first ? '–' + g.last : '');
+let kept = 0, currentGap;
+for (const g of groups) {
+ const color = g.ep === null ? 'var(--orange)' : (++kept % 2 ? 'var(--blue)' : 'var(--mint)');
+ const bar = document.createElement('i');
+ bar.style.width = (g.last - g.first + 1) / N * 100 + '%';
+ bar.style.setProperty('--accent', color); $('track').insertBefore(bar, $('seek'));
+ const b = button('legend', range(g) + (g.ep === null ? '  移除' : '  → EP ' + g.ep), () => show(g.first));
+ b.style.setProperty('--accent', color);
+}
+function shortcuts(i) {
+ const gap = gaps.reduce((best, g) => {
+  const distance = x => Math.max(x.first - i, i - x.last, 0);
+  return !best || distance(g) < distance(best) ? g : best;
+ }, null);
+ if(gap !== currentGap) {
+  currentGap = gap; $('cuts').replaceChildren();
+  const shortcut = (title, f) => {
+   if(f < 0 || f >= N) return;
+   const b = button('cuts', title, () => show(f));
+   const n = document.createElement('b'); n.textContent = 'F' + f; b.append(n); b.dataset.frame = f;
+  };
+  if(gap) {
+   shortcut('前段末帧', gap.first - 1);
+   shortcut(gap.first === gap.last ? '移除帧' : '移除首帧', gap.first);
+   if(gap.first !== gap.last) shortcut('移除末帧', gap.last);
+   shortcut('后段首帧', gap.last + 1);
+  } else {shortcut('首帧', 0); shortcut('末帧', N-1)}
+ }
+ for(const b of $('cuts').children) b.setAttribute('aria-pressed', Number(b.dataset.frame) === i);
+}
+const seconds = t => t.toFixed(3) + ' s';
+async function load(view, i, k) {
+ const bytes = view?.images[k][i];
+ if(!bytes) return null;
+ const img = new Image(); img.src = 'data:image/jpeg;base64,' + bytes;
+ try { await img.decode(); return img } catch { return null }
+}
+function paint(figure, view, i, image) {
+ figure.classList.toggle('gap', !view);
+ const label = view ? 'EP ' + view.episode + '   /   F' + i : '未导出';
+ figure.querySelector('.caption span').textContent = label;
+ const photo = figure.querySelector('img'), missing = figure.querySelector('.missing');
+ if(image) {
+  image.alt = figure.querySelector('strong').textContent + ' ' + label;
+  photo.replaceWith(image);
+ } else {
+  photo.hidden = true;
+  missing.firstElementChild.textContent = view ? '画面不可用' : '此帧已移除';
+  missing.lastElementChild.textContent = view ? '视频时间未匹配或解码失败' : '导出数据中没有对应的行和画面';
+ }
+ missing.hidden = !!image;
+ const vals = view ? [view.start+i, seconds(view.times[i]), view.pts[camera][i] === null ? '—' : seconds(view.pts[camera][i])] : ['—','—','—'];
+ figure.querySelectorAll('dd').forEach((dd, j) => dd.textContent = vals[j]);
+}
+async function show(i) {
+ const token = ++pending;
+ frame = Math.max(0, Math.min(N-1, i));
+ $('seek').value = frame;
+ const [ep, j] = d.mapping[frame] ?? [null, null], view = d.after[ep];
+ const [a,b] = await Promise.all([load(d.before, frame, camera), load(view, j, camera)]);
+ if(token !== pending) return;
+ paint(panes[0], d.before, frame, a); paint(panes[1], view, j, b);
+ $('prev').disabled = frame === 0; $('next').disabled = frame === N - 1;
+ $('position').textContent = frame + ' / ' + (N-1);
+ views.forEach((btn, k) => btn.setAttribute('aria-pressed', camera === k));
+ shortcuts(frame);
+ const group = groups.find(g => g.first <= frame && frame <= g.last);
+ $('explain').textContent = !view
+  ? '原始 ' + range(group) + ' 未写入导出数据。左右移动游标，比较保留片段的边界。'
+  : '原始 ' + range(group) + ' 对应新轨迹 EP ' + ep + '，共 ' + view.times.length + ' 帧。'
+    + '轨迹内帧号与时间从零开始，全局索引和视频 PTS 在导出文件中连续累加。';
+}
+$('seek').max = N - 1; $('seek').oninput = e => show(Number(e.target.value));
+$('prev').onclick = () => show(frame - 1); $('next').onclick = () => show(frame + 1);
+document.addEventListener('keydown', e => {
+ if(!['ArrowLeft','ArrowRight'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+ e.preventDefault(); show(frame + (e.key === 'ArrowLeft' ? -1 : 1));
+});
+const firstGap = gaps[0];
+show(firstGap ? Math.min(N-1, firstGap.last+1) : 0);
+</script>
+</body></html>

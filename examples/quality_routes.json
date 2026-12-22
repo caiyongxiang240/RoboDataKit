@@ -1,0 +1,10 @@
+{
+  "weights": {"integrity":25,"motion":30,"action":35,"redundancy":10,"video":0,"sync":0,"review":0},
+  "trajectory": {
+    "max_speed": [1.1, 1.15, 0.55, 5.0],
+    "max_acceleration": [4.8, 5, 2.4, 55],
+    "max_jerk": [32, 45, 35, 880],
+    "max_action_step": [0.09, 0.085, 0.06, 0.36],
+    "idle_speed": 0.002, "idle_range": 0.005, "idle_seconds": 0.6
+  }
+}
