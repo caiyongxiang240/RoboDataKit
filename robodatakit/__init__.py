@@ -1,6 +1,7 @@
 """Review and export local LeRobot v3 datasets without modifying the source."""
 
 from .audit import check
+from .conversion import convert, verify_conversion
 from .clean import clean_dataset
 from .clean_plan import plan_episode
 from .quality import score_dataset, write_report
@@ -9,6 +10,8 @@ from .distribution import analyze_dataset, write_distribution
 from .curation import curate_dataset, write_curation
 
 __all__ = [
+    "convert",
+    "verify_conversion",
     "curate_dataset",
     "write_curation",
     "analyze_dataset",

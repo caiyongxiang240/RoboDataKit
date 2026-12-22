@@ -19,6 +19,7 @@ from .clean_tables import (
     write_tables,
 )
 from .clean_video import write_camera
+from .conversion_lineage import preserve_conversion
 from .curate_split import lineage_origins
 from .replay import VIDEO_LAYOUT
 
@@ -146,6 +147,7 @@ def _materialize(root, out, split, ids, info, meta, cameras, tasks, origins, fra
     splits = {split: f"0:{len(ids)}"}
     write_tables(out, info, pieces, vocab, videos, dict(output_frames=offset, splits=splits))
     _finish_lineage(out, ids, meta, origins, frames)
+    preserve_conversion(root, out)
     audit = check(out)
     if audit["status"] != "PASS":
         raise ValueError(f"{split} table audit failed: {audit['examples'][:2]}")

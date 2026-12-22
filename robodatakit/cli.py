@@ -191,11 +191,14 @@ def main(argv=None):
     bench.add_argument("--plan", type=Path, required=True)
     ev = commands.add_parser("evaluate", parents=[runs], help="Re-evaluate a trusted local checkpoint")
     ev.add_argument("--checkpoint", type=Path, required=True)
-    from . import vision_cli
+    from . import conversion, vision_cli
 
+    conversion.register(commands)
     vision_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in conversion.COMMANDS:
+            return conversion.dispatch(args)
         if args.command in vision_cli.COMMANDS:
             return vision_cli.dispatch(args)
         root = args.dataset.resolve()

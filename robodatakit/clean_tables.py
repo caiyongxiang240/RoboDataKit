@@ -8,7 +8,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .audit import COLUMNS, EPISODE, LAYOUT, finite, natural
+from .audit import COLUMNS, EPISODE, LAYOUT, finite, natural, vector_type_matches
 from .replay import VIDEO_LAYOUT
 
 DATA = LAYOUT.format(chunk_index=0, file_index=0)
@@ -100,11 +100,9 @@ def read_episode(root, info, meta, tasks, *, infer_names=False):
         dtype = pa.type_for_alias(info["features"][field.name]["dtype"])
         typ = field.type
         if field.name in ("observation.state", "action"):
-            if not (
-                pa.types.is_list(typ) or pa.types.is_fixed_size_list(typ) or pa.types.is_large_list(typ)
-            ):
-                raise ValueError(f"{field.name}: expected vector column")
-            typ = typ.value_type
+            if not vector_type_matches(typ, info["features"][field.name]):
+                raise ValueError(f"{field.name}: expected {dtype} vector column")
+            continue
         elif field.name != "timestamp" and typ != pa.int64():
             raise ValueError(f"{field.name}: expected int64")
         elif field.name == "timestamp" and not pa.types.is_floating(typ):
@@ -170,6 +168,8 @@ def make_piece(table, meta, lo, hi, number, offset, fps, tasks, vocab, features)
         raise ValueError("irregular local clock inside a retained segment; review before resampling")
     for key in ("observation.state", "action"):
         values = np.asarray(part[key].to_pylist(), dtype=np.float64)
+        if values.ndim == 1:
+            values = values[:, None]
         if values.shape != (n, features[key]["shape"][0]) or not np.isfinite(values).all():
             raise ValueError(f"invalid {key} in a retained segment")
     task_ids = part["task_index"].to_pylist()

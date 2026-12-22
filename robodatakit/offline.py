@@ -27,6 +27,7 @@ import pyarrow.parquet as pq
 
 from .audit import finite, natural
 from .clean_tables import MAP
+from .conversion_model import EPS
 from .curate_split import _identity, lineage_origins
 from .distribution import _read, settings
 
@@ -172,6 +173,24 @@ class FrameReplay(EpisodeReplay):
         return rows, indices - (ends - lengths)[rows]
 
 
+def _check_state_clock(dataset, episodes):
+    # A nearest-neighbour export can contain a measurement made after the command.
+    from .convert_lerobot import META
+
+    if not (dataset / META).is_file():
+        return
+    fields = ["timestamp", "source_timestamp", "state_time"]
+    with pq.ParquetFile(dataset / MAP) as pf:
+        if not set(fields).issubset(pf.schema_arrow.names):
+            raise ValueError("missing converted state clock")
+        clocks = pf.read(columns=fields)
+    playback, control, state = (clocks[k].to_numpy() for k in fields)
+    if not np.array_equal(playback, np.concatenate([ep["t"] for ep in episodes])):
+        raise ValueError("state clock does not follow numeric frame order")
+    if not np.isfinite([control, state]).all() or (state > control + EPS).any():
+        raise ValueError("missing or future state in training data; convert with causal alignment")
+
+
 def _load(output):
     """Validate split declarations, source IDs and actual per-frame ancestry."""
     root = Path(output)
@@ -210,6 +229,7 @@ def _load(output):
             or summary["episodes"] != len(ids)
         ):
             raise ValueError(f"invalid {split} partition or table audit")
+        _check_state_clock(dataset, episodes)
         parents = lineage_origins(dataset, info)
         actual = pq.read_table(dataset / MAP, columns=["episode_index", "source_episode"])
         for ep, original in zip(episodes, ids):

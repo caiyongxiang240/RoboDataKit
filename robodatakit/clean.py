@@ -18,6 +18,7 @@ from .clean_tables import (
     write_tables,
 )
 from .clean_video import write_camera
+from .conversion_lineage import preserve_conversion
 from .replay import VIDEO_LAYOUT
 
 
@@ -167,6 +168,7 @@ def clean_dataset(
             for key, result in videos.items()
         }
         write_tables(stage, info, pieces, vocab, videos, report)
+        preserve_conversion(root, stage)
         audit = check(stage)
         if audit["status"] != "PASS":
             raise ValueError(f"output validation failed: {audit['examples'][:2]}")

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from .audit import COLUMNS, EPISODE, LAYOUT, finite, load_info, natural
+from .audit import COLUMNS, EPISODE, LAYOUT, finite, load_info, natural, normalize_vectors
 from .trajectory import TrajectoryMonitor, _vector
 
 VIDEO_LAYOUT = "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4"
@@ -77,6 +77,7 @@ def _traces(root, info, meta, tolerance, review_config=None):
         review_config if reviewing else {}, info, tolerance, flag, on_measure=collect
     )
     for i, row in enumerate(rows):
+        normalize_vectors(row, info)
         t, fid = row["timestamp"], row["frame_index"]
         if not finite(t) or t < 0 or (i and t <= times[-1]):
             raise ValueError(f"invalid/non-increasing timestamp at episode {ep}, row {i}")

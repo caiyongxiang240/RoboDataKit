@@ -8,7 +8,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .audit import Audit, COLUMNS, VECTORS, finite, natural
+from .audit import Audit, COLUMNS, VECTORS, finite, natural, normalize_vectors, vector_type_matches
 from .trajectory import outside_interval, _vector
 
 FIELDS = [*COLUMNS, "task_index"]
@@ -37,10 +37,7 @@ def _schema_error(schema, info):
         if not (pa.types.is_floating(kind) if k == "timestamp" else pa.types.is_integer(kind)):
             return f"{k} 列类型不正确"
     for k in VECTORS:
-        t = schema.field(k).type
-        if not (
-            pa.types.is_list(t) or pa.types.is_large_list(t) or pa.types.is_fixed_size_list(t)
-        ) or t.value_type != pa.type_for_alias(info["features"][k]["dtype"]):
+        if not vector_type_matches(schema.field(k).type, info["features"][k]):
             return f"{k} 数组类型与元数据不符"
     return None
 
@@ -67,6 +64,7 @@ def read_shards(root, info, files, selected):
                                     error = "分片内轨迹交错或物理顺序错误"
                                 previous_ep = ep
                                 if ep in rows:
+                                    normalize_vectors(row, info)
                                     rows[ep].append(row)
         except (OSError, ValueError, pa.ArrowInvalid) as exc:
             error = f"无法读取数值分片 {file}（{type(exc).__name__}）"

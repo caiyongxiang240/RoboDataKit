@@ -31,6 +31,21 @@ def finite(x):
     return type(x) in (int, float) and math.isfinite(x)
 
 
+def vector_type_matches(typ, feature):
+    """LeRobot stores one-channel vectors as scalars. Older files also use lists."""
+    dtype = pa.type_for_alias(feature["dtype"])
+    if pa.types.is_list(typ) or pa.types.is_fixed_size_list(typ) or pa.types.is_large_list(typ):
+        return typ.value_type == dtype
+    return feature["shape"] == [1] and typ == dtype
+
+
+def normalize_vectors(row, info):
+    """Restore the channel axis of scalar state or action cells in a decoded row."""
+    for key in VECTORS:
+        if isinstance(row[key], float) and info["features"][key]["shape"] == [1]:
+            row[key] = [row[key]]
+
+
 def load_info(root):
     obj = json.loads((root / "meta/info.json").read_text(encoding="utf-8"))
     if not isinstance(obj, dict) or obj.get("codebase_version") != "v3.0":
@@ -114,6 +129,7 @@ class Audit:
             self.flag("manifest_end", f"stop={end}, total_frames={self.info['total_frames']}")
 
     def vectors(self, row, loc):
+        normalize_vectors(row, self.info)
         for name in VECTORS:
             expected = self.info["features"][name]["shape"][0]
             vector = row[name]
@@ -136,15 +152,13 @@ class Audit:
                 return
             for name in VECTORS:
                 typ = schema.field(name).type
-                is_vector = (
-                    pa.types.is_list(typ)
-                    or pa.types.is_fixed_size_list(typ)
-                    or pa.types.is_large_list(typ)
-                )
-                wanted = pa.type_for_alias(self.info["features"][name]["dtype"])
-                if not is_vector or typ.value_type != wanted:
+                feature = self.info["features"][name]
+                if not vector_type_matches(typ, feature):
                     self.flag(
-                        "vector_type", f"expected list<{wanted}>, found {typ}", field=name, file=path
+                        "vector_type",
+                        f"expected {feature['dtype']} vector, found {typ}",
+                        field=name,
+                        file=path,
                     )
             for batch in pf.iter_batches(batch_size=4096, columns=list(COLUMNS)):
                 for row in batch.to_pylist():
