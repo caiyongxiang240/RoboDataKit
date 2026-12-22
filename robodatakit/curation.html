@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 训练子集筛选</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6f5;--ink:#15323b;--muted:#506770;--jade:#00796c;--line:#dce5e3;--soft:#eef4f3;--night:#123942;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#a7e3d8;color:#0a3135}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2vw,26px);letter-spacing:-.4px;font-weight:670;line-height:1.3}
+h2{font-size:16px;font-weight:650;letter-spacing:-.15px}
+h3{font-size:14px;font-weight:600}
+h1,h2,h3,p,b,span,div,section,button,select,small{min-width:0;overflow-wrap:anywhere}
+button,input,select{border:0;border-radius:6px;color:inherit;background:none;font:inherit;padding:0;margin:0}
+button,select,input[type=range]{cursor:pointer;touch-action:manipulation}
+button:disabled,select:disabled,input:disabled{cursor:default;opacity:.45}
+button:not([disabled]):hover{color:var(--jade)}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #42bba9;outline-offset:2px}
+input[type=range]{accent-color:var(--jade);min-width:0;width:100%;height:24px}
+select,.outline,input[type=search]{border:1px solid #c9d8d6;background:white;padding:6px 10px;border-radius:7px;max-width:100%;font-size:13px}
+select{padding-right:4px}
+select:hover,.outline:hover,input[type=search]:hover{border-color:#91b9b3}
+small,.muted{font-size:12px;color:var(--muted);font-weight:400}
+.mono{font:570 12px var(--mono)}
+.link{color:var(--jade);font-weight:550;font-size:13px}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.flex,.row,.top,.logo,.numbers,.numbers div,.navright,.switch,.item,.step,.badge,.dotline,.barhead,.legend{display:flex;align-items:center;gap:10px}
+.flex,.row,.legend,.numbers{flex-wrap:wrap}
+.row,.barhead{justify-content:space-between}
+.top,main{max-width:1490px;margin:auto;padding:0 clamp(16px,3.8vw,60px)}
+header{background:white;border-bottom:1px solid var(--line)}
+.top{min-height:62px;gap:20px}
+.logo{font-size:20px;font-weight:750;letter-spacing:-.7px;gap:7px}
+.logo svg{color:var(--jade)}
+nav{display:flex;align-items:stretch;align-self:stretch;gap:28px;margin-inline:auto}
+nav button{font-size:14px;font-weight:540;color:var(--muted);padding:2px 2px 0;border-radius:0;border-bottom:3px solid transparent}
+nav button:hover,nav button[aria-pressed=true]{color:var(--jade);border-color:var(--jade)}
+.navright{gap:16px}
+#heading{margin:21px 0 18px;gap:15px}
+#heading>div:first-child{flex:1 1 410px}
+#note{font-size:13px;margin-top:6px;max-width:850px;color:var(--muted)}
+.numbers{align-items:stretch;gap:0}
+.numbers div{align-items:baseline;gap:6px;padding:0 17px}
+.numbers div+div{border-left:1px solid #ccdad9}
+.numbers div:first-child{padding-left:0}.numbers div:last-child{padding-right:0}
+.numbers b{font-size:22px;font-weight:660;letter-spacing:-.4px}
+.numbers small{font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #112e3504}
+.pad{padding:18px 21px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(355px,1fr);gap:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack>.panel{flex:1}
+#breakdown{margin:0 0 16px}
+#breakdown h2{font-size:15px}
+#breakdown.pad{padding-block:14px 16px}
+.badge{font-size:12px;font-weight:560;background:#e5f5ef;color:#006954;gap:5px;border-radius:20px;padding:4px 10px}
+.badge.bad{background:#fff0e9;color:#ad3926}
+.badge:not(:disabled):hover{box-shadow:inset 0 0 0 1px currentColor}
+.splitRail{display:flex;height:11px;gap:2px;border-radius:3px;overflow:hidden;margin:11px 0 12px}
+.splitRail button{min-width:2px;background:var(--c);border-radius:1px}
+.splitRail button:hover{opacity:.8}
+#statusLinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.item,.dotline{align-items:center;gap:7px}
+.item{width:100%;font-size:13px;padding-right:15px}
+.item:not(:last-child){border-right:1px solid #e1e9e8;border-radius:0}
+.item b{font-size:17px;font-weight:650;letter-spacing:-.2px}
+.item .muted{margin-left:auto}
+.dot{height:9px;width:9px;border-radius:50%;display:inline-block;background:var(--c);flex:none}
+.dot.square{border-radius:2px}
+.dot.ring{border:1.5px solid #80979d;background:white;border-radius:50%}
+.switch{display:inline-flex;background:#edf2f1;border-radius:8px;padding:3px;gap:2px}
+.switch button{padding:4px 10px;font-size:12px;line-height:18px;font-weight:500;color:#47606a;border:1px solid transparent}
+.switch button[aria-pressed=true]{background:white;border-color:#d8e4e2;color:#006f61;font-weight:630;box-shadow:0 1px 3px #143b4111}
+#mapPanel{display:flex;flex-direction:column;overflow:hidden}
+#mapPanel .pad{display:flex;flex-direction:column;flex:1;padding-bottom:14px}
+#mapPanel h2{font-size:18px}
+#mapNote{margin:8px 0 12px}
+.plot{position:relative;min-height:100px;width:100%;isolation:isolate;display:flex;align-items:center;justify-content:center}
+.plot canvas{position:absolute;inset:0;width:100%;height:100%}
+.tooltip{position:absolute;pointer-events:none;z-index:3;background:#102f38f5;color:white;line-height:1.65;padding:8px 11px;border-radius:8px;font-size:12px;white-space:pre-line;max-width:min(275px,96%);box-shadow:0 4px 14px #10343c20}
+#map{min-height:257px;flex:1}
+#curve{height:160px;margin-top:5px}
+#comparison{height:282px;margin:12px 0 0}
+.legend{gap:9px 18px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend .dotline{padding:2px 0;gap:6px}
+.slider{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:15px;padding-top:12px;margin-top:10px;border-top:1px solid var(--line);font-size:13px}
+.slider b{font-size:16px}
+.step{gap:4px}
+.step button{font:18px/1 var(--mono);display:grid;align-items:center;width:30px;height:29px;border:1px solid #cadbd8;border-radius:6px;background:#fff}
+#stepLabel{white-space:nowrap}
+#current{background:var(--night);color:white;padding:15px 21px;gap:12px}
+#current .mono{font-size:17px;letter-spacing:-.25px;white-space:nowrap}
+#current .details{flex:1;line-height:1.65;font-size:13px}
+#current .muted{color:#c5dadb}
+#current button{border:1px solid #ffffff45;color:#c5f7e9;background:transparent;font-size:12px;padding:6px 10px;white-space:nowrap}
+#current button:hover{border-color:#c5f7e9}
+#curvePanel{flex:1.15}
+#curveProgress{display:flex;gap:5px 18px;align-items:baseline;flex-wrap:wrap;margin-top:8px}
+#curveProgress b{font-weight:670;font-size:21px;letter-spacing:-.3px}
+#curveFoot,#countsNote,#auditNote,#strategyNote,#sourceNote,#compareNote,#groupNote{margin-top:9px}
+#counts{margin-top:14px;display:grid;gap:11px;max-height:158px;overflow:auto}
+.quota{display:grid;grid-template-columns:60px 1fr minmax(52px,auto);align-items:center;gap:10px;font-size:13px}
+.rail{height:8px;border-radius:5px;background:#e9efef;overflow:hidden}
+.rail i{display:block;background:var(--c);height:100%;border-radius:5px}
+.quota>span:last-child{text-align:right}
+#strategyPanel,#auditFacts{margin-bottom:16px}
+#methodLegend{gap:9px 22px}
+#methodLegend button{opacity:.75}
+#methodLegend button[aria-pressed=true]{font-weight:650;color:var(--ink);opacity:1}
+#methodLegend button[aria-pressed=true] .dot{box-shadow:0 0 0 1px white,0 0 0 2px var(--c)}
+.tag{display:inline-block;color:#006c5b;background:#dcf5eb;border-radius:4px;font-size:11px;font-weight:550;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tableBox{width:100%;overflow:auto;max-height:560px;margin-top:14px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%;white-space:nowrap}
+td,th{padding:11px 12px;text-align:right;border-bottom:1px solid #e7edeb;vertical-align:middle}
+th{background:#f1f6f5;font-weight:550;font-size:12px;color:#435e64;position:sticky;top:0;z-index:1}
+th:first-child{border-radius:7px 0 0 7px}th:last-child{border-radius:0 7px 7px 0}
+tr:hover td{background:#f8fbfa}tr.selected td{background:#ecf8f4}
+td.left,th.left,td:first-child,th:first-child{text-align:left}
+td.wrap{white-space:normal;overflow-wrap:anywhere;min-width:154px;max-width:280px;line-height:1.5}
+td.reason{min-width:210px}
+td.empty{padding:35px;text-align:center;color:var(--muted)}
+td .mono{font-weight:560}
+#methods tbody tr,#decisionTable tbody tr,#groups tbody tr{cursor:pointer}
+#methods td:first-child,#methods th:first-child{min-width:145px}
+#methods .dotline{font-weight:550}
+#methods td:last-child span b{font-weight:580}
+#methods .mini{display:flex;min-width:125px;max-width:180px;height:8px;border-radius:4px;margin-left:auto;gap:1px;overflow:hidden}
+.mini i{display:block}
+#methods .miniText{font-size:11px;letter-spacing:.1px;color:var(--muted);margin-top:4px}
+.controls{margin:15px 0 0;gap:10px}
+.controls label{font-size:12px;color:var(--muted)}
+.controls select{color:var(--ink)}
+#search{flex:1 1 225px;max-width:380px}
+.pager{margin-top:12px;gap:8px}
+#record{margin-top:16px}
+.warn{color:#8c4f17;background:#fff0d6;cursor:help}
+#poolAudit{padding-top:9px;border-top:1px solid var(--line);margin-top:11px}
+#recordNote{margin-top:7px}
+#reviewFilter{color:#8c4f17;font-size:12px;padding:3px 8px;background:#fff5e4;display:inline-flex;margin-left:8px}
+#reviewFilter:hover{border-color:#c87d21}
+#record h2 .mono{font-size:15px}
+#record p{margin-top:8px}
+#details{overflow-x:auto;max-width:100%;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+#details div{min-width:68px}
+#details>div+div{padding-inline:16px}
+#details .numbers span{font-size:13px}
+#details .dotline{margin-top:7px}
+.auditGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.auditGrid>div{padding:14px 16px;background:#f2f7f6;border-radius:10px}
+.auditGrid b{display:block;font-size:24px;letter-spacing:-.4px;margin:3px 0}
+.auditGrid .bad{background:#fff3e9;color:#953a25}
+#groupFilter{font-size:13px}
+#groupCount{margin-left:3px}
+#notice{background:#fbf0da;color:#824c13;padding:9px 12px;font-size:13px;margin-bottom:16px;border-radius:8px}
+footer{margin:15px 0 21px;gap:16px}
+dialog{width:min(660px,93vw);max-height:88vh;overflow:auto;border:1px solid var(--line);color:var(--ink);padding:21px 24px;border-radius:15px;box-shadow:0 20px 80px #081a1c33}
+dialog::backdrop{background:#0d242975}
+dialog h3{margin:16px 0 6px}
+dialog p{line-height:1.8;font-size:13px;color:#405b63}
+dialog .row{border-bottom:1px solid var(--line);padding-bottom:14px}
+dialog .numbers{margin-top:15px}
+dialog .numbers b{font-size:18px}
+#thresholds{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+#thresholds>div{padding:9px 11px;background:var(--soft);border-radius:8px;font-size:12px;color:var(--muted)}
+#thresholds b{display:block;font-size:16px;color:var(--ink);margin-top:3px}
+@media(max-width:1090px){
+ .grid{gap:14px;grid-template-columns:minmax(0,1.5fr) minmax(328px,1fr)}
+ .pad{padding:15px 17px}
+ .numbers div{padding-inline:12px}
+ .numbers b{font-size:20px}
+ #statusLinks{gap:10px}.item{padding-right:10px}
+ .item b{font-size:16px}
+ #mapNote{font-size:12px}
+ .auditGrid{gap:12px}
+ .legend{gap:8px 13px}
+}
+@media(max-width:940px){
+ .top,main{padding-inline:20px}
+ .navright small{display:none}
+ nav{gap:18px}
+ .item .muted{display:none}
+ .item b{margin-left:auto}
+ .auditGrid{grid-template-columns:repeat(2,1fr)}
+ .numbers div{padding-inline:9px}
+ .numbers b{font-size:18px}
+ #methodLabel{display:none}
+ #stepLabel{font-size:12px}
+ #current{padding:12px 17px}
+}
+@media(max-width:780px){
+ .grid{grid-template-columns:1fr}
+ .top{flex-wrap:wrap;gap:4px 8px;min-height:0;padding-top:12px}
+ .logo{font-size:18px}
+ nav{order:3;flex-basis:100%;justify-content:space-between;gap:6px;margin:2px 0 0}
+ nav button{font-size:13px;padding:9px 0 10px}
+ .navright{margin-left:auto}
+ .navright small{display:inline}
+ .top,main{padding-inline:15px}
+ .stack{gap:14px}
+ #statusLinks{gap:7px}
+ .item{padding-right:6px;font-size:12px;gap:5px}
+ .item .muted{display:none}
+ .item b{font-size:15px}
+ .item .dot{width:7px;height:7px}
+ .numbers{row-gap:7px}
+ #map{min-height:255px}
+ #curve{height:175px}
+ #heading{margin-block:16px;gap:9px}
+ #heading p{font-size:12px}
+ #heading>div:first-child{flex-basis:100%}
+ #breakdown.pad{padding:13px 16px}
+ #methodLabel{display:inline}
+ .auditGrid b{font-size:21px}
+ #comparison{height:215px}
+ footer span:last-child{display:none}
+ .tableBox{max-height:480px}
+ .controls{gap:8px}
+ #search{max-width:100%}
+ .pad{padding-inline:15px}
+}
+@media(max-width:580px){
+ #statusLinks{grid-template-columns:repeat(3,1fr);gap:6px 13px}
+ #statusLinks button{border-right:0}
+ #breakdown.pad{padding-bottom:12px}
+ .item b{margin-left:0}
+ .item{padding:0}
+ #breakdown .splitRail{margin-bottom:9px;height:9px}
+ #current{gap:7px;flex-wrap:wrap}
+ #current .mono{font-size:14px}
+ #current button{font-size:12px;padding:5px 8px}
+ .numbers{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px 12px}
+ .numbers div,.numbers div+div{padding-inline:0;border:0}
+ .numbers small{font-size:12px}
+ #current .details{flex-basis:100%;order:3}
+ #thresholds{grid-template-columns:1fr 1fr}
+ #mapPanel h2{font-size:16px}
+ .navright small{display:none}
+ .slider{gap:9px}
+ #map{min-height:221px}
+ #curveProgress{gap:4px 10px}
+ .stack h2{font-size:15px}
+ #methodLabel{display:none}
+ .controls select{max-width:151px}
+ #statusLinks .item b{font-size:15px}
+ .auditGrid{gap:10px}.auditGrid>div{padding:12px 11px}
+ dialog{padding:16px}
+}
+@media(max-width:379px){
+ .top,main{padding-inline:11px}
+ .pad,#breakdown.pad{padding-inline:12px}
+ .numbers b{font-size:16px}.numbers div{gap:4px;padding-inline:6px}
+ nav button{font-size:12px}
+ #map{min-height:196px}
+ #statusLinks{gap:6px 10px}
+ #mapPanel .row{gap:6px}
+ #mode{font-size:12px}
+ .switch button{padding-inline:8px}
+ #curvePanel .row{gap:7px}
+ #curvePanel h2{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
+ <nav aria-label="报告视图">
+  <button id="overview" aria-pressed="true">筛选概览</button>
+  <button id="compare">策略对比</button>
+  <button id="decisions">轨迹明细</button>
+  <button id="audit">泄漏检查</button>
+ </nav>
+ <div class="navright"><small>v0.8　/　离线报告</small><button class="outline" id="why">筛选规则</button></div>
+</div></header>
+<main>
+ <div id="heading" class="row"><div><h1 id="title"></h1><p id="note"></p></div><div class="numbers" id="facts"></div></div>
+ <p id="notice" hidden></p>
+ <section id="home">
+  <section id="breakdown" class="panel pad">
+   <div class="row"><div class="flex"><h2>轨迹去向</h2><span class="muted" id="sourceCount"></span></div><button class="badge" id="auditLink"></button></div>
+   <div id="rail" class="splitRail"></div><div id="statusLinks"></div>
+  </section>
+  <div class="grid">
+   <section id="mapPanel" class="panel">
+    <div class="pad">
+     <div class="row"><h2>训练候选分布</h2><label class="flex"><span class="muted" id="methodLabel">预览策略</span><select id="mode" aria-label="预览策略"></select></label></div>
+     <div class="muted" id="mapNote"></div>
+     <figure id="map" class="plot" aria-label="训练候选轨迹的 PCA 投影"></figure>
+     <div id="legend" class="legend"></div>
+     <div class="slider">
+      <div id="stepLabel"></div><input type="range" id="step" min="1" max="1" value="1" aria-label="预览选入的前几条轨迹">
+      <div class="step"><button id="prev" aria-label="前一步">‹</button><button id="next" aria-label="后一步">›</button></div>
+     </div>
+    </div>
+    <div class="row" id="current">
+     <div class="mono" id="episode"></div>
+     <div class="details"><div id="task"></div><div class="muted" id="attributes"></div></div>
+     <button id="openRecord">查看明细 ↗</button>
+    </div>
+   </section>
+   <div class="stack">
+    <section id="curvePanel" class="panel pad">
+     <div class="row">
+      <h2>逐步选入效果</h2>
+      <div class="switch"><button id="radius">覆盖半径</button><button id="coverage">空间覆盖率</button></div>
+     </div>
+     <div id="curveProgress"></div>
+     <figure id="curve" class="plot" aria-label="逐步增加子集大小时的筛选效果"></figure>
+     <div class="muted" id="curveFoot"></div>
+    </section>
+    <section class="panel pad">
+     <div class="row"><h2>各簇入选情况</h2><span class="muted">已选 / 簇内候选</span></div>
+     <div id="counts"></div>
+     <div class="muted" id="countsNote"></div>
+    </section>
+   </div>
+  </div>
+ </section>
+ <section id="comparisonPage" hidden>
+  <section class="panel pad" id="strategyPanel">
+   <div class="row"><h2>相同预算下的策略表现</h2><div class="switch"><button id="radiusAll">覆盖半径</button><button id="coverageAll">空间覆盖率</button></div></div>
+   <p class="muted" id="strategyNote"></p>
+   <figure id="comparison" class="plot" aria-label="多种策略的效果曲线"></figure>
+   <div class="legend" id="methodLegend"></div>
+  </section>
+  <section class="panel pad">
+   <div class="row"><h2>最终入选指标</h2><button class="link" id="viewMethod"></button></div>
+   <div class="tableBox" tabindex="0">
+    <table id="methods"><thead><tr><th>策略</th><th>轨迹数</th><th>平均质量 ↑</th><th>覆盖半径 ↓</th><th>命中体素 ↑</th><th>空间覆盖率 ↑</th><th>各簇入选数</th></tr></thead><tbody></tbody></table>
+   </div>
+   <div class="muted" id="compareNote"></div>
+  </section>
+ </section>
+ <section id="decisionPage" hidden>
+  <section class="panel pad">
+   <div class="row"><h2>逐条筛选结果</h2><span id="resultCount" class="muted"></span></div>
+   <div id="sourceNote" class="muted"></div>
+   <div class="flex controls">
+    <input type="search" id="search" placeholder="搜索轨迹编号、任务或原因" aria-label="搜索轨迹编号、任务或原因">
+    <select id="status" aria-label="筛选轨迹去向"></select>
+    <select id="group" aria-label="筛选隔离组"></select>
+    <select id="sort" aria-label="排序"><option value="episode">轨迹编号</option><option value="rank">入选顺序</option><option value="high">质量从高到低</option><option value="low">质量从低到高</option></select>
+    <button id="clear" class="outline">重置</button>
+   </div>
+   <div class="tableBox" tabindex="0">
+    <table id="decisionTable">
+     <thead><tr><th>原轨迹</th><th class="left">去向</th><th>顺序</th><th>帧数</th><th>质量分</th><th>证据覆盖</th><th>隔离组</th><th>簇</th><th class="left">任务</th><th class="left">筛选依据</th></tr></thead>
+     <tbody></tbody>
+    </table>
+   </div>
+   <div class="row pager"><small id="range"></small><div class="flex"><button id="back" class="outline">上一页</button><button id="forward" class="outline">下一页</button></div></div>
+   <section id="record" hidden>
+    <div class="row"><h2 id="recordName"></h2><div class="flex"><button id="duplicateLink" class="link"></button><button id="groupLink" class="link">查看同组轨迹 ↗</button><button id="recordMap" class="link">在投影图中定位 ↗</button></div></div>
+    <p id="recordText"></p>
+    <div class="muted" id="recordNote"></div>
+   </section>
+  </section>
+ </section>
+ <section id="auditPage" hidden>
+  <section id="auditFacts" class="panel pad">
+   <div class="row"><h2>训练集与验证集的交叉检查</h2><span class="badge" id="verdict"></span></div>
+   <div class="auditGrid" id="checks"></div>
+   <p class="muted" id="auditNote"></p><p id="poolAudit" class="muted" hidden></p>
+  </section>
+  <section class="panel pad">
+   <div class="row"><div class="flex"><h2>隔离组分配</h2><small id="groupCount"></small></div><select id="groupFilter" aria-label="筛选隔离组类型"><option value="all">全部分组</option><option value="multi">多条轨迹的组</option><option value="validation">验证组</option><option value="cross">跨分区冲突</option></select></div>
+   <div class="tableBox" tabindex="0">
+    <table id="groups"><thead><tr><th>隔离组</th><th>训练</th><th>验证</th><th>备选</th><th>重复</th><th class="left">原轨迹编号</th><th>分配</th></tr></thead><tbody></tbody></table>
+   </div>
+   <p class="muted" id="groupNote"></p>
+  </section>
+ </section>
+ <footer class="row muted"><span id="footerNote"></span><span>RoboDataKit　/　训练子集构建</span></footer>
+</main>
+<dialog id="rules" aria-labelledby="ruleTitle">
+ <div class="row"><h2 id="ruleTitle">筛选规则与指标</h2><button class="outline" id="close">关闭</button></div>
+ <div id="thresholds"></div>
+ <h3>质量筛选</h3>
+ <p>筛选时从 v0.6 评分中移除依赖整批轨迹的重复项，按单条轨迹的证据重算。自动复核提示保留在轨迹明细中，提示本身不等于人工确认。有已确认异常或审核未完成的样本会被排除。</p>
+ <h3>划分优先于训练子集选择</h3>
+ <p id="definition"></p>
+ <h3>策略与预算</h3>
+ <p id="selection"></p>
+ <h3>两种覆盖指标</h3>
+ <p>覆盖半径取训练候选池中每条轨迹到最近入选轨迹的距离，再取最大值。距离使用聚类所保留的特征维度，半径越小，最远的候选也越接近所选集合。二维投影只用于浏览。</p>
+ <p id="workspaceDefinition"></p>
+ <h3>检查范围</h3>
+ <p>跨分区检查使用原轨迹编号、隔离组和轨迹距离。结果受元数据、相似度定义和阈值影响。同一操作者、物体或环境造成的隐藏关联仍需结合采集记录核实。</p>
+</dialog>
+<script type="application/json" id="payload">___CURATION_JSON___</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const put=(id,t)=>{$(id).textContent=t};
+function add(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=text;
+ if(cls)el.className=cls;
+ parent.append(el);return el;
+}
+function opt(id,value,text){add($(id),'option',text).value=value}
+function press(el,yes){el.setAttribute('aria-pressed',String(yes))}
+function button(parent,text,fn,cls='link'){
+ const b=add(parent,'button',text,cls);b.onclick=fn;return b;
+}
+function dot(parent,color,kind=''){
+ const d=add(parent,'i',null,'dot '+kind);d.style.setProperty('--c',color);
+}
+const num=Number.isFinite, fmt=(x,d=0)=>num(x)?x.toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+const pct=(x,d=1)=>num(x)?fmt(x*100,d)+'%':'—';
+const epName=i=>'EP '+String(i).padStart(3,'0');
+const stat={train:'训练',validation:'验证',reserve:'备选',duplicate:'去重移除',rejected:'排除'};
+const tones={train:'#008d79',validation:'#5275d5',reserve:'#9fb4bc',duplicate:'#d88a34',rejected:'#c26561'};
+const names={quality:'质量优先',balanced:'簇均衡',kcenter:'K-Center',fps:'最远点采样',workspace:'体素增量',hybrid:'混合策略'};
+const namesColor={quality:'#8d68b2',balanced:'#5383cb',kcenter:'#c76527',fps:'#1986a0',workspace:'#c7547b',hybrid:'#007965'};
+const palette=['#008d7b','#d17130','#5378d7','#a06bc3','#bd506a','#228ea4','#827620','#936344'];
+const color=k=>palette[k%palette.length]||'#729292';
+const data=JSON.parse($('payload').textContent);
+const {summary:s,config:c,features:f,episodes:eps,methods,leakage:leak}=data;
+const entries=new Map(eps.map(e=>[e.episode,e]));
+const pool=eps.filter(e=>e.status==='train'||e.status==='reserve');
+const groupMap=new Map();
+for(const e of eps)if(e.group!=null){
+ if(!groupMap.has(e.group))groupMap.set(e.group,[]);
+ groupMap.get(e.group).push(e);
+}
+const groups=Array.from(groupMap).sort(([i],[j])=>i-j);
+const clusterIds=[...new Set(pool.map(e=>e.cluster).filter(num))].sort((a,b)=>a-b);
+const sizes=new Map(clusterIds.map(k=>[k,pool.filter(e=>e.cluster===k).length]));
+const ws=num(f.workspace_eligible)&&f.workspace_eligible>0;
+const base=methods.find(m=>m.method===c.method)||methods[0];
+const passed=leak.passed===true;
+let strategy=base,step=base.ids.length,selected=entries.get(base.ids[step-1]);
+let metric=ws?'coverage':'radius',page='overview';
+const seriesName=m=>names[m.method]||m.method;
+const flag=passed?'泄漏检查通过':'泄漏检查未通过';
+function fact(id,value,label){
+ const cell=add($(id),'div');add(cell,'b',value);add(cell,'small',label);
+}
+put('title',data.title||'智能筛选与训练子集');
+put('note',data.note||'');
+$('note').hidden=!data.note;
+document.title=$('title').textContent+' · RoboDataKit';
+fact('facts',fmt(s.train),'训练轨迹');
+fact('facts',fmt(s.validation),'验证轨迹');
+fact('facts',fmt(s.train_frames),'训练帧');
+fact('facts',fmt(s.validation_frames),'验证帧');
+put('sourceCount','原始 '+fmt(s.source)+' 条　/　训练预算 '+fmt(c.budget)+' 条　/　'+seriesName(base));
+put('notice','训练集与验证集未通过交叉检查，请在泄漏检查页核对冲突。');
+$('notice').hidden=passed;
+for(const id of ['auditLink','verdict']){
+ put(id,(passed?'✓　':'!　')+flag+(id==='auditLink'?'　↗':''));
+ $(id).classList.toggle('bad',!passed);
+}
+for(const key of Object.keys(stat)){
+ const cnt=eps.filter(e=>e.status===key).length;
+ const title=stat[key]+' '+fmt(cnt)+' 条，查看明细';
+ const fn=()=>showRecords(key);
+ if(cnt){
+  const seg=button($('rail'),null,fn,'');
+  seg.style.flexGrow=cnt;seg.style.setProperty('--c',tones[key]);
+  seg.title=title;seg.setAttribute('aria-label',title);
+ }
+ const item=button($('statusLinks'),null,fn,'item');
+ dot(item,tones[key],'square');add(item,'span',stat[key]);add(item,'b',fmt(cnt));
+ add(item,'span',pct(cnt/s.source),'muted');item.title=title;
+}
+for(const m of methods)opt('mode',m.method,seriesName(m)+(m===base?' · 本次':''));
+$('mode').value=base.method;
+for(const id of ['coverage','coverageAll']){
+ $(id).disabled=!ws;$(id).title=ws?'':'本次未配置工作空间';
+}
+put('mapNote',f.pca_dims?'仅展示去重后的 '+fmt(s.candidates)+' 条候选，前两主成分解释方差 '+pct((f.pca_ratio||[]).slice(0,2).reduce((a,b)=>a+b,0))+'。点击散点查看轨迹。':'训练候选无可分辨差异，按单簇处理。');
+const views={overview:'home',compare:'comparisonPage',decisions:'decisionPage',audit:'auditPage'};
+function go(name){
+ page=name;
+ for(const [key,pane] of Object.entries(views)){
+  $(pane).hidden=key!==name;press($(key),key===name);
+ }
+ if(name==='overview')renderPreview();
+ if(name==='compare')renderCompare();
+ if(name==='decisions')renderTable();
+ if(name==='audit')renderGroups();
+ put('footerNote',name==='overview'?'切换预览策略或步数不会改动本次筛选结果。':'轨迹编号沿用原始数据集，表中横线表示无可用数据。');
+ window.scrollTo(0,0);
+}
+for(const name in views)$(name).onclick=()=>go(name);
+$('auditLink').onclick=()=>go('audit');
+$('why').onclick=()=>$('rules').showModal();
+$('close').onclick=()=>$('rules').close();
+$('rules').onclick=e=>{if(e.target===$('rules')){
+ const r=$('rules').getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('rules').close();
+}};
+for(const [key,val] of [['最低质量分',fmt(c.min_score,2)],['最低证据覆盖',pct(c.min_coverage)],['近重复距离阈值',fmt(c.near_threshold,7)],['目标验证比例',pct(c.validation_fraction)],['训练预算',fmt(c.budget)+' 条'],['随机种子',fmt(c.seed)]]){
+ add(add($('thresholds'),'div',key),'b',val);
+}
+put('definition',(s.held_out_test?'另有 '+fmt(s.held_out_test)+' 条原始测试轨迹未参与筛选。':'')+'本次通过初筛 '+fmt(s.eligible)+' 条。将同源或满足相似条件的轨迹置于同一隔离组，按组划出 '+fmt(s.validation)+' 条验证样本。训练池 '+fmt(s.train_pool)+' 条，去重移除 '+fmt(s.deduplicated)+' 条，剩余 '+fmt(s.candidates)+' 条参与标准化、PCA 和聚类。');
+put('selection','本次采用'+seriesName(base)+'。质量优先按得分选取，簇均衡优先补足入选较少的簇。K-Center 从高分轨迹出发，最远点采样从离均值最远的轨迹出发，两者后续都选择离已选集合最远的候选。混合策略优先补齐任务并平衡簇，再综合质量、距离'+(ws?'与新增体素':'')+'筛选。');
+put('workspaceDefinition',ws?'空间覆盖率为已选轨迹命中体素的并集大小除以 '+fmt(f.workspace_eligible)+' 个参考体素。体素增量策略每步优先选择带来最多新体素的轨迹。':'本次未计算工作空间覆盖率，策略对比中省略体素增量法。');
+// Responsive plots. No dynamic markup is injected from the input.
+function plot(id){
+ const el=$(id);el.replaceChildren();const w=el.clientWidth,h=el.clientHeight;
+ const canvas=add(el,'canvas'),ctx=canvas.getContext('2d'),dpr=Math.min(devicePixelRatio||1,3);
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);
+ const tip=add(el,'div',null,'tooltip');tip.hidden=true;
+ function hit(test,pick){
+  const locate=e=>{
+   const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+   const t=test(x,y);tip.hidden=!t;
+   canvas.style.cursor=t&&pick?'pointer':'default';
+   if(t){
+    tip.textContent=t.text;
+    tip.style.left=Math.max(0,Math.min(x+12,w-tip.offsetWidth))+'px';
+    tip.style.top=Math.max(0,Math.min(y+10,h-tip.offsetHeight))+'px';
+   }
+   return t;
+  };
+  canvas.onpointermove=locate;canvas.onpointerleave=()=>tip.hidden=true;
+  if(pick)canvas.onclick=e=>{const t=locate(e);if(t)pick(t)};
+ }
+ function text(value,x,y,align='left',color='#526d76',bold=false){
+  ctx.font=(bold?'600 ':'')+'11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(String(value),x,y);
+ }
+ function line(x,y,X,Y,color='#e3eceb',width=1){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+ }
+ function circle(x,y,r,fill,stroke,width=1){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+ }
+ return {ctx,w,h,text,line,circle,hit};
+}
+function extent(vals){
+ const lo=vals.reduce((v,x)=>Math.min(v,x),Infinity),hi=vals.reduce((v,x)=>Math.max(v,x),-Infinity);
+ const padding=(hi-lo)*.09||1;
+ return [lo-padding,hi+padding];
+}
+function ticks(lo,hi,count){
+ const spacing=(hi-lo)/count,unit=10**Math.floor(Math.log10(spacing));
+ const stride=unit*([1,2,2.5,5,10].find(x=>x*unit>=spacing)||10);
+ const result=[];
+ for(let i=Math.ceil(lo/stride);i<=Math.floor(hi/stride)&&result.length<25;i++)result.push(i*stride);
+ return result;
+}
+function drawMap(){
+ const selectedIds=new Set(strategy.ids.slice(0,step));
+ const points=pool.filter(e=>num(e.pca?.[0])&&num(e.pca?.[1]));
+ if(!f.pca_dims||!points.length){put('map','无可用的二维投影');return}
+ const {ctx,w,h,text,line,circle,hit}=plot('map');
+ const [lx,hx]=extent(points.map(e=>e.pca[0])),[ly,hy]=extent(points.map(e=>e.pca[1]));
+ const left=w<350?32:43,top=21,right=w-12,bottom=h-27;
+ const X=v=>left+(v-lx)/(hx-lx)*(right-left),Y=v=>bottom-(v-ly)/(hy-ly)*(bottom-top);
+ for(const val of ticks(ly,hy,5)){
+  line(left,Y(val),right,Y(val),val?'#e3eceb':'#bfd2cf');text(fmt(val,4),left-6,Y(val),'right');
+ }
+ for(const val of ticks(lx,hx,Math.max(3,Math.round(w/77)))){
+  line(X(val),top,X(val),bottom,val?'#e3eceb':'#bfd2cf');
+  if(X(val)<right-32)text(fmt(val,4),X(val),bottom+15,'center');
+ }
+ line(left,bottom,right,bottom,'#b6caca');line(left,bottom,left,top,'#b6caca');
+ text('PC2',left,7);text('PC1',right,bottom+15,'right');
+ const marks=points.map(e=>({e,x:X(e.pca[0]),y:Y(e.pca[1]),active:selectedIds.has(e.episode)}))
+   .sort((a,b)=>Number(a.active)-Number(b.active));
+ const size=w<360?4.8:6.3;
+ for(const p of marks){
+  if(!p.active)circle(p.x,p.y,size*.76,'#f3f7f7d9','#9eb2ba',1.35);
+  else circle(p.x,p.y,size,color(p.e.cluster),'white',1.25);
+ }
+ const focus=marks.find(p=>p.e===selected);
+ if(focus){
+  const {x,y,active,e}=focus;
+  circle(x,y,size+3.2,'#ffffffcf','#113e43',1.7);
+  circle(x,y,size,active?color(e.cluster):'#f2f6f6',active?'#fff':'#9eb2ba',1.2);
+  const label=epName(e.episode),tx=Math.min(right-63,Math.max(left,x-30)),ty=y<top+34?y+14:y-35;
+  ctx.fillStyle='#193f47';ctx.beginPath();ctx.roundRect(tx,ty,62,20,5);ctx.fill();
+  text(label,tx+31,ty+10,'center','white',true);
+ }
+ hit((x,y)=>{
+  let best=null,d=13;
+  for(const p of marks){const t=Math.hypot(p.x-x,p.y-y);if(t<=d){d=t;best=p}}
+  if(!best)return null;
+  const {e,active}=best;
+  return {e,text:epName(e.episode)+'　簇 '+e.cluster+'　'+(active?'已选':'未选')+'\n'+e.task+'\n质量 '+fmt(e.score,2)+'　'+fmt(e.frames)+' 帧'};
+ },p=>{selected=p.e;drawMap();renderCurrent()});
+}
+function metricText(key,x){return key==='coverage'?pct(x,2):fmt(x,4)}
+function drawCurve(all){
+ const list=all?methods:[strategy],key=metric;
+ const {ctx,w,h,text,line,circle,hit}=plot(all?'comparison':'curve');
+ const maxStep=Math.max(1,...list.map(m=>m.curve.length));
+ const xmax=w-13,xmin=key==='coverage'?47:44,ymin=13,ymax=h-28;
+ let high=0;for(const m of list)for(const row of m.curve)if(num(row[key]))high=Math.max(high,row[key]);
+ high=high?high*1.08:1;if(key==='coverage')high=Math.min(1,high);
+ const X=i=>xmin+(maxStep===1?.5:(i-1)/(maxStep-1))*(xmax-xmin),Y=v=>ymax-v/high*(ymax-ymin);
+ for(const y of ticks(0,high,all?6:4)){
+  line(xmin,Y(y),xmax,Y(y));text(key==='coverage'?pct(y,2):fmt(y,4),xmin-7,Y(y),'right');
+ }
+ const span=Math.max(1,Math.ceil(maxStep/Math.max(2,(w-80)/48)));
+ const first=maxStep===1?[]:[1];
+ for(let i=1+span;i<maxStep-.65*span;i+=span)first.push(i);
+ for(const i of [...first,maxStep])text(i===maxStep?fmt(i)+' 条':fmt(i),X(i),ymax+16,i===maxStep&&i>1?'right':'center');
+ line(xmin,ymax,xmax,ymax,'#b8d0cb');line(xmin,ymax,xmin,ymin,'#b8d0cb');
+ const ordered=list.slice().sort((a,b)=>Number(a===strategy)-Number(b===strategy));
+ for(const m of ordered){
+  const color=all?namesColor[m.method]:'#008b79',active=m===strategy;
+  const rows=m.curve.filter(p=>num(p[key]));
+  if(!rows.length)continue;
+  const trace=()=>{
+   ctx.beginPath();
+   rows.forEach((p,i)=>i?ctx.lineTo(X(p.step),Y(p[key])):ctx.moveTo(X(p.step),Y(p[key])));
+  };
+  if(!all){
+   const fill=ctx.createLinearGradient(0,ymin,0,ymax);
+   fill.addColorStop(0,'#08a48931');fill.addColorStop(1,'#08a48906');
+   trace();ctx.lineTo(X(rows[rows.length-1].step),ymax);ctx.lineTo(X(1),ymax);
+   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  }
+  ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=active?2.5:1.6;
+  ctx.strokeStyle=color;ctx.globalAlpha=active?1:.67;trace();ctx.stroke();ctx.globalAlpha=1;
+  for(const p of rows)if((rows.length<=35&&active)||p===rows[rows.length-1])circle(X(p.step),Y(p[key]),active?3.1:2.6,color,'white',1);
+ }
+ if(!all&&num(strategy.curve[step-1]?.[key])){
+  const x=X(step),y=Y(strategy.curve[step-1][key]);
+  ctx.setLineDash([3,4]);line(x,y,x,ymax,'#5e8d84',1.2);ctx.setLineDash([]);
+  circle(x,y,5.6,'#008b79','#fff',1.8);
+ }
+ hit((x,y)=>{
+  if(x<xmin-15||y>ymax+12)return null;
+  const i=Math.max(1,Math.min(maxStep,Math.round(1+(x-xmin)/(xmax-xmin)*(maxStep-1))));
+  const text=['选入 '+i+' 条',...list.map(m=>seriesName(m)+'　'+metricText(key,m.curve[i-1]?.[key]))];
+  return {i,text:text.join('\n')};
+ },all?null:p=>setStep(p.i));
+}
+function renderCurrent(){
+ const e=selected,r=strategy.ids.indexOf(e.episode);
+ put('episode',epName(e.episode));
+ put('task',e.task||'未命名任务');
+ put('attributes',[(r<0||r>=step)?'预览未选':'第 '+(r+1)+' 步选入','簇 '+fmt(e.cluster),'质量 '+fmt(e.score,2),fmt(e.frames)+' 帧'].join('　·　'));
+ $('openRecord').onclick=()=>showRecords('',null,e.episode);
+}
+function renderPreview(){
+ $('mode').value=strategy.method;
+ const ids=new Set(strategy.ids.slice(0,step)),mark=strategy.curve[step-1];
+ $('step').max=strategy.ids.length;$('step').value=step;
+ put('stepLabel','已选 ');add($('stepLabel'),'b',step);add($('stepLabel'),'span',' / '+strategy.ids.length+' 条');
+ $('prev').disabled=step<=1;$('next').disabled=step>=strategy.ids.length;
+ $('legend').replaceChildren();$('counts').replaceChildren();
+ const legend=(tone,label,ring='')=>{
+  const key=add($('legend'),'span',null,'dotline');dot(key,tone,ring);add(key,'span',label);
+ };
+ legend('#fff','尚未选入 '+fmt(pool.length-step),'ring');
+ let covered=0;
+ for(const k of clusterIds){
+  const count=pool.filter(e=>ids.has(e.episode)&&e.cluster===k).length,total=sizes.get(k);
+  if(count)covered++;
+  legend(color(k),'簇 '+k+'　'+count);
+  const row=add($('counts'),'div',null,'quota');
+  const label=add(row,'span',null,'dotline');dot(label,color(k));add(label,'span','簇 '+k);
+  const bar=add(add(row,'div',null,'rail'),'i');
+  bar.style.setProperty('--c',color(k));bar.style.width=pct(count/total);
+  add(row,'span',count+' / '+total);row.title='簇内选中 '+pct(count/total);
+ }
+ put('countsNote','已选样本来自 '+covered+' / '+clusterIds.length+' 个簇。'+(strategy===base?'本次采用'+seriesName(base)+'。':'当前为对比预览。'));
+ press($('radius'),metric==='radius');press($('coverage'),metric==='coverage');
+ const box=$('curveProgress');box.replaceChildren();
+ add(box,'b',metricText(metric,mark[metric]));
+ if(metric==='coverage'){
+  add(box,'small',fmt(mark.occupied)+' / '+fmt(f.workspace_eligible)+' 体素');
+  add(box,'small','本步新增 '+fmt(mark.gain));
+ }else{
+  add(box,'small','保留 '+fmt(f.pca_dims)+' 个主成分');
+  add(box,'small','越小越好');
+ }
+ put('curveFoot',metric==='coverage'?'累计命中体素占参考网格的比例，重复访问只计一次。':'每条候选到最近入选样本的距离中，取最大的一个。');
+ drawMap();renderCurrent();drawCurve(false);
+}
+function setStep(i){
+ step=Math.min(strategy.ids.length,Math.max(1,i));selected=entries.get(strategy.ids[step-1]);
+ renderPreview();
+}
+function pickMethod(m){
+ strategy=m;step=m.ids.length;selected=entries.get(m.ids[step-1]);
+ if(page==='overview')renderPreview();else renderCompare();
+}
+$('mode').onchange=()=>pickMethod(methods.find(m=>m.method===$('mode').value));
+$('step').oninput=()=>setStep(+$('step').value);
+$('prev').onclick=()=>setStep(step-1);$('next').onclick=()=>setStep(step+1);
+for(const id of ['radius','coverage','radiusAll','coverageAll'])$(id).onclick=()=>{
+ metric=id.startsWith('radius')?'radius':'coverage';
+ if(page==='overview')renderPreview();else renderCompare();
+};
+function tbody(id){const body=$(id).tBodies[0];body.replaceChildren();return body}
+function td(row,t,cls){return add(row,'td',t,cls)}
+function none(body,n,text){td(add(body,'tr'),text,'empty').colSpan=n}
+function renderCompare(){
+ press($('radiusAll'),metric==='radius');press($('coverageAll'),metric==='coverage');
+ put('strategyNote',metric==='coverage'?'曲线越高，选入相同数量轨迹时覆盖的三维体素越多。':'曲线越低，入选轨迹对训练候选池的最差覆盖距离越小。');
+ put('viewMethod','在概览中预览'+seriesName(strategy)+' ↗');
+ $('viewMethod').onclick=()=>go('overview');
+ $('methodLegend').replaceChildren();
+ const body=tbody('methods');
+ for(const m of methods){
+  const label=button($('methodLegend'),null,()=>pickMethod(m),'dotline');
+  dot(label,namesColor[m.method]);add(label,'span',seriesName(m));press(label,m===strategy);
+  const tr=add(body,'tr');tr.classList.toggle('selected',m===strategy);
+  tr.onclick=()=>pickMethod(m);
+  const method=add(td(tr),'div',null,'dotline');dot(method,namesColor[m.method]);
+  button(method,seriesName(m),ev=>{ev.stopPropagation();pickMethod(m)},'');
+  if(m===base)add(method,'span','本次','tag');
+  for(const v of [fmt(m.ids.length),fmt(m.mean_quality,2),fmt(m.radius,4),fmt(m.occupied),pct(m.coverage,2)])td(tr,v);
+  const cell=td(tr),bar=add(cell,'div',null,'mini');
+  for(const g of m.clusters)if(g.size){
+   const i=add(bar,'i');i.style.flexGrow=g.size;i.style.background=color(g.id);i.title='簇 '+g.id+'　'+g.size+' 条';
+  }
+  add(cell,'div',m.clusters.map(g=>fmt(g.size)).join(' / '),'miniText');
+ }
+ put('compareNote','各簇入选数按簇编号从小到大排列。'+(ws?'':'未配置工作空间，本次没有体素覆盖指标。')+'点击策略名突出相应曲线，表中“本次”标注实际方案。');
+ drawCurve(true);
+}
+opt('status','','全部去向');
+for(const key in stat)opt('status',key,stat[key]+' · '+eps.filter(e=>e.status===key).length);
+opt('group','','全部隔离组');
+for(const [g,items] of groups)opt('group',g,'组 '+g+' · '+items.length+' 条');
+put('sourceNote','点击轨迹行查看筛选依据。v0.6 的自动复核提示不代表人工确认异常。');
+const warnings=eps.filter(e=>e.status==='train'&&e.quality_status==='review');
+if(warnings.length){
+ opt('status','flagged','已入选且需复核 · '+warnings.length);
+ button($('sourceNote'),'训练集有 '+warnings.length+' 条复核提示 ↗',()=>showRecords('flagged'),'outline').id='reviewFilter';
+}
+let pageNo=0,recordId=null;
+const pageSize=12;
+function renderRecord(){
+ const e=entries.get(recordId);
+ $('record').hidden=!e;if(!e)return;
+ put('recordName',epName(e.episode)+'　'+stat[e.status]+'　'+(e.task||''));
+ put('recordText',e.reason||'未记录原因');
+ const labels=['筛选分 '+fmt(e.score,2),'原始分 '+fmt(e.original_score,2),'证据覆盖 '+pct(e.coverage)];
+ if(e.origin!=null)labels.push('来源轨迹 '+fmt(e.origin));
+ if(e.session!=null)labels.push('采集组 '+e.session);
+ if(e.quality_status==='review')labels.push('自动复核提示');
+ if(e.flags?.length)labels.push(...e.flags);
+ if(e.review)labels.push('人工确认异常 '+fmt(e.review.confirmed_frames)+' 帧');
+ else if(e.quality_status)labels.push('未提供人工审核快照');
+ put('recordNote',labels.join('　·　'));
+ $('duplicateLink').hidden=e.duplicate_of==null;
+ $('duplicateLink').onclick=()=>showRecords('',null,e.duplicate_of);
+ if(e.duplicate_of!=null)put('duplicateLink','保留样本 '+epName(e.duplicate_of)+' ↗');
+ $('groupLink').hidden=e.group==null;$('groupLink').onclick=()=>showRecords('',e.group);
+ $('recordMap').hidden=!e.pca;
+ $('recordMap').onclick=()=>{strategy=base;step=base.ids.length;selected=e;go('overview')};
+}
+function renderTable(){
+ const q=$('search').value.trim().toLowerCase();
+ const rows=eps.filter(e=>(!$('status').value||$('status').value===e.status||$('status').value==='flagged'&&warnings.includes(e))&&
+  (!$('group').value||String(e.group)===$('group').value)&&
+  (!q||String(e.episode)===q||[epName(e.episode),e.task,e.reason,...(e.flags||[])].join(' ').toLowerCase().includes(q)));
+ const cmp={
+  high:(a,b)=>(b.score??-1)-(a.score??-1),
+  low:(a,b)=>(a.score??101)-(b.score??101),
+  rank:(a,b)=>(a.rank??Infinity)-(b.rank??Infinity)
+ };
+ rows.sort((a,b)=>cmp[$('sort').value]?.(a,b)||a.episode-b.episode);
+ const start=pageNo*pageSize,last=Math.min(start+pageSize,rows.length);
+ const body=tbody('decisionTable');
+ if(!rows.length)none(body,10,'没有符合条件的轨迹。');
+ for(const e of rows.slice(start,last)){
+  const tr=add(body,'tr');tr.classList.toggle('selected',e.episode===recordId);
+  tr.onclick=()=>{
+   recordId=e.episode;
+   for(const row of body.rows)row.classList.toggle('selected',row===tr);
+   renderRecord();$('record').scrollIntoView({block:'nearest'});
+  };
+  button(td(tr),epName(e.episode),null,'link mono');
+  const status=add(td(tr,null,'left'),'div',null,'dotline');dot(status,tones[e.status],'square');add(status,'span',stat[e.status]);
+  for(const v of [fmt(e.rank),fmt(e.frames),fmt(e.score,2),pct(e.coverage),fmt(e.group),fmt(e.cluster)])td(tr,v);
+  td(tr,e.task||'—','left wrap');const reason=td(tr,e.reason||'—','left wrap reason');
+  if(e.quality_status==='review')add(reason,'span','自动复核提示','tag warn').title=(e.flags||[]).join('、');
+ }
+ $('decisionTable').parentElement.scrollTop=0;
+ put('range',rows.length?'第 '+fmt(start+1)+'–'+fmt(last)+' 条，共 '+fmt(rows.length)+' 条':'0 条');
+ put('resultCount','匹配 '+fmt(rows.length)+' / '+fmt(eps.length)+' 条');
+ $('back').disabled=pageNo===0;$('forward').disabled=last>=rows.length;
+ renderRecord();
+}
+function showRecords(status='',group=null,id=null){
+ $('status').value=status;$('group').value=group??'';$('search').value=id==null?'':epName(id);
+ $('sort').value='episode';pageNo=0;recordId=id;go('decisions');
+}
+for(const key of ['search','status','group','sort'])$(key).oninput=()=>{pageNo=0;recordId=null;renderTable()};
+$('clear').onclick=()=>showRecords();
+$('back').onclick=()=>{pageNo--;recordId=null;renderTable()};
+$('forward').onclick=()=>{pageNo++;recordId=null;renderTable()};
+const checkItems=[
+ ['重合轨迹编号',fmt(leak.overlap_ids?.length),'同一原轨迹出现在两个分区',!!leak.overlap_ids?.length],
+ ['跨分区隔离组',fmt(leak.overlap_groups?.length),'同组样本同时进入训练与验证',!!leak.overlap_groups?.length],
+ ['近重复轨迹对',fmt(leak.near_count),'固定尺度下的距离 ≤ '+fmt(c.near_threshold,7),leak.near_count>0],
+ ['最小跨分区距离',fmt(leak.min_distance,7),leak.closest_pair?epName(leak.closest_pair.train)+' ↔ '+epName(leak.closest_pair.validation):'训练与验证之间的最近样本',num(leak.min_distance)&&leak.min_distance<=c.near_threshold]
+];
+for(const [name,value,desc,fail] of checkItems){
+ const cell=add($('checks'),'div',null,fail?'bad':'');
+ add(cell,'span',name);add(cell,'b',value);add(cell,'small',desc);
+}
+put('auditNote','核对训练 '+fmt(s.train)+' 条与验证 '+fmt(s.validation)+' 条，共 '+fmt(leak.pairs_checked??s.train*s.validation)+' 对。完全相同 '+fmt(leak.exact_count)+' 对，重合来源 '+fmt(leak.overlap_origins?.length)+' 个。'+(groups.some(([,rows])=>rows.some(e=>e.session!=null))?'重合采集组 '+fmt(leak.overlap_sessions?.length)+' 个。':'未提供采集组信息。')+'检查范围限于已知字段和设定阈值。');
+const fullAudit=data.partition?.audit;
+if(fullAudit){
+ $('poolAudit').hidden=false;
+ put('poolAudit','去重前的完整训练池与验证集也已检查，共核对 '+fmt(fullAudit.pairs_checked)+' 对，最小距离 '+fmt(fullAudit.min_distance,7)+'，发现 '+fmt(fullAudit.near_count)+' 对近重复。'+(fullAudit.passed?'检查通过。':'请核对分区冲突。'));
+}
+put('groupNote','隔离组限制哪些轨迹必须留在同一分区，聚类只用于训练候选。点击组编号查看该组全部明细。');
+function renderGroups(){
+ const body=tbody('groups'),filter=$('groupFilter').value;
+ let count=0;
+ for(const [key,items] of groups){
+  const counts=['train','validation','reserve','duplicate'].map(k=>items.filter(e=>e.status===k).length);
+  const val=counts[1]>0,conflict=val&&(counts[0]+counts[2]+counts[3]>0);
+  if(filter==='multi'&&items.length===1||filter==='validation'&&!val||filter==='cross'&&!conflict)continue;
+  count++;
+  const tr=add(body,'tr');tr.onclick=()=>showRecords('',key);
+  button(td(tr),'组 '+key,null);
+  for(const n of counts)td(tr,fmt(n));
+  td(tr,items.map(e=>e.episode).join('、'),'left wrap');
+  td(tr,conflict?'分区冲突':val?'验证组':'训练池').style.color=conflict?'#a03a23':val?'#4565b6':'#007965';
+ }
+ if(!count)none(body,7,filter==='cross'?'未发现跨分区冲突。':'没有符合条件的隔离组。');
+ put('groupCount',count+' / '+groups.length+' 组');
+ $('groups').parentElement.scrollTop=0;
+}
+$('groupFilter').onchange=renderGroups;
+let resize;
+window.onresize=()=>{
+ cancelAnimationFrame(resize);
+ resize=requestAnimationFrame(()=>{
+  if(page==='overview'){drawMap();drawCurve(false)}
+  if(page==='compare')drawCurve(true);
+ });
+};
+go('overview');
+</script>
+</body>
+</html>

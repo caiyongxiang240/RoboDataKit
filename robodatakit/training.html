@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 策略训练评估</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6f5;--ink:#15323b;--muted:#506770;--jade:#00796c;--line:#dce5e3;--soft:#eef4f3;--night:#123942;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#a7e3d8;color:#0a3135}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2vw,26px);letter-spacing:-.4px;font-weight:670;line-height:1.3}
+h2{font-size:16px;font-weight:650;letter-spacing:-.15px}
+h3{font-size:14px;font-weight:600}
+h1,h2,h3,p,b,span,div,section,button,select,small{min-width:0;overflow-wrap:anywhere}
+button,input,select{border:0;border-radius:6px;color:inherit;background:none;font:inherit;padding:0;margin:0}
+button,select,input[type=range]{cursor:pointer;touch-action:manipulation}
+button:disabled,select:disabled,input:disabled{cursor:default;opacity:.45}
+button:not([disabled]):hover{color:var(--jade)}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #42bba9;outline-offset:2px}
+input[type=range]{accent-color:var(--jade);min-width:0;width:100%;height:24px}
+select,.outline,input[type=search]{border:1px solid #c9d8d6;background:white;padding:6px 10px;border-radius:7px;max-width:100%;font-size:13px}
+select{padding-right:4px}
+select:hover,.outline:hover,input[type=search]:hover{border-color:#91b9b3}
+small,.muted{font-size:12px;color:var(--muted);font-weight:400}
+.mono{font:570 12px var(--mono)}
+.link{color:var(--jade);font-weight:550;font-size:13px}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.flex,.row,.top,.logo,.numbers,.numbers div,.navright,.switch,.legend{display:flex;align-items:center;gap:10px}
+.flex,.row,.legend,.numbers{flex-wrap:wrap}
+.row{justify-content:space-between}
+.top,main{max-width:1490px;margin:auto;padding:0 clamp(16px,3.8vw,60px)}
+header{background:white;border-bottom:1px solid var(--line)}
+.top{min-height:62px;gap:20px}
+.logo{font-size:20px;font-weight:750;letter-spacing:-.7px;gap:7px}
+.logo svg{color:var(--jade)}
+nav{display:flex;align-items:stretch;align-self:stretch;gap:28px;margin-inline:auto}
+nav button{font-size:14px;font-weight:540;color:var(--muted);padding:2px 2px 0;border-radius:0;border-bottom:3px solid transparent}
+nav button:hover,nav button[aria-pressed=true]{color:var(--jade);border-color:var(--jade)}
+.navright{gap:16px}
+#heading{margin:21px 0 18px;gap:15px}
+#heading>div:first-child{flex:1 1 410px}
+#note{font-size:13px;margin-top:6px;max-width:850px;color:var(--muted)}
+.numbers{align-items:stretch;gap:0}
+.numbers div{align-items:baseline;gap:6px;padding:0 17px}
+.numbers div+div{border-left:1px solid #ccdad9}
+.numbers div:first-child{padding-left:0}.numbers div:last-child{padding-right:0}
+.numbers b{font-size:22px;font-weight:660;letter-spacing:-.4px}
+.numbers small{font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #112e3504}
+main{padding-bottom:32px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(368px,1fr);gap:16px}
+.stack{display:grid;gap:16px}
+.stack>*,.grid>*{min-width:0}
+.panel{overflow:hidden}
+.pad{padding:17px 20px}
+.panel>.pad+.pad{border-top:1px solid var(--line)}
+.filters{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.filters label,.filters span{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.filters b,.filters select{color:var(--ink)}
+.filters select{font-weight:540}
+#controls{margin:-1px 0}
+#scope{font-size:13px;color:var(--muted)}
+.switch{gap:2px;background:var(--soft);padding:3px;border-radius:8px}
+.switch button{font-size:12px;padding:4px 11px;color:var(--muted);font-weight:540}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #15323b19;color:var(--jade);font-weight:650}
+.legend{margin:10px 0 0;gap:4px}
+.legend button,.key{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:6px}
+.legend button{border:1px solid transparent;color:var(--muted);font-weight:540;font-size:13px}
+.legend button[aria-pressed=true]{border-color:#b7cbc8;color:var(--ink);background:#f4f8f7}
+.legend button:hover{background:var(--soft)}
+.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;flex-shrink:0}
+.chart{position:relative;width:100%;height:259px}
+.chart svg,.path svg{width:100%;height:100%;display:block;overflow:visible}
+.chart svg text,.path svg text{font:11px var(--mono);fill:var(--muted)}
+svg [data-idx]{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:white;border:1px solid var(--line);padding:8px 12px;border-radius:8px;box-shadow:0 4px 24px #0c2b391a;font-size:12px;line-height:1.85;max-width:calc(100% - 12px)}
+.tip b{font-family:var(--mono)}
+.tip .flex{flex-wrap:nowrap;gap:7px}
+.tip .flex span{flex:1}
+#curves{display:flex;flex-direction:column}
+#curves>.pad{flex:1;display:flex;flex-direction:column}
+#curves .chart{flex:1 1 239px;min-height:220px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 20px;background:var(--night);color:white;font-size:13px}
+.strip button{margin-left:auto;font-weight:590;color:#97ead9}
+.strip button:hover{color:white;text-decoration:underline}
+.strip span{color:#cbe2e2}
+.strip b{font-size:14px}
+.pill{display:inline-block;border-radius:6px;padding:3px 9px;background:#e4f4ef;color:#076e62;font-size:12px;font-weight:600}
+#rollout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#rollout .rate{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px;flex-wrap:wrap}
+.rate b{font-size:25px;font-weight:650;letter-spacing:-.6px}
+.track{height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--jade)}
+.path{margin:12px 0 6px;aspect-ratio:1;width:min(100%,171px);background:#f7faf9;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.path svg text{font-size:10px}
+#key{margin:10px 0 5px;font-size:12px;color:var(--muted);gap:15px}
+#key span{display:inline-flex;align-items:center;gap:5px}
+#key i{box-sizing:content-box;display:inline-block;width:7px;height:7px;border:2px solid var(--night);border-radius:50%}
+#key span:nth-child(2) i{background:var(--night)}
+#key span:last-child i{border:2px solid #c77621;background:#f9dcaa}
+.caption{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.65}
+#offline .chart{height:232px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}
+thead{font-size:12px;color:var(--muted);background:#f5f8f7}
+th,td{padding:10px 14px;font-weight:460;vertical-align:middle;border-top:1px solid #e7eeed}
+td:first-child,th:first-child{text-align:left;padding-left:20px}
+td:last-child,th:last-child{padding-right:20px}
+tbody tr[data-idx]{cursor:pointer}
+tbody tr[data-idx]:hover{background:#f3f8f7}
+tbody tr[aria-current=true]{background:#eaf6f2;box-shadow:inset 3px 0 var(--jade)}
+td button{font-weight:590;display:inline-flex;align-items:center;gap:8px}
+td button:hover{text-decoration:underline;text-underline-offset:3px}
+td .swatch{width:9px;height:9px;border-radius:50%}
+td em{color:var(--muted);font-size:12px;font-style:normal;margin-left:6px}
+td.strong{font-weight:670}
+th button{font-weight:550}
+th[aria-sort] button{color:var(--jade)}
+#summaryChart{height:288px}
+#summaryRows td:first-child{white-space:normal;min-width:150px}
+#summaryRows td:first-child button{text-align:left}
+#summaryRows td small{display:block;margin-top:3px}
+#runPicker{width:min(100%,500px)}
+#runName{font:560 13px var(--mono);margin:14px 0;color:var(--muted)}
+#properties{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px 8px}
+#properties b{display:block;font-size:18px;font-weight:610}
+#axes .track{min-width:80px}
+#ids{display:grid;gap:12px}
+details summary{cursor:pointer;color:var(--jade);font-size:13px;font-weight:550}
+details p{font:13px/1.8 var(--mono);margin-top:8px;color:var(--muted)}
+dialog{color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px 27px;width:min(94vw,620px);max-height:88vh}
+dialog::backdrop{background:#0a262f61;backdrop-filter:blur(3px)}
+dialog h3{margin:16px 0 4px}
+dialog p{font-size:13px;line-height:1.8;color:var(--muted)}
+@media(max-width:1100px){
+ .top,main{padding-inline:24px}
+ nav{gap:16px}
+ .numbers div{padding:0 11px}
+ .navright small{display:none}
+ .grid{grid-template-columns:minmax(0,1.4fr) minmax(334px,1fr)}
+ .pad{padding:15px}
+ .strip{padding:12px 15px}
+}
+@media(max-width:860px){
+ .grid{grid-template-columns:100%}
+ .top{flex-wrap:wrap;gap:0;padding-top:12px}
+ nav{order:3;flex-basis:100%;margin-top:8px;gap:24px}
+ nav button{padding:9px 1px}
+ .navright{margin-left:auto}
+ .navright small{display:block}
+ .path{width:min(100%,210px)}
+ #rollout{gap:20px}
+ #heading{margin:16px 0;gap:11px}
+ .numbers b{font-size:19px}
+}
+@media(max-width:550px){
+ .top,main{padding-inline:12px}
+ .navright small{display:none}
+ nav{justify-content:space-between;gap:4px}
+ nav button{font-size:13px}
+ .grid,.stack{gap:12px}
+ .numbers small{font-size:11px}
+ .numbers div{padding:0 8px;gap:4px}
+ .numbers b{font-size:17px}
+ .pad{padding:13px}
+ .filters{gap:8px 12px}
+ .filters label,.filters span{gap:5px;font-size:12px}
+ th,td{padding:10px}
+ .strip{padding:11px 13px;gap:7px 14px}
+ .strip b{font-size:13px}
+ .legend button,.key{padding:4px 5px;font-size:12px;gap:5px}
+ .legend{gap:0}
+ .swatch{width:11px}
+ .switch button{padding-inline:8px}
+ #rollout{gap:12px}
+ .rate b{font-size:22px}
+ .chart{height:228px}
+ .chart svg text{font-size:10px}
+ #summaryChart{height:245px}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
+ <nav aria-label="报告视图">
+  <button id="overview" aria-pressed="true">训练对比</button>
+  <button id="budget">多种子汇总</button>
+  <button id="detail">单次分析</button>
+  <button id="runs">实验记录</button>
+ </nav>
+ <div class="navright"><small>v0.9　/　离线报告</small><button class="outline" id="why">指标说明</button></div>
+</div></header>
+<main>
+ <div id="heading" class="row"><div><h1 id="title"></h1><p id="note"></p></div><div class="numbers" id="facts"></div></div>
+ <section class="stack" id="overviewView">
+  <div class="row" id="controls"><div class="filters" id="filters"></div><span id="scope"></span></div>
+  <div class="grid">
+   <section class="panel" id="curves">
+    <div class="pad">
+     <div class="row"><h2>验证误差曲线</h2><div class="switch" aria-label="验证指标">
+      <button id="first" aria-pressed="true">首步 nMAE</button><button id="chunk" aria-pressed="false">动作块 nMAE</button>
+     </div></div>
+     <div class="legend" id="legend"></div>
+     <div class="chart" id="trace" role="img" aria-label="各次实验的验证误差随训练步数变化"></div>
+    </div>
+    <div class="strip"><b id="chosen"></b><span id="last"></span><button id="inspect">查看单次分析 →</button></div>
+   </section>
+   <section class="panel pad" id="rolloutPanel">
+    <div class="row"><h2>仿真闭环成功率</h2><span class="pill" id="activeRollout"></span></div>
+    <div id="rollout"></div>
+    <div id="key" class="flex"><span><i></i>起点</span><span><i></i>终点</span><span><i></i>目标</span></div>
+    <p class="caption">各展示一条 XY 轨迹，方形区域为 ±1 m。距离为全部试验的平均终点距离。</p>
+   </section>
+   <section class="panel pad" id="offline">
+    <div class="row"><h2>分步预测误差</h2><span class="pill" id="activeOffline"></span></div>
+    <p class="caption">末次验证 · 按动作块内的位置计算 nMAE</p>
+    <div class="chart" id="preview" role="img" aria-label="分步预测误差"></div>
+    <p class="caption">只统计每个位置的有效目标。当前实验仅含离线指标，无法据此推断实机成功率。</p>
+   </section>
+  </div>
+  <section class="panel">
+   <div class="row pad"><h2>末次验证结果</h2><small>选择实验可切换上方图表</small></div>
+   <div class="scroll"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
+  </section>
+ </section>
+ <section class="stack" id="budgetView" hidden>
+  <section class="panel pad">
+   <div class="row"><h2 id="summaryTitle"></h2><select id="aggregateMetric" aria-label="汇总指标"></select></div>
+   <div class="legend" id="aggregateLegend"></div>
+   <div class="chart" id="summaryChart" role="img" aria-label="各组均值及种子间标准差"></div>
+   <p class="caption" id="summaryNote"></p>
+  </section>
+  <section class="panel">
+   <div class="row pad"><h2>分组结果</h2><small>均值 ± 样本标准差 · 选择分组可打开组内首个种子</small></div>
+   <div class="scroll"><table><thead id="summaryHead"></thead><tbody id="summaryRows"></tbody></table></div>
+  </section>
+ </section>
+ <section class="stack" id="detailView" hidden>
+  <section class="panel pad">
+   <div class="row"><h2>单次实验</h2><select id="runPicker" aria-label="选择实验"></select></div>
+   <p id="runName"></p>
+   <div id="properties"></div>
+  </section>
+  <div class="grid">
+   <section class="panel pad">
+    <div class="row"><h2>训练损失</h2><span id="lossLabel" class="pill"></span></div>
+    <div class="chart" id="loss" role="img" aria-label="训练损失随训练步数变化"></div>
+    <p class="caption">各模型的目标函数或尺度可能不同，训练损失只用于观察本次训练的变化。</p>
+   </section>
+   <section class="panel pad">
+    <div class="row"><h2>分步预测误差</h2><span class="pill">nMAE</span></div>
+    <div class="chart" id="offset" role="img" aria-label="动作块各步的归一化误差"></div>
+    <p class="caption">第 1 步对应首步预测。后续位置只统计有效目标。</p>
+   </section>
+  </div>
+  <section class="panel">
+   <div class="row pad"><h2>首步分轴误差</h2><small>按固定尺度归一化 · 条长相对于本次最大值</small></div>
+   <div class="scroll"><table><thead><tr><th>动作轴</th><th>MAE</th><th>归一化尺度</th><th>nMAE</th><th></th></tr></thead><tbody id="axes"></tbody></table></div>
+  </section>
+  <section class="panel pad" id="ids"></section>
+ </section>
+ <section class="stack" id="runsView" hidden>
+  <section class="panel">
+   <div class="row pad"><div class="flex"><h2>全部实验</h2><span id="count" class="muted"></span></div><input id="search" type="search" placeholder="搜索实验名、模型、策略、种子" aria-label="搜索实验记录"></div>
+   <div class="scroll"><table><thead id="allHead"></thead><tbody id="allRows"></tbody></table></div>
+   <p class="pad muted" id="empty" hidden>没有匹配的实验，请尝试其他关键词。</p>
+  </section>
+ </section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+ <div class="row"><h2 id="helpTitle">指标说明</h2><button id="close" class="outline">关闭</button></div>
+ <h3>如何读图</h3>
+ <p>横轴为优化器的更新步数，折线连接各次验证记录。选择图例或曲线可查看对应实验。结果表取最后一步，未按验证误差挑选检查点。轨迹预算按训练集中的轨迹条数计算，帧数可能不同。</p>
+ <h3>首步 MAE 与 nMAE</h3>
+ <p>先计算每个动作轴上首步预测的平均绝对误差。对这些误差直接取均值得到 MAE，逐轴除以固定尺度后再取均值得到 nMAE。两者均为越小越好。不同数据集的尺度可能不同。</p>
+ <h3>动作块 nMAE</h3>
+ <p>统计整个预测动作块中所有有效目标的归一化误差。轨迹尾部补齐的位置不计分。各位置的有效样本数可能不同，分步误差的简单平均未必等于动作块误差。比较时请核对历史长度和预测步数。</p>
+ <h3>跨种子的波动</h3>
+ <p>按轨迹预算和实验配置分组，组内仅改变训练种子。样本标准差描述本组已测种子的离散程度，单个种子仅显示均值。</p>
+ <div id="simulationGuide"><h3>仿真闭环评估</h3>
+ <p>控制器根据新观测反复预测动作。同分布与分布偏移分别统计成功次数和试验次数。最后连续 3 步与目标距离在 0.06 m 内且速度不超过 0.12 m/s 才算成功。不同训练种子可能重复使用相同的起始条件，汇总时只对每个种子的成功率取均值。</p></div>
+</dialog>
+<script type="application/json" id="payload">___TRAINING_JSON___</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('payload').textContent);
+const runs = data.runs;
+const distinct = array => [...new Set(array)];
+const number = n => Number.isFinite(n) ? n.toLocaleString('zh-CN') : '—';
+const fmt = (n,digits=4) => !Number.isFinite(n) ? '—' :
+  n !== 0 && Math.abs(n) < 10 ** (-digits) ? n.toExponential(2) : n.toFixed(digits);
+const pct = n => Number.isFinite(n) ? fmt(100*n,1) + '%' : '—';
+const models = {mlp:'MLP',transformer:'Transformer',act:'ACT',diffusion:'Diffusion'};
+const methods = {full:'全量',random:'随机',hybrid:'混合',quality:'质量优先',balanced:'均衡',
+  kcenter:'K-Center',k_center:'K-Center',fps:'最远点',coverage:'覆盖优先'};
+const model = r => Object.hasOwn(models,r.model) ? models[r.model] : r.model;
+const method = r => Object.hasOwn(methods,r.method) ? methods[r.method] : r.method;
+const palette = ['#00796c','#416dcd','#c36515','#8754bf','#b0416b','#508327','#1d8da8'];
+// Pair equivalent configurations across budgets. Keep every varying hyperparameter
+// in the legend so custom experiments with different replay or learning rates stay separate.
+const baseKeys=['model','method','budget','seed'];
+const settings=distinct(['history','horizon','steps',...runs.flatMap(r=>Object.keys(r.config||{}))])
+  .filter(key=>!baseKeys.includes(key)).sort();
+const configValue=(r,k)=>r.config?.[k]??r[k];
+const variedSettings=settings.filter(k=>distinct(runs.map(r=>configValue(r,k))).length>1);
+const settingKey=r=>JSON.stringify([r.model,r.method,...settings.map(k=>configValue(r,k))]);
+const keys=variedSettings.length?['setting','budget','seed']:baseKeys;
+const labels = {setting:'实验配置',model:'模型',method:'筛选策略',budget:'轨迹预算',seed:'种子'};
+const values = key => distinct(runs.map(r=>r[key])).sort((a,b)=>typeof a==='number'?a-b:0);
+function settingLabel(r){
+  const parts=[model(r)];
+  if(values('method').length>1||values('model').length===1) parts.push(method(r));
+  for(const key of variedSettings) parts.push(key+'='+configValue(r,key));
+  return parts.join(' · ');
+}
+const entries = runs.map((r,i)=>Object.assign(r,{index:i,setting:settingKey(r)}));
+const label = (r,k) => k==='setting' ? settingLabel(r) : k==='model' ? model(r) : k==='method' ? method(r) :
+  k==='budget' ? r[k]+' 条' : '种子 '+r[k];
+const varied = keys.filter(k=>values(k).length>1);
+const seriesKey = varied[0] || 'model';
+const hasRollout = runs.some(r=>r.rollout);
+const budgets = values('budget');
+const colors = values(seriesKey);
+const color = r => palette[colors.indexOf(r[seriesKey]) % palette.length];
+const name = r => label(r,seriesKey);
+const fields = keys.filter(k=>k!==seriesKey);
+const runLabel = r => [model(r), method(r), r.budget+' 条','种子 '+r.seed].join(' · ');
+const isMatch = (a,b) => fields.every(key=>a[key]===b[key]);
+const peers = r => entries.filter(x=>isMatch(x,r));
+const richest = entries.map(r=>({r,n:peers(r).length})).sort((a,b)=>
+  b.n-a.n || a.r.budget-b.r.budget || a.r.seed-b.r.seed);
+let active = richest[0].r;
+let page = 'overview', metric = 'nmae';
+function node(parent,tag,text,cls){
+  const el = document.createElement(tag);
+  if(text!=null) el.textContent = text;
+  if(cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function svg(parent,tag,attrs={},text){
+  const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  if(text!=null) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function dot(parent,c){node(parent,'i',null,'swatch').style.background=c}
+function progress(parent,fraction,c){
+  const bar = node(node(parent,'div',null,'track'),'div',null,'fill');
+  bar.style.width = (100*Math.min(1,Math.max(fraction,0)))+'%';
+  bar.style.background = c;
+}
+function pressed(button,on){button.setAttribute('aria-pressed',String(on))}
+function setup(){
+  document.title = data.title+' · RoboDataKit';
+  $('title').textContent = data.title;
+  $('note').textContent = data.note;
+  $('simulationGuide').hidden = !hasRollout;
+  $('budget').textContent = budgets.length>1 ? '预算对比' : values('seed').length>1 ? '多种子汇总' : '指标汇总';
+  for(const [count,text] of [[runs.length,'次实验'],[values('model').length,'种模型'],
+      [values('seed').length,'个种子'],[data.validation_ids.length,'条验证轨迹']]){
+    const item = node($('facts'),'div');
+    node(item,'b',number(count)); node(item,'small',text);
+  }
+  entries.forEach(r=>$('runPicker').add(new Option(runLabel(r)+'  /  '+r.name,r.index)));
+  $('runPicker').onchange = e=>{active=entries[+e.target.value];renderDetail()};
+  $('why').onclick = ()=>$('help').showModal();
+  $('close').onclick = ()=>$('help').close();
+  $('inspect').onclick = ()=>navigate('detail');
+  $('first').onclick = ()=>setMetric('nmae');
+  $('chunk').onclick = ()=>setMetric('chunk_nmae');
+  $('search').oninput = renderAll;
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>navigate(b.id));
+  $('aggregateMetric').onchange = renderSummary;
+  for(const key of metricKeys) $('aggregateMetric').add(new Option(metricNames[key],key));
+  let timer, viewWidth=window.innerWidth;
+  window.addEventListener('resize',()=>{
+    if(viewWidth===window.innerWidth) return;
+    viewWidth=window.innerWidth;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(page!=='runs') views[page]()},100);
+  });
+  navigate('overview');
+}
+function navigate(id){
+  page = id;
+  for(const key of Object.keys(views)){
+    pressed($(key),key===id);
+    $(key+'View').hidden = key!==id;
+  }
+  views[id]();
+  window.scrollTo(0,0);
+}
+function setMetric(key){
+  metric = key;
+  pressed($('first'),key==='nmae');
+  pressed($('chunk'),key==='chunk_nmae');
+  renderOverview();
+}
+function choose(r,view){
+  active=r;
+  if(view!==page) navigate(view);
+  else views[view]();
+}
+
+// Each plotted point is a measured value. Tooltips snap to actual x values.
+function chart(id,series,options={}){
+  const box = $(id);
+  box.replaceChildren();
+  const width=box.clientWidth, height=box.clientHeight;
+  const all=series.flatMap(s=>s.points);
+  const valid=all.filter(p=>Number.isFinite(p.y));
+  if(!valid.length){node(box,'p','无有效记录','caption');return}
+  const xs=distinct(all.map(p=>p.x)).sort((a,b)=>a-b);
+  const bars=options.bars, percent=options.percent;
+  const convert=percent?pct:fmt;
+  const lo=bars ? xs[0]-.5 : Math.min(0,xs[0]);
+  const hi=bars ? xs.at(-1)+.5 : Math.max(lo+1,xs.at(-1));
+  const maxY=Math.max(...valid.map(p=>p.y+(p.sd||0)))||1;
+  const stepSize = v=>{
+    const scale=10**Math.floor(Math.log10(v));
+    return scale*[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*scale>=v);
+  };
+  const top=percent?1:stepSize(maxY/4)*4;
+  const x0=width<365?53:61, right=width-20, y0=22, bottom=height-36;
+  const X=n=>x0+(right-x0)*(n-lo)/(hi-lo);
+  const Y=n=>bottom-(bottom-y0)*n/top;
+  const s=svg(box,'svg',{viewBox:'0 0 '+width+' '+height});
+  const text=(x,y,t,anchor='middle')=>svg(s,'text',{x,y,'text-anchor':anchor},t);
+  const line=(x1,y1,x2,y2,stroke,extra={})=>svg(s,'line',{x1,y1,x2,y2,stroke,...extra});
+  for(let i=0;i<=4;i++){
+    const v=top*i/4;
+    const y=Y(v);
+    line(x0,y,right,y,i?'#e3ebea':'#c9d6d4');
+    text(x0-9,y+4,!i?'0':percent?100*v+'%':String(+v.toPrecision(4)),'end');
+  }
+  const maxTicks=Math.max(2,Math.floor((right-x0)/52));
+  let ticks=xs;
+  if(xs.length>maxTicks){
+    const stride=Math.ceil((xs.length-1)/(maxTicks-1));
+    ticks=xs.filter((v,i)=>i%stride===0||i===xs.length-1);
+  }
+  let prev=-Infinity;
+  ticks.forEach((v,i)=>{
+    if(X(v)-prev<34 || (i<ticks.length-1 && X(ticks.at(-1))-X(v)<35)) return;
+    text(X(v),bottom+18,v);
+    prev=X(v);
+  });
+  text((x0+right)/2,height-1,options.xlabel||'训练步数');
+  const focus=line(0,y0,0,bottom,'#829f9d',{'stroke-dasharray':'3 3',visibility:'hidden'});
+  const tip=node(box,'div',null,'tip');
+  tip.hidden=true;
+  function showTip(x){
+    const here=series.map(group=>[group,group.points.find(p=>p.x===x)]).filter(([,p])=>p);
+    focus.setAttribute('visibility','visible');
+    focus.setAttribute('x1',X(x)); focus.setAttribute('x2',X(x));
+    tip.replaceChildren();
+    node(tip,'small',(options.tooltip||options.xlabel||'训练步数')+'  '+(options.xtip?.(x)??x));
+    for(const [group,p] of here){
+      const row=node(tip,'div',null,'flex');
+      dot(row,p.color||group.color);
+      node(row,'span',p.name||group.name);
+      node(row,'b',convert(p.y)+(Number.isFinite(p.sd)?' ± '+convert(p.sd):''));
+      if(p.count!=null) node(tip,'small',number(p.count)+' 个有效目标');
+    }
+    tip.hidden=false;
+    tip.style.top='10px';
+    tip.style.left=Math.max(4,X(x)+tip.offsetWidth+15<width?X(x)+12:X(x)-tip.offsetWidth-12)+'px';
+  }
+  s.onpointermove=e=>{
+    const mx=e.clientX-s.getBoundingClientRect().left;
+    showTip(xs.reduce((a,b)=>Math.abs(X(a)-mx)<Math.abs(X(b)-mx)?a:b));
+  };
+  s.onpointerleave=()=>{tip.hidden=true;focus.setAttribute('visibility','hidden')};
+  s.onclick=e=>{
+    const idx=e.target.dataset.idx;
+    if(idx!=null && options.click) options.click(entries[+idx]);
+  };
+  const barWidth=Math.min(68,Math.max(2,(right-x0)/(hi-lo)*.58));
+  for(const group of series.slice().sort((a,b)=>Number(!!a.active)-Number(!!b.active))){
+    const points=group.points.filter(p=>Number.isFinite(p.y));
+    if(!points.length) continue;
+    const attrs=idx=>options.click&&idx!=null?{'data-idx':idx}:{};
+    const d=points.map((p,i)=>(i?'L':'M')+X(p.x)+','+Y(p.y)).join(' ');
+    const c=group.color, strokeWidth=group.active?3:2;
+    if(!bars){
+      svg(s,'path',{d,fill:'none',stroke:c,'stroke-width':strokeWidth,'stroke-linejoin':'round',
+        opacity:group.active===false ? .7 : 1});
+      svg(s,'path',{d,fill:'none',stroke:'transparent','stroke-width':11,...attrs(group.index)});
+    }
+    for(const p of points){
+      const x=X(p.x), y=Y(p.y), fill=p.color||c;
+      const idx=attrs(p.index??group.index);
+      if(bars){
+        svg(s,'rect',{x:x-barWidth/2,y,width:barWidth,height:bottom-y,rx:3,fill,opacity:.91,...idx});
+        if((right-x0)/(hi-lo)>66) text(x,Y(Math.min(top,p.y+(p.sd||0)))-7,convert(p.y));
+      }
+      if(Number.isFinite(p.sd)){
+        const low=Y(Math.max(0,p.y-p.sd)), high=Y(Math.min(top,p.y+p.sd));
+        for(const y1 of [low,high]) line(x-5,y1,x+5,y1,'#19444c');
+        line(x,low,x,high,'#19444c',{'stroke-width':1.4});
+      }
+      if(!bars && (points.length<32||p===points.at(-1))){
+        svg(s,'circle',{cx:x,cy:y,r:p===points.at(-1)?4.3:3.1,fill,stroke:'white','stroke-width':1.3,...idx});
+      }
+    }
+  }
+}
+function offsets(id,r){
+  const points=r.metrics.nmae_by_offset.map((y,i)=>({x:i+1,y,count:r.metrics.valid_by_offset?.[i]}));
+  chart(id,[{name:'nMAE',color:color(r),points}],{bars:true,xlabel:'动作块中的步次'});
+}
+
+// Overview fixes all but one comparison dimension.
+function controls(){
+  $('filters').replaceChildren();
+  const fieldsInOrder=fields.filter(k=>values(k).length>1||['seed','budget'].includes(k));
+  for(const k of fieldsInOrder){
+    const options=values(k);
+    const item=node($('filters'),options.length>1?'label':'span',labels[k]);
+    if(options.length===1){
+      node(item,'b',k==='seed'?active.seed:label(active,k));
+      continue;
+    }
+    const select=node(item,'select');
+    select.id='filter-'+k;
+    options.forEach(value=>{
+      const text=k==='seed'?value:label({[k]:value},k);
+      select.add(new Option(text,value,false,active[k]===value));
+    });
+    select.onchange=()=>{
+      // Keep as many other controls as possible when the design is sparse.
+      const score=r=>keys.filter(key=>r[key]===active[key]).length;
+      active=runs.filter(r=>String(r[k])===select.value).sort((a,b)=>score(b)-score(a))[0];
+      renderOverview();
+      $(select.id).focus({preventScroll:true});
+    };
+  }
+  $('scope').textContent=number(active.val_frames)+' 帧验证数据  ·  误差越低越好';
+}
+function pathPlot(parent,example,c){
+  const size=180, project=([x,y])=>[90+81*x,90-81*y];
+  const box=node(parent,'div',null,'path');
+  const s=svg(box,'svg',{viewBox:'0 0 '+size+' '+size,role:'img','aria-label':'一次试验的 XY 平面运动轨迹'});
+  for(let i=0;i<5;i++){
+    const v=9+i*40.5, stroke=i===2?'#bfcecd':'#e1e9e7';
+    svg(s,'line',{x1:v,y1:9,x2:v,y2:171,stroke});
+    svg(s,'line',{x1:9,y1:v,x2:171,y2:v,stroke});
+  }
+  const [gx,gy]=project(example.goal);
+  svg(s,'circle',{cx:gx,cy:gy,r:7.5,fill:'#f9dcaa',stroke:'#b46313','stroke-width':1.7});
+  const points=example.path.map(project);
+  svg(s,'polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:c,
+    'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':2.6});
+  const [sx,sy]=points[0], [ex,ey]=points.at(-1);
+  svg(s,'circle',{cx:sx,cy:sy,r:4,fill:'white',stroke:'#123942','stroke-width':2.4});
+  svg(s,'circle',{cx:ex,cy:ey,r:4.6,fill:'#123942',stroke:'white','stroke-width':1.3});
+}
+const splits={in_domain:'同分布',shifted:'分布偏移'};
+function evaluation(r){
+  $('rolloutPanel').hidden = !r.rollout;
+  $('offline').hidden = !!r.rollout;
+  if(!r.rollout){
+    $('activeOffline').textContent=name(r);
+    offsets('preview',r);
+    return;
+  }
+  $('activeRollout').textContent=name(r);
+  $('rollout').replaceChildren();
+  for(const [split,text] of Object.entries(splits)){
+    const stats=r.rollout[split];
+    const col=node($('rollout'),'div');
+    node(col,'h3',text);
+    const rate=node(col,'div',null,'rate');
+    node(rate,'b',pct(stats.rate));
+    node(rate,'small',stats.successes+' / '+stats.trials+' 次');
+    progress(col,stats.rate,color(r));
+    pathPlot(col,stats.example,color(r));
+    node(col,'small','平均距离 '+fmt(stats.mean_final_distance,3)+' m');
+  }
+}
+const metricNames={nmae:'首步 nMAE',chunk_nmae:'动作块 nMAE',mae:'首步 MAE',
+                   in_domain:'同分布成功率',shifted:'偏移成功率'};
+const metricKeys=['nmae','chunk_nmae','mae',...(hasRollout?Object.keys(splits):[])];
+function result(r,key){return r.metrics[key]??r.rollout?.[key]?.rate}
+function header(id,names){
+  $(id).replaceChildren();
+  const row=node($(id),'tr');
+  for(const text of names) node(row,'th',text);
+}
+function runRow(parent,r,text,view,c){
+  const row=node(parent,'tr');
+  row.dataset.idx=r.index;
+  if(view==='overview') row.setAttribute('aria-current',String(active===r));
+  const button=node(node(row,'td'),'button');
+  dot(button,c||color(r)); node(button,'span',text);
+  row.onclick=()=>choose(r,view);
+  return row;
+}
+function resultCells(row,r){
+  for(const key of metricKeys){
+    const stats=r.rollout?.[key];
+    const cell=node(row,'td',stats?pct(stats.rate):fmt(result(r,key)),metric===key?'strong':'');
+    if(stats) node(cell,'em',stats.successes+'/'+stats.trials);
+  }
+}
+function renderOverview(){
+  controls();
+  const subset=peers(active);
+  $('legend').replaceChildren();
+  $('chosen').textContent=name(active);
+  $('last').textContent='第 '+number(active.steps)+' 步  ·  '+metricNames[metric]+'  '+fmt(active.metrics[metric]);
+  const series=subset.map(r=>{
+    const button=node($('legend'),'button');
+    dot(button,color(r)); node(button,'span',name(r));
+    pressed(button,active===r);
+    button.onclick=()=>{choose(r,'overview');$('legend').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+    return {name:name(r),index:r.index,active:r===active,color:color(r),
+            points:r.trace.map(t=>({x:t.step,y:t[metric]}))};
+  });
+  evaluation(active);
+  chart('trace',series,{click:r=>choose(r,'overview')});
+  header('compareHead',[labels[seriesKey],...metricKeys.map(k=>metricNames[k]),'训练帧数','参数量','更新步数','历史 / 预测']);
+  $('compareRows').replaceChildren();
+  for(const r of subset){
+    const row=runRow($('compareRows'),r,name(r),'overview');
+    resultCells(row,r);
+    for(const item of [number(r.frames),number(r.params),number(r.steps),r.history+' / '+r.horizon]) node(row,'td',item);
+  }
+}
+
+// Never pool trial denominators. Collapse repeated runs of a seed before computing dispersion.
+const groupKeys=distinct(runs.map(settingKey));
+const mean=values=>values.reduce((a,b)=>a+b,0)/values.length;
+function aggregate(members,key){
+  const vals=distinct(members.map(r=>r.seed)).map(seed=>{
+    const samples=members.filter(r=>r.seed===seed).map(r=>result(r,key)).filter(Number.isFinite);
+    return samples.length?mean(samples):null;
+  }).filter(Number.isFinite);
+  if(!vals.length) return {y:null};
+  const y=mean(vals);
+  const sd=vals.length>1?Math.sqrt(vals.reduce((s,x)=>s+(x-y)**2,0)/(vals.length-1)):null;
+  return {y,sd,n:vals.length};
+}
+function renderSummary(){
+  const key=$('aggregateMetric').value, percent=key in splits;
+  const multiple=budgets.length>1;
+  $('summaryTitle').textContent=multiple?'训练轨迹预算与模型表现':values('seed').length>1?'跨种子实验对比':'实验指标汇总';
+  $('summaryNote').textContent='误差线表示各训练种子之间的样本标准差，超出指标范围的部分只在表中显示。'+
+    (percent?'相同初始条件可能跨种子复用。成功率按训练种子平均，未合并试验次数。':'误差越低越好。')+
+    (multiple?' 点击数据点查看该组实验。':' 点击柱形查看该组实验。');
+  $('aggregateLegend').replaceChildren();
+  header('summaryHead',['实验配置','预算','种子数',...metricKeys.map(k=>metricNames[k])]);
+  $('summaryRows').replaceChildren();
+  const series=groupKeys.map((group,i)=>{
+    const subset=runs.filter(r=>settingKey(r)===group);
+    const c=palette[i%palette.length], title=settingLabel(subset[0]);
+    const item=node($('aggregateLegend'),'span',null,'key');
+    dot(item,c); node(item,'span',(multiple?'':(i+1)+'  ')+title);
+    const points=[];
+    for(const budget of budgets){
+      const members=subset.filter(r=>r.budget===budget).sort((a,b)=>a.seed-b.seed);
+      if(!members.length) continue;
+      const seeds=distinct(members.map(r=>r.seed));
+      const row=runRow($('summaryRows'),members[0],title,'detail',c);
+      node(row,'td',budget+' 条');
+      node(row,'td',seeds.length);
+      for(const k of metricKeys){
+        const agg=aggregate(members,k);
+        const transform=k in splits?pct:fmt;
+        const cell=node(row,'td',transform(agg.y),k===key?'strong':'');
+        if(agg.sd!=null) node(cell,'em','± '+transform(agg.sd));
+        if(agg.n && agg.n<seeds.length) node(cell,'small',agg.n+' 个种子');
+        if(k===key) points.push({...agg,x:multiple?budget:i+1,name:title,color:c,index:members[0].index});
+      }
+    }
+    return {name:title,color:c,points};
+  });
+  chart('summaryChart',series,{percent,bars:!multiple,xlabel:multiple?'训练轨迹数':'实验配置编号',click:r=>choose(r,'detail')});
+}
+function renderDetail(){
+  const r=active;
+  $('runPicker').value=String(r.index);
+  $('runName').textContent=r.name;
+  $('properties').replaceChildren();
+  for(const [text,value] of [['训练帧数',number(r.frames)],['验证帧数',number(r.val_frames)],
+      ['参数量',number(r.params)],['更新步数',number(r.steps)],['历史 / 预测',r.history+' / '+r.horizon],
+      ['首步 MAE',fmt(r.metrics.mae)],['首步 nMAE',fmt(r.metrics.nmae)],['动作块 nMAE',fmt(r.metrics.chunk_nmae)]]){
+    const el=node($('properties'),'div');
+    node(el,'small',text); node(el,'b',value);
+  }
+  $('lossLabel').textContent=r.model==='act'?'L1 + 加权 KL':r.model==='diffusion'?'扩散速度目标 MSE':'MSE';
+  chart('loss',[{name:'损失',color:color(r),points:r.trace.map(t=>({x:t.step,y:t.loss}))}]);
+  offsets('offset',r);
+  $('axes').replaceChildren();
+  const normalized=r.metrics.mae_by_axis.map((v,i)=>v/data.scale[i]);
+  const max=Math.max(...normalized)||1;
+  data.action_names.forEach((axis,i)=>{
+    const row=node($('axes'),'tr');
+    for(const t of [axis,fmt(r.metrics.mae_by_axis[i]),fmt(data.scale[i]),fmt(normalized[i])]) node(row,'td',t);
+    progress(node(row,'td'),normalized[i]/max,color(r));
+  });
+  $('ids').replaceChildren();
+  for(const [text,ids] of [['训练轨迹',r.train_ids],['验证轨迹',data.validation_ids]]){
+    const fold=node($('ids'),'details');
+    node(fold,'summary',text+' ID（'+number(ids.length)+' 条）');
+    node(fold,'p',ids.join(', '));
+  }
+  if(r.config){
+    const fold=node($('ids'),'details');
+    node(fold,'summary','本次实验的配置参数');
+    node(fold,'p',Object.entries(r.config).map(([k,v])=>k+'='+v).join(', '));
+  }
+}
+let sortKey='name', order=1;
+const columns=[['name','实验名'],['model','模型'],['method','策略'],['budget','预算'],['seed','种子'],
+  ['frames','训练帧数'],['steps','更新步数'],...metricKeys.map(k=>[k,metricNames[k]])];
+function renderAll(){
+  $('allHead').replaceChildren();
+  const header=node($('allHead'),'tr');
+  for(const [key,text] of columns){
+    const th=node(header,'th');
+    if(key===sortKey) th.setAttribute('aria-sort',order===1?'ascending':'descending');
+    const button=node(th,'button',text+(key===sortKey?order===1?' ↑':' ↓':''));
+    button.onclick=()=>{
+      order=sortKey===key?-order:1;
+      sortKey=key;
+      renderAll();
+    };
+  }
+  const words=$('search').value.trim().toLowerCase().split(/\s+/);
+  const value=r=>metricKeys.includes(sortKey)?result(r,sortKey):r[sortKey];
+  const filtered=runs.filter(r=>{
+    const haystack=[r.name,r.method,r.model,runLabel(r)].join(' ').toLowerCase();
+    return words.every(w=>haystack.includes(w));
+  }).sort((a,b)=>{
+    const x=value(a),y=value(b);
+    if(x==null||y==null) return Number(x==null)-Number(y==null);
+    return order*(typeof x==='string'?x.localeCompare(y,'zh-CN',{numeric:true}):x-y);
+  });
+  $('allRows').replaceChildren();
+  $('count').textContent=filtered.length+' / '+runs.length+' 次';
+  $('empty').hidden=filtered.length>0;
+  for(const r of filtered){
+    const row=runRow($('allRows'),r,r.name,'detail');
+    for(const text of [model(r),method(r),r.budget,r.seed,number(r.frames),number(r.steps)]) node(row,'td',text);
+    resultCells(row,r);
+  }
+}
+const views={overview:renderOverview,budget:renderSummary,detail:renderDetail,runs:renderAll};
+setup();
+</script>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 视觉策略评估</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f1f5f4;--ink:#15323b;--muted:#506770;--green:#00786b;--line:#d8e3e0;--mint:#e1f4ee;--deep:#123942;--soft:#f0f5f4;--blue:#4267cc;--amber:#ad570f;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(22px,2vw,26px);line-height:1.32;font-weight:680;letter-spacing:-.5px}
+h2{font-size:16px;font-weight:660;letter-spacing:-.15px}
+h3{font-size:14px;font-weight:640}
+h1,h2,h3,p,div,section,b,span,button,select,small,figure,article{min-width:0;overflow-wrap:anywhere}
+button,input,select{border:0;border-radius:7px;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:hover{color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #42bba9;outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+select,.border{padding:6px 10px;border:1px solid #c9d8d6;background:white;font-size:13px;max-width:100%;font-weight:520}
+select{padding-right:5px}
+small,.muted,.caption{font-size:12px;font-weight:440;color:var(--muted)}
+.caption{line-height:1.7}
+.flex,.row,.bar,.brand,.switch,.stats,.metric,.player,.buttons,.legend,.kpi{display:flex;align-items:center;gap:10px}
+.flex,.row,.legend,.stats{flex-wrap:wrap}.row{justify-content:space-between}
+.bar,main{max-width:1490px;margin:auto;padding:0 clamp(16px,3.6vw,58px)}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{min-height:62px;gap:20px}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.7px;gap:7px}
+.brand svg{color:var(--green)}
+nav{display:flex;align-self:stretch;gap:27px;margin-inline:auto}
+nav button{border-radius:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:550;padding:3px 2px 0}
+nav button[aria-pressed=true],nav button:hover{color:var(--green);border-bottom-color:var(--green)}
+#heading{margin:20px 0 16px}
+#heading>div:first-child{flex:1 1 420px}
+#intro{margin-top:5px;color:var(--muted);font-size:13px}
+.stats{gap:0}
+.metric{gap:7px;align-items:baseline;padding:0 15px}
+.metric+.metric{border-left:1px solid #c6d6d1}
+.metric:first-child{padding-left:0}.metric:last-child{padding-right:0}
+.metric b{font-size:22px;font-weight:650;letter-spacing:-.5px}
+.metric small{font-size:13px}
+#filter{margin-bottom:14px}
+#selector{flex:1 1 290px;display:flex;align-items:center;gap:10px}
+#selector label{white-space:nowrap;font-weight:570;font-size:13px}
+#runs{width:min(480px,100%)}
+.switch{background:#e0eae8;border-radius:8px;padding:3px;gap:2px}
+.switch button{font-size:13px;font-weight:530;padding:4px 14px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #173a4220;color:var(--green);font-weight:625}
+main{padding-bottom:34px}
+.grid,.stack{display:grid;gap:15px}
+.grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)}
+.stack>*,.grid>*{min-width:0}
+.panel{border:1px solid var(--line);box-shadow:0 2px 4px #132e3304;border-radius:14px;background:white;overflow:hidden}
+.pad{padding:16px 20px}
+.pill{display:inline-block;padding:3px 8px;font-size:12px;line-height:1.45;border-radius:6px;background:var(--mint);color:#076e62;font-weight:570}
+.pill.warn{color:#994700;background:#fff0df}
+.pill.info{background:var(--soft);color:var(--muted)}
+.playerbox{display:flex;flex-direction:column}
+#images{padding:0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;align-items:center;align-content:center}
+figure{position:relative}
+.imgbox{position:relative;background:#112e36;width:100%;border-radius:9px;overflow:hidden}
+.imgbox img{display:block;width:100%;aspect-ratio:1;object-fit:contain;max-height:clamp(185px,18.4vw,271px)}
+.cam{display:flex;align-items:center;gap:6px;position:absolute;top:10px;left:10px;color:white;background:#0c252cd9;font-size:12px;border-radius:5px;padding:3px 7px}
+.cam:before{content:"";width:6px;height:6px;border-radius:50%;background:#51dfc7;flex-shrink:0}
+.cam.ref:before{background:#b3c2c6}
+.ref .sub,.sub{font-size:11px;opacity:.78}
+.player{padding:12px 18px 8px;gap:12px}
+.buttons{gap:4px;flex-shrink:0}
+.buttons button{display:grid;place-items:center;width:28px;height:30px}
+.buttons button:hover{background:var(--soft)}
+.buttons #play{background:var(--green);width:34px;height:34px;color:white;border-radius:50%}
+#play:hover{background:#006157}
+input[type=range]{width:100%;min-width:40px;height:4px;border-radius:4px;accent-color:var(--green);margin-block:13px}
+#clock{flex-shrink:0;font:520 12px var(--mono);white-space:nowrap}
+#speed{flex-shrink:0;background:var(--soft);border:none;padding:5px;font-size:12px}
+#frameInfo{padding:0 19px 13px;font-size:12px;color:var(--muted)}
+#frameNum{font:550 12px var(--mono)}
+.link{font-size:13px;color:var(--green);font-weight:600}.link:hover{text-decoration:underline;text-underline-offset:3px}
+#signalBox{display:flex;flex-direction:column}
+#signalBox .pad{padding-bottom:0}
+.legend{gap:17px;margin-top:9px;font-size:12px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:15px;border-top:3px solid currentColor;border-radius:2px}
+.chart{position:relative;min-height:155px;height:230px;width:100%}
+#signal{flex:1;height:auto;min-height:172px;cursor:crosshair;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:100%;position:absolute}
+.chart svg text{font:11px var(--mono);fill:var(--muted)}
+#contactBar{margin-right:20px;margin-left:63px;display:flex;gap:2px}
+#contactBar button{flex:1;height:9px;background:#e4ece9;border-radius:2px}
+#contactBar button[aria-current=true]{outline:2px solid #1c4046;outline-offset:1px}
+#contactBar .both{background:#72c8b9}#contactBar .hold{background:var(--green)}
+#signalHelp{padding:5px 20px 10px;font-size:12px;color:var(--muted)}
+#live{display:grid;grid-template-columns:repeat(3,1fr);color:white;background:var(--deep);gap:12px;padding:12px 19px}
+#live small{color:#b8d8d8}#live b{font-weight:610;font-size:19px;display:block;margin-top:1px;line-height:1.35}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:13px}
+thead{background:#f6f9f8;color:var(--muted);font-size:12px}
+th,td{font-weight:450;border-top:1px solid #e6eeeb;vertical-align:middle;padding:10px 13px}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+td button{font-weight:600;text-align:left}
+td button:hover{text-decoration:underline;text-underline-offset:3px}
+td small{margin-left:8px;font-size:12px}
+td.strong,.strong{font-weight:650}
+td:first-child button{display:flex;align-items:center;gap:9px}
+td:first-child i{height:8px;width:8px;display:inline-block;border-radius:3px;background:#cad9d6}
+tr[aria-current=true] i{background:var(--green)}
+tr[data-run]{cursor:pointer}
+tr[data-run]:hover{background:#f3f8f7}
+tr[aria-current=true]{background:#eaf6f2;box-shadow:inset 3px 0 var(--green)}
+td .value{display:inline-block;font-weight:590;min-width:52px}
+.progress{display:inline-block;vertical-align:middle;height:6px;width:68px;background:#dfeae7;border-radius:3px;overflow:hidden;text-align:left}
+.progress span{display:block;background:#118879;height:100%;border-radius:3px}
+#foot{border-top:1px solid var(--line);padding:11px 20px;font-size:12px;color:var(--muted)}
+#info{color:var(--muted);font-size:12px;line-height:1.75}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:14px}
+.kpi>div{border-left:2px solid #add7ce;padding-left:12px}
+.kpi b{display:block;margin-top:2px;font-size:20px;font-weight:630}
+#items{max-height:500px}
+#recordFilter{padding:6px 8px}
+details{padding-top:10px;font-size:13px}
+summary{cursor:pointer;font-weight:560;color:var(--green)}
+details p,pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 2px;color:var(--muted);font:12px/1.65 var(--mono)}
+dialog{background:white;color:var(--ink);width:min(94vw,560px);padding:23px 24px;border-radius:16px;border:1px solid var(--line)}
+dialog::backdrop{background:#0f353d73}
+dialog p{font-size:14px;margin-top:13px;line-height:1.75}
+@media(max-width:1040px){
+ .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .imgbox img{max-height:none}
+ .pad{padding:14px 15px}
+ #images{padding:0 14px}
+ .player{padding-inline:12px;gap:6px}
+ .cam{top:6px;left:6px}
+ #live{padding:12px 15px}#live b{font-size:17px}
+ #heading{gap:12px}
+}
+@media(max-width:860px){
+ .bar{gap:14px}
+ nav{gap:14px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ #signal{height:232px;flex:auto}
+ #images{max-width:646px;width:100%;margin:auto}
+ .imgbox img{max-height:none}
+ #heading{margin-top:15px}
+ .metric{padding:0 11px}
+ .metric b{font-size:19px}
+ .metric small{font-size:12px}
+ #version{display:none}
+}
+@media(max-width:645px){
+ .bar,main{padding-inline:12px}
+ .bar{padding-top:11px;flex-wrap:wrap;justify-content:space-between;gap:8px}
+ .brand{font-size:19px}
+ nav{order:3;width:100%;margin:0;gap:14px;justify-content:space-around}
+ nav button{padding:5px 2px 9px;font-size:13px}
+ #heading h1{font-size:21px}#heading{margin-bottom:11px}
+ .metric{padding:0 9px;gap:4px}.metric b{font-size:17px}
+ #selector{flex-basis:100%}
+ #selector label{display:none}
+ .switch{width:100%}.switch button{flex:1}
+ .stack,.grid{gap:12px}
+ h2{font-size:15px}
+ .cam{font-size:11px;padding:2px 5px}
+ .player{gap:4px}.player .buttons{gap:1px}
+ .buttons button{width:23px;height:27px}
+ .buttons #play{height:30px;width:30px}
+ #speed{padding:4px}
+ .pad{padding:13px}
+ #images{padding:0 12px;gap:7px}
+ #frameInfo{padding:0 13px 11px}
+ #clock,#frameNum{font-size:11px}
+ #live{gap:7px;padding:11px 12px}#live b{font-size:16px}
+ #signal{height:200px}
+ #signalHelp{padding-inline:13px}
+ #axis{font-size:12px;max-width:56%}
+ #contactBar{gap:1px}
+ .kpi{grid-template-columns:1fr 1fr}
+ .kpi b{font-size:18px}
+ th,td{padding-inline:10px}th:first-child,td:first-child{padding-left:13px}
+}
+@media(max-width:370px){
+ #clock{display:none}
+ .metric{padding:0 6px}
+ .metric b{font-size:16px}
+ .metric small{font-size:11px}
+ .sub{display:none}
+ #live b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><svg width="27" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true"><path d="M2 13h5l3-10 5 20 3.5-14 2.5 4h5" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>RoboDataKit</div>
+  <nav aria-label="报告视图">
+    <button id="overview" aria-pressed="true">同步回放</button>
+    <button id="diagnostics" aria-pressed="false">场景诊断</button>
+    <button id="training" aria-pressed="false">训练详情</button>
+  </nav>
+  <div class="flex"><small id="version">v1.0　/　离线报告</small><button class="border" id="why">指标说明</button></div>
+</div></header>
+<main>
+  <div class="row" id="heading">
+    <div><h1 id="title"></h1><p id="intro"></p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="filter" class="row">
+    <div id="selector"><label for="runs">实验</label><select id="runs" aria-label="选择实验"></select></div>
+    <div id="domains" class="switch">
+      <button id="in_domain" aria-pressed="true">常规场景</button><button id="shifted" aria-pressed="false">偏移场景</button>
+    </div>
+    <small id="offlineNote" hidden></small>
+  </div>
+  <div id="view-overview" class="stack">
+    <div class="grid">
+      <section class="panel playerbox">
+        <div class="row pad"><h2 id="videoHeading"></h2><span class="pill" id="videoStatus"></span></div>
+        <div id="images"></div>
+        <div class="player">
+          <div class="buttons">
+            <button id="prev" aria-label="上一帧" title="上一帧"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button>
+            <button id="play" aria-label="播放" title="播放">
+              <svg id="playIcon" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M6 3v14l11-7z"/></svg>
+              <svg id="pauseIcon" hidden width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h3.6v12H5zM11.5 4H15v12h-3.5z"/></svg>
+            </button>
+            <button id="next" aria-label="下一帧" title="下一帧"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M14 4h2v12h-2zM4 4v12l9-6z"/></svg></button>
+          </div>
+          <input type="range" id="seek" min="0" step="1" value="0" aria-label="跳转帧">
+          <span id="clock"></span>
+          <select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+        <div id="frameInfo" class="row"><span id="frameNum"></span><span id="sample"></span></div>
+      </section>
+      <section class="panel" id="signalBox">
+        <div class="pad">
+          <div class="row"><h2 id="signalTitle"></h2><select id="axis" aria-label="曲线通道"></select></div>
+          <div id="keys" class="legend"></div>
+        </div>
+        <div id="signal" class="chart"></div>
+        <div id="contactBar"></div>
+        <p id="signalHelp"></p>
+        <div id="live"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="row pad"><h2 id="compareHeading">策略对比</h2><button class="link" id="inspect">查看诊断 →</button></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="compareRows"></tbody></table></div>
+      <div id="foot"></div>
+    </section>
+  </div>
+  <div id="view-diagnostics" class="stack" hidden>
+    <section class="panel" id="summaryPanel"><div class="pad"><div class="row"><h2 id="summaryHeading"></h2><small id="summaryMeta"></small></div><div class="kpi" id="summary"></div></div>
+      <div class="scroll"><table><thead id="diagHead"></thead><tbody id="diagRows"></tbody></table></div>
+      <p class="caption pad" id="summaryNote"></p>
+    </section>
+    <section class="panel" id="recordsPanel">
+      <div class="row pad"><h2 id="recTitle"></h2>
+        <div class="flex"><small id="match"></small><select id="recordFilter" aria-label="场景结果"><option value="all">全部结果</option><option value="failure">仅失败</option><option value="success">仅成功</option></select></div>
+      </div>
+      <div class="scroll" id="items"><table><thead id="recHead"></thead><tbody id="recRows"></tbody></table></div>
+      <p class="caption pad" id="recNote"></p>
+    </section>
+  </div>
+  <div id="view-training" class="stack" hidden>
+    <section class="panel pad"><div class="row"><h2>本次训练</h2><small id="runName"></small></div><div class="kpi" id="runSummary"></div></section>
+    <div class="grid">
+      <section class="panel"><div class="row pad"><h2>训练损失</h2><small id="lossName"></small></div><div class="chart" id="loss"></div><p class="caption pad">横轴为参数更新次数。不同策略的优化目标有差异。</p></section>
+      <section class="panel"><div class="row pad"><h2>预测时距误差</h2><small>验证集 nMAE</small></div><div class="chart" id="offset"></div><p id="offsetNote" class="caption pad"></p></section>
+    </div>
+    <section class="panel">
+      <div class="row pad"><h2>验证集各轴误差</h2><small>首步动作</small></div>
+      <div class="scroll"><table><thead id="axesHead"></thead><tbody id="axesRows"></tbody></table></div>
+      <div id="details" class="pad"></div>
+    </section>
+  </div>
+</main>
+<dialog id="help"><div class="row"><h2>指标说明</h2><button id="close" class="border">关闭</button></div><div id="explain"></div></dialog>
+<script type="application/json" id="payload">___VISION_JSON___</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('payload').textContent);
+const {meta,runs}=data, grasp=meta.kind==='grasp';
+const fmt=(n,d=4)=>Number.isFinite(n)?n.toFixed(d):'—';
+const pct=n=>fmt(n*100,1)+'%';
+const cm=m=>fmt(m*100,1)+' cm';
+const count=n=>n.toLocaleString('en-US');
+const jade='#00796c',blue='#4168cc',orange='#b66214';
+const model=c=>({mlp:'MLP',act:'ACT',transformer:'Transformer',diffusion:'Diffusion'}[c.model]||c.model);
+const enc=c=>({none:'无',resnet_tiny:'ResNet Tiny',vit_tiny:'ViT Tiny',resnet18:'ResNet-18',vit_b_16:'ViT-B/16'}[c.encoder]||c.encoder);
+const fuse=c=>({state:'仅状态',concat:'拼接',attention:'交叉注意力'}[c.fusion]||c.fusion);
+const camera=s=>({top:'俯视',oblique:'斜视',up:'上方',side:'侧面'}[s.split('.').pop()]||s.split('.').pop());
+const views=c=>c.fusion==='state'?'无':c.views.map(v=>camera(meta.cameras[v])).join(' + ');
+const label=c=>[model(c),...(c.fusion==='state'?[]:[enc(c),views(c)]),fuse(c)].join(' · ');
+const id=i=>String(i+1).padStart(2,'0');
+const rate=s=>s?pct(s.rate)+'  ('+s.successes+'/'+s.trials+')':'—';
+const interval=s=>s?.ci95?s.ci95.map(pct).join(' – '):'—';
+function realImages(){
+ if(grasp)return active.rollout?.[domain]?.example;
+ if(!active.offline)return null;
+ return {...active.offline,images:active.offline.images??runs[0].offline.images};
+}
+const domainText=()=>domain==='in_domain'?'常规场景':'偏移场景';
+function el(parent,tag,text,cls){
+  const n=document.createElement(tag);if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;parent.append(n);return n;
+}
+function svg(parent,tag,attrs,text){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);
+  if(text!=null)n.textContent=text;parent.append(n);return n;
+}
+function pressed(item,on){$(item).setAttribute('aria-pressed',String(on))}
+function nodeList(id,values,header=false){
+  const tr=el($(id),'tr');
+  for(const x of values)el(tr,header?'th':'td',x);
+  return tr;
+}
+function head(id,keys){$(id).replaceChildren();nodeList(id,keys,true)}
+function info(id,pairs){
+  $(id).replaceChildren();
+  for(const [k,v] of pairs){const d=el($(id),'div');el(d,'small',k);el(d,'b',v)}
+}
+function fold(title,value){
+  const d=el($('details'),'details');el(d,'summary',title);el(d,'p',value);
+}
+function key(text,color,dash=false){
+ const k=el($('keys'),'span',null,'key'),i=el(k,'i');i.style.color=color;
+ if(dash)i.style.borderTopStyle='dashed';
+ el(k,'span',text);
+}
+function flag(item,text,status=null){
+ item.textContent=text;item.className='pill'+(status===false?' warn':status===null?' info':'');
+}
+const initial=runs.findIndex(r=>r.config.model==='act'&&r.config.fusion!=='state'&&r.config.views.length>1);
+let selected=initial>=0?initial:0,active=runs[selected],domain='in_domain',mode='overview';
+let sample,frame=0,playing=false,raf,plotPosition=null,preview=true;
+const hasTrials=grasp&&runs.some(r=>r.rollout);
+const fraction=grasp ? .86 : .58;
+document.title=data.title+' · RoboDataKit';
+$('title').textContent=data.title;
+$('intro').textContent=grasp?'MuJoCo 仿真 · '+meta.fps+' Hz 控制 · 最后 '+meta.hold_steps+' 步持续双侧夹持并抬高至少 '+Math.round(meta.lift*100)+' cm，抓取后不能丢失接触。':'LeRobot 离线验证 · '+meta.fps+' Hz · 按同步图像和关节历史预测动作，未测试真机抓取。';
+for(const [num,name] of [[runs.length,'组实验'],[meta.cameras.length,'路相机'],[meta.train_ids.length,'条训练'],[meta.validation_ids.length,'条验证']]){
+ const d=el($('stats'),'div',null,'metric');el(d,'b',num);el(d,'small',name);
+}
+runs.forEach((r,i)=>$('runs').add(new Option(id(i)+'   '+label(r.config),String(i))));
+if(!grasp){
+ $('diagnostics').textContent='时序对齐';
+ $('offlineNote').textContent=count(data.train_frames)+' 训练帧　/　'+count(data.validation_frames)+' 验证帧';
+ $('inspect').textContent='查看时序对齐 →';
+}else if(!hasTrials){
+ $('diagnostics').hidden=true;$('inspect').hidden=true;
+}
+if(grasp)$('axis').add(new Option('物体抬升高度','height'));
+meta.actions.forEach((a,i)=>$('axis').add(new Option(grasp?['X 轴目标','Y 轴目标','Z 轴目标','夹爪开度'][i]||a:a,String(i))));
+$('why').onclick=()=>{pause();$('help').showModal()};
+$('close').onclick=()=>$('help').close();
+for(const text of [
+ '首步 MAE 是当前指令预测的平均绝对误差，按全部验证帧和动作轴平均。'+(grasp?'单位为米。':'单位与原数据记录一致。'),
+ '首步 nMAE 将每个动作轴的误差先除以固定参考尺度。动作块 nMAE 汇总每个有效起点和预测时距，跳过轨迹尾部的填充。两种误差均越低越好。',
+ grasp?'每个场景按模型执行后的真实仿真状态继续决策。闭环成功率是通过判据的场景数占比，场景改变时会重新执行策略。回放只记录每组第一个场景。':'图像回放展示第一条验证轨迹。目标和预测为相同决策点的动作，按专家演示推进。离线误差不能用于推断真实抓取成功率。',
+ grasp?'95% Wilson 区间描述固定策略在这组场景中的比例估计不确定性，不覆盖更换训练种子的波动。':'相机时间差根据容器时间戳与轨迹时间计算。它不能证明传感器物理采集同步。',
+ '仅状态的对照组不使用图像。其他实验使用的视角在画面上有标记，附带展示的其他视角只供观察。'
+])el($('explain'),'p',text);
+
+function plot(where,series,xs,{limit=null,zero=false,seek=false}={}){
+ const box=$(where);box.replaceChildren();
+ const W=box.clientWidth,H=box.clientHeight;
+ if(!W||!H)return;
+ const s=svg(box,'svg',{viewBox:'0 0 '+W+' '+H,'aria-hidden':'true'});
+ const L=60,R=W-20,T=16,B=H-30;
+ const vals=series.flatMap(line=>line.values).filter(Number.isFinite);
+ if(limit!=null)vals.push(limit);
+ if(zero)vals.push(0);
+ if(!vals.length||!xs.length)return;
+ let lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo||Math.max(0.01,Math.abs(hi)*.2);
+ lo=zero&&lo>=0?0:lo-span*.09;hi+=span*.12;
+ const X=v=>L+(R-L)*(v-xs[0])/(xs.at(-1)-xs[0]||1);
+ const Y=v=>B-(B-T)*(v-lo)/(hi-lo);
+ const decimals=Math.max(0,Math.min(5,Math.ceil(-Math.log10((hi-lo)/4))+1));
+ for(let j=0;j<=4;j++){
+  const value=lo+(hi-lo)*j/4,y=Y(value);
+  svg(s,'line',{x1:L,x2:R,y1:y,y2:y,stroke:'#e1ebe8'});
+  svg(s,'text',{x:L-9,y:y+4,'text-anchor':'end'},fmt(value,decimals));
+ }
+ const count=Math.min(Math.max(1,xs.length-1),Math.max(2,Math.floor((R-L)/68)));
+ const ticks=new Set(Array.from({length:count+1},(_,i)=>Math.round(i*(xs.length-1)/count)));
+ let last=-1e4;
+ for(const i of ticks){
+  const x=X(xs[i]);
+  if(x-last<39||i<xs.length-1&&R-x<39)continue;
+  last=x;svg(s,'text',{x,y:B+19,'text-anchor':'middle'},seek?fmt(xs[i],1)+'s':xs[i]);
+ }
+ if(limit!=null)svg(s,'line',{x1:L,x2:R,y1:Y(limit),y2:Y(limit),stroke:orange,'stroke-width':1.6,'stroke-dasharray':'6 4'});
+ const dots=[];
+ for(const line of series){
+  let d='',move=true;
+  line.values.forEach((v,i)=>{
+   if(Number.isFinite(v)){d+=(move?'M':'L')+X(xs[i])+' '+Y(v);move=false}
+   else move=true;
+  });
+  svg(s,'path',{d,fill:'none',stroke:line.color,'stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'});
+  if(!seek||xs.length===1){
+   line.values.forEach((v,i)=>{
+    if(!Number.isFinite(v))return;
+    const dot=svg(s,'circle',{cx:X(xs[i]),cy:Y(v),r:xs.length>80?1.2:3,fill:line.color});
+    svg(dot,'title',{},xs[i]+' · '+fmt(v,6));
+   });
+  }
+ }
+ if(seek){
+  const guide=svg(s,'line',{y1:T-3,y2:B,stroke:'#163c46','stroke-width':1,'stroke-dasharray':'4 3'});
+  for(const line of series)dots.push(svg(s,'circle',{r:4.4,fill:line.color,stroke:'white','stroke-width':1.8}));
+  plotPosition=i=>{
+   const x=X(xs[i]);guide.setAttribute('x1',x);guide.setAttribute('x2',x);
+   dots.forEach((dot,j)=>{dot.setAttribute('cx',x);dot.setAttribute('cy',Y(series[j].values[i]))});
+  };
+  plotPosition(frame);
+  const point=e=>{
+    const x=e.clientX-s.getBoundingClientRect().left;
+    pause();show(Math.round((x-L)/(R-L)*(xs.length-1)));
+  };
+  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);point(e)};
+  s.onpointermove=e=>{if(s.hasPointerCapture(e.pointerId))point(e)};
+ }
+}
+function signal(){
+ if(!sample)return;
+ const axis=$('axis').value,h=axis==='height';
+ const series=[];
+ $('signalTitle').textContent=grasp?'执行反馈':'首步动作对齐';
+ $('keys').replaceChildren();
+ const add=(name,values,color)=>{series.push({values,color});key(name,color)};
+ if(h){
+   add('抬升高度 (cm)',sample.heights.map(v=>v*100),jade);
+   key('达标线 '+Math.round(meta.lift*100)+' cm',orange,true);
+ }else if(grasp){
+   if(sample.raw_actions)add('原始指令 (cm)',sample.raw_actions.map(a=>a[axis]*100),blue);
+   add('限幅后 (cm)',sample.actions.map(a=>a[axis]*100),jade);
+ }else{
+   add('记录指令',sample.target.map(a=>a[axis]),blue);
+   add('模型预测',sample.predicted.map(a=>a[axis]),jade);
+ }
+ const times=sample.images.map((_,i)=>(i+(grasp?1:0))/meta.fps);
+ plot('signal',series,times,{limit:h?meta.lift*100:null,zero:h,seek:true});
+}
+function show(n,manual=true){
+ if(!sample)return;
+ if(manual)preview=false;
+ const total=sample.images.length;
+ frame=Math.max(0,Math.min(n,total-1));
+ $('seek').value=frame;
+ $('prev').disabled=frame===0;$('next').disabled=frame===total-1;
+ const time=(frame+(grasp?1:0))/meta.fps;
+ $('clock').textContent=fmt(time,2)+' s';
+ $('frameNum').textContent=(grasp?'STEP ':'FRAME ')+String(frame+1).padStart(2,'0')+' / '+total;
+ $('seek').setAttribute('aria-valuetext',(frame+1)+' / '+total+' · '+fmt(time,2)+' 秒');
+ $('images').querySelectorAll('img').forEach((img,i)=>{
+  const src=sample.images[frame][i];
+  if(typeof src==='string'&&/^data:image\/(?:jpeg|jpg|png|webp);base64,/i.test(src))img.src=src;
+  else img.removeAttribute('src');
+ });
+ const axis=$('axis').value;
+ if(grasp){
+  const h=axis==='height';
+  info('live',[
+   [h?'当前抬升':'限幅后指令',cm(h?sample.heights[frame]:sample.actions[frame][axis])],
+   ['双侧接触',sample.bilateral[frame]?'已接触':'未满足'],
+   ['连续达标',sample.held[frame]+' 步']
+  ]);
+  [...$('contactBar').children].forEach((item,i)=>item.setAttribute('aria-current',String(i===frame)));
+ }else{
+  const a=sample.target[frame][axis],b=sample.predicted[frame][axis];
+  info('live',[['记录指令',fmt(a,2)],['模型预测',fmt(b,2)],['绝对误差',fmt(Math.abs(a-b),2)]]);
+ }
+ if(plotPosition)plotPosition(frame);
+}
+function player(){
+ const previous=sample;sample=realImages();plotPosition=null;
+ $('videoHeading').textContent=meta.cameras.length===2?'双视角同步回放':'相机同步回放';
+ $('signalBox').parentElement.hidden=!sample;
+ if(!sample)return;
+ const last=sample.images.length-1;
+ frame=Math.min(last,previous?frame:Math.round(last*fraction));
+ $('seek').max=last;
+ $('images').replaceChildren();
+ $('images').style.gridTemplateColumns=meta.cameras.length===1?'1fr':'repeat(2,minmax(0,1fr))';
+ meta.cameras.forEach((name,i)=>{
+  const input=active.config.fusion!=='state'&&active.config.views.includes(i);
+  const fig=el($('images'),'figure'),box=el(fig,'div',null,'imgbox');
+  const img=el(box,'img');img.alt=name;
+  const marker=el(box,'div',camera(name),'cam'+(input?'':' ref'));
+  marker.title=name;
+  el(marker,'span',input?'策略视角':'仅展示','sub');
+ });
+ $('contactBar').hidden=!grasp;
+ $('contactBar').replaceChildren();
+ if(grasp){
+  flag($('videoStatus'),'首例'+(sample.success?'成功':'失败'),sample.success);
+  $('sample').textContent='场景 '+sample.seed+' · 动作执行后';
+  $('signalHelp').textContent='点击曲线定位。浅绿表示双侧接触，深绿表示整个控制周期都达标。';
+  sample.bilateral.forEach((both,i)=>{
+   const b=el($('contactBar'),'button',null,sample.held[i]?'hold':both?'both':'');
+   b.title='第 '+(i+1)+' 步 · '+(both?'双侧接触':'未形成双侧接触')+' · 连续达标 '+sample.held[i]+' 步';
+   b.setAttribute('aria-label',b.title);b.onclick=()=>{pause();show(i)};
+  });
+ }else{
+  flag($('videoStatus'),'验证轨迹 #'+sample.episode,true);
+  $('sample').textContent='首条验证轨迹 · '+meta.fps+' Hz';
+  $('signalHelp').textContent='点击曲线定位到对应画面。两条曲线的纵轴沿用原数据单位。';
+ }
+ signal();show(frame,false);
+}
+function pause(){
+ cancelAnimationFrame(raf);playing=false;
+ $('playIcon').removeAttribute('hidden');$('pauseIcon').setAttribute('hidden','');
+ $('play').title='播放';$('play').setAttribute('aria-label','播放');
+}
+function play(){
+ if(playing){pause();return}
+ if(!sample)return;
+ const last=sample.images.length-1;
+ if(frame>=last||preview)show(0);
+ playing=true;
+ $('playIcon').setAttribute('hidden','');$('pauseIcon').removeAttribute('hidden');
+ $('play').title='暂停';$('play').setAttribute('aria-label','暂停');
+ const start=performance.now(),from=frame;
+ function tick(t){
+  const n=from+Math.floor(Math.max(0,t-start)*meta.fps*Number($('speed').value)/1000);
+  if(n!==frame)show(n);
+  if(frame>=last)pause();else raf=requestAnimationFrame(tick);
+ }
+ raf=requestAnimationFrame(tick);
+}
+$('play').onclick=play;
+$('speed').onchange=()=>{if(playing){pause();play()}};
+$('seek').oninput=e=>{pause();show(+e.target.value)};
+$('prev').onclick=()=>{pause();show(frame-1)};
+$('next').onclick=()=>{pause();show(frame+1)};
+$('axis').onchange=()=>{signal();show(frame)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function compare(){
+ const roll=grasp?active.rollout?.[domain]:null;
+ $('compareHeading').textContent=hasTrials?'策略对比 · '+domainText():'离线动作误差';
+ const headers=['策略','特征提取','输入视角','融合方式','首步 MAE'+(grasp?' (m)':''),'首步 nMAE','动作块 nMAE'];
+ if(hasTrials)headers.push('成功率','95% 区间');
+ head('thead',headers);
+ $('compareRows').replaceChildren();
+ runs.forEach((r,i)=>{
+   const c=r.config,m=r.metrics,s=r.rollout?.[domain];
+   const row=nodeList('compareRows',['',enc(c),views(c),fuse(c),fmt(m.mae,grasp?5:4),fmt(m.nmae),fmt(m.chunk_nmae)]);
+   row.dataset.run=i;row.setAttribute('aria-current',String(i===selected));
+   const btn=el(row.firstElementChild,'button');
+   el(btn,'i');el(btn,'span',id(i)+' · '+model(c));
+   btn.title=r.name;btn.setAttribute('aria-label',id(i)+' · '+label(c));
+   if(hasTrials){
+    const cell=el(row,'td');
+    if(s){
+     const track=el(cell,'span',null,'progress');
+     el(track,'span').style.width=pct(s.rate);
+     el(cell,'span',pct(s.rate),'value');el(cell,'small',s.successes+'/'+s.trials);
+    }else cell.textContent='—';
+    el(row,'td',interval(s));
+   }
+   row.onclick=()=>{pick(i);if($('filter').getBoundingClientRect().top<0)$('filter').scrollIntoView({block:'start'})};
+ });
+ $('foot').textContent=(roll?'当前场景组成功率 '+rate(roll)+'，95% Wilson 区间 '+interval(roll)+'。':grasp?'当前实验未运行闭环评估。':'误差来自 '+count(data.validation_frames)+' 个验证起点，画面只展示首条验证轨迹。')+' 点击表格行切换实验。';
+}
+function whyFailed(r){
+ if(r.success)return '通过';
+ if(!r.ever_bilateral)return '未形成双侧接触';
+ if(r.lost)return '接触中断';
+ if(r.max_height<meta.lift)return '抬升不足';
+ return '末段保持不足';
+}
+function records(){
+ const s=active.rollout?.[domain];
+ if(!s)return;
+ const kind=$('recordFilter').value,shown=s.records.filter(r=>kind==='all'||r.success===(kind==='success'));
+ $('match').textContent=shown.length+' / '+s.records.length+' 个场景';
+ $('recRows').replaceChildren();
+ shown.forEach(r=>{
+  const tr=nodeList('recRows',[r.seed,cm(r.max_height),cm(r.final_height),r.ever_bilateral?'是':'否',r.lost?'是':'否',r.held+' 步','']);
+  flag(el(tr.lastElementChild,'span'),whyFailed(r),r.success);
+ });
+ if(!shown.length){
+  const tr=nodeList('recRows',['没有匹配场景']);
+  tr.firstChild.colSpan=7;
+ }
+ $('items').scrollTop=0;
+}
+function diagnose(){
+ $('recordFilter').hidden=!grasp;
+ if(grasp){
+  const suite=active.rollout?.[domain];
+  $('summaryHeading').textContent='场景结果 · '+domainText();
+  $('summaryMeta').textContent='每次运行固定策略权重与评估场景';
+  $('recordsPanel').hidden=!suite;
+  $('summary').hidden=!suite;
+  if(suite){
+   info('summary',[
+    ['成功比例',pct(suite.rate)],['通过场景',suite.successes+' / '+suite.trials],
+    ['未形成双侧接触',suite.records.filter(r=>!r.ever_bilateral).length],
+    ['接触中断',suite.records.filter(r=>r.lost).length],
+    ['抬升或保持不足',suite.records.filter(r=>!r.success&&r.ever_bilateral&&!r.lost).length]
+   ]);
+  }
+  head('diagHead',['执行策略','成功场景','成功率','95% Wilson 区间','平均最终抬升']);
+  $('diagRows').replaceChildren();
+  for(const [name,s] of [[label(active.config),suite],['专家控制器',data.controls?.expert?.[domain]],['夹爪常开对照',data.controls?.open?.[domain]]]){
+   if(!s)continue;
+   const height=s.records.reduce((sum,r)=>sum+r.final_height,0)/s.records.length;
+   nodeList('diagRows',[name,s.successes+' / '+s.trials,pct(s.rate),interval(s),cm(height)]);
+  }
+  $('summaryNote').textContent=suite?'达标要求最后 '+meta.hold_steps+' 个控制周期内的每个物理子步都保持双侧接触，抬升高度至少 '+cm(meta.lift)+'。形成双侧接触后发生过中断的场景也计入失败。':'本次实验未运行闭环试验。';
+  $('recTitle').textContent='逐场景判定';
+  head('recHead',['场景种子','采样最高抬升','最终抬升','曾双侧接触','接触中断','末段连续达标','判定']);
+  $('recNote').textContent='失败按未接触、接触中断、抬升不足、末段保持不足的顺序归类。最高抬升仅统计控制周期末的采样值。';
+  records();
+ }else{
+  const a=meta.alignment;
+  $('summaryHeading').textContent='相机与关节时间对齐';
+  $('summaryMeta').textContent='按决策时刻匹配相机帧';
+  const rows=[];
+  if(a)for(const split of ['train','validation'])for(const name of meta.cameras){
+   const r=a[split]?.[name];if(r)rows.push({split,name,...r});
+  }
+  info('summary',[
+   ['相机通道',meta.cameras.length],['记录频率',meta.fps+' Hz'],['训练帧数',count(data.train_frames)],['验证帧数',count(data.validation_frames)],
+   ['时钟容差',a?.clock_tolerance_us!=null?a.clock_tolerance_us+' µs':'—']
+  ]);
+  head('diagHead',['相机通道','分区','已解码','选取帧','缺失','复用','丢弃','平均间隔 (ms)','最大间隔 (ms)','间隔上限 (ms)']);
+  $('diagRows').replaceChildren();
+  for(const r of rows)nodeList('diagRows',[r.name,r.split==='train'?'训练':'验证',r.decoded,r.selected,r.missing,r.reused,r.dropped,fmt(r.mean_age_ms,6),fmt(r.max_age_ms,6),fmt(r.age_limit_ms,3)]);
+  $('summaryNote').textContent=rows.length?'间隔为决策时刻与已选相机帧显示时间之差。每路相机都独立匹配，并限定在同一条演示内。时间戳相近无法验证传感器的物理采集时刻。':'此份报告未提供相机时钟统计。';
+  $('recTitle').textContent='首条验证轨迹 · 各轴对比';
+  $('match').textContent=active.offline?.target?.length+' 个决策起点';
+  head('recHead',['动作轴','首条轨迹 MAE','最大绝对误差','峰值所在帧','跳转']);
+  $('recRows').replaceChildren();
+  const off=active.offline;
+  if(off)meta.actions.forEach((name,j)=>{
+   const errors=off.target.map((a,i)=>Math.abs(a[j]-off.predicted[i][j]));
+   const max=Math.max(...errors),idx=errors.indexOf(max);
+   const tr=nodeList('recRows',[name,fmt(errors.reduce((a,b)=>a+b,0)/errors.length),fmt(max),idx+1,'']);
+   const b=el(tr.lastChild,'button','定位到峰值 →','link');
+   b.onclick=()=>{$('axis').value=String(j);view('overview');show(idx);$('filter').scrollIntoView({block:'start'})};
+  });
+  $('recNote').textContent='每个动作轴的峰值基于该轨迹的首步动作绝对误差。帧号从 1 开始。';
+ }
+}
+function charts(){
+ const r=active;
+ plot('loss',[{color:jade,values:r.trace.map(p=>p.loss)}],r.trace.map(p=>p.step),{zero:true});
+ const values=r.metrics.nmae_by_offset;
+ plot('offset',[{color:blue,values}],values.map((v,i)=>i),{zero:true});
+}
+function training(){
+ const {config:c,metrics:m}=active;
+ $('runName').textContent=active.name;
+ info('runSummary',[['更新步数',count(c.steps)],['训练种子',c.seed],['历史 / 预测',c.history+' / '+c.horizon],['首步 MAE',fmt(m.mae,5)],['首步 nMAE',fmt(m.nmae)],['动作块 nMAE',fmt(m.chunk_nmae)]]);
+ $('lossName').textContent=c.model==='act'?'L1 + 加权 KL':c.model==='diffusion'?'扩散 v 目标 MSE':'MSE';
+ $('offsetNote').textContent='偏移 0 对应首步。各偏移有效起点数依次为 '+m.valid_by_offset.join('、')+'。';
+ head('axesHead',['动作轴','MAE','参考尺度','nMAE']);$('axesRows').replaceChildren();
+ meta.actions.forEach((name,i)=>{
+  const axis=m.mae_by_axis[i],s=meta.scale?.[i];
+  nodeList('axesRows',[name,fmt(axis,6),fmt(s,3),fmt(axis/s,5)]);
+ });
+ $('details').replaceChildren();
+ fold('训练配置',JSON.stringify(c,null,2));
+ fold('训练轨迹 ID（'+meta.train_ids.length+' 条）',meta.train_ids.join(', '));
+ fold('验证轨迹 ID（'+meta.validation_ids.length+' 条）',meta.validation_ids.join(', '));
+ if(data.environment)fold('运行环境',JSON.stringify(data.environment,null,2));
+ if(data.digest)fold('数据指纹',data.digest);
+ charts();
+}
+function refresh(){
+ pause();
+ $('runs').value=selected;
+ $('domains').hidden=!hasTrials||mode==='training';
+ $('offlineNote').hidden=grasp||mode==='training';
+ pressed('in_domain',domain==='in_domain');pressed('shifted',domain==='shifted');
+ if(mode==='overview'){player();compare()}
+ if(mode==='training')training();
+ if(mode==='diagnostics')diagnose();
+}
+function pick(i){selected=i;active=runs[i];refresh()}
+function view(which){
+ mode=which;
+ for(const key of ['overview','diagnostics','training']){pressed(key,key===mode);$('view-'+key).hidden=key!==mode}
+ refresh();
+}
+$('recordFilter').onchange=records;
+$('runs').onchange=e=>pick(+e.target.value);
+for(const key of ['overview','diagnostics','training'])$(key).onclick=()=>view(key);
+for(const key of ['in_domain','shifted'])$(key).onclick=()=>{domain=key;refresh()};
+$('inspect').onclick=()=>{view('diagnostics');$('filter').scrollIntoView({block:'start'})};
+new ResizeObserver(()=>{
+ if(mode==='overview')signal();else if(mode==='training')charts();
+}).observe(document.querySelector('main'));
+view('overview');
+</script>
+</body>
+</html>

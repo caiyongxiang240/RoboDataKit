@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 数据集质量评分</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f35;--quiet:#536971;--edge:#dbe4e4;--wash:#f2f6f6;--teal:#00766a;--paper:#fff;--warn:#955113;--bad:#b33636;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,input{font:inherit;border:none;color:inherit;background:transparent;margin:0;padding:0;cursor:pointer}
+button:disabled,input:disabled{cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #32b098;outline-offset:2px}
+[hidden]{display:none!important}button,summary{touch-action:manipulation}summary{cursor:pointer}button{border-radius:6px}
+nav{background:var(--paper);border-bottom:1px solid var(--edge)}main,.wrap{max-width:1480px;margin:auto;padding:0 clamp(14px,3.7vw,60px)}
+.wrap,.row,.flex,.status,.step,.calc-head,#tabs,#filters,.legend{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between;flex-wrap:wrap}.wrap{min-height:57px;gap:16px;flex-wrap:wrap}
+.brand{font-size:19px;letter-spacing:-.6px;font-weight:760;gap:7px}.brand svg{color:var(--teal)}
+.kind{border-left:1px solid #c6d4d4;padding-left:16px;font-weight:560}
+.navright{margin-left:auto;font-size:12px;color:var(--quiet);gap:17px}
+nav button,.outline{font-size:13px;border:1px solid #cbdada;padding:5px 10px;color:var(--ink);font-weight:500}
+nav button:hover,.outline:hover{border-color:var(--teal);color:var(--teal)}
+.title{margin:20px 0 15px}.title h1{font-size:clamp(19px,2vw,25px);letter-spacing:-.5px;line-height:1.3;overflow-wrap:anywhere}
+#facts{color:var(--quiet);font-size:13px}#facts b{font-size:14px;color:var(--ink);font-weight:620}#facts span+span{border-left:1px solid #c4d0d3;padding-left:12px}
+.note{color:#425b65;font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:0 0 14px;padding-left:10px;border-left:3px solid #9ab8b6}
+.hero{display:grid;grid-template-columns:1fr minmax(310px,1.1fr);gap:clamp(20px,3.1vw,54px);align-items:center;background:#113841;color:#f5ffff;border-radius:14px;padding:21px clamp(18px,2.2vw,38px);box-shadow:0 2px 7px #0d303511}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;column-gap:18px;white-space:nowrap;align-items:stretch}
+.kpis article{display:flex;flex-direction:column;gap:5px;justify-content:space-between}.kpis label,.kpis small,.chart label{font-size:13px;color:#c4d7da}.kpis b{font-size:clamp(27px,2.65vw,39px);line-height:1.18;letter-spacing:-1.4px;font-weight:610}
+.kpis b span{font-weight:500;font-size:15px;letter-spacing:0;color:#bccece}.kpis .main b{color:#8de4cd;font-size:clamp(36px,3.75vw,55px)}
+.kpis small{grid-column:1/-1;margin-top:12px;font-size:12px;white-space:normal;line-height:1.55}
+.chart{border-left:1px solid #ffffff33;padding-left:clamp(14px,2.3vw,38px)}
+.chart label{font-size:12px}.chart label:last-child{color:#a4c2c3}
+#bars{display:flex;gap:clamp(4px,1.1vw,18px);margin-top:5px}
+.col{flex:1;text-align:center;color:#d2e3e4;font-size:12px;cursor:default}
+.col b{display:block;font-size:13px;color:#fff;font-weight:550}
+.shaft{height:45px;background:#ffffff0d;display:flex;align-items:flex-end;border-radius:4px;margin:4px 0;overflow:hidden}
+.shaft i{display:block;width:100%;border-radius:3px 3px 0 0}
+.shaft.na{background:repeating-linear-gradient(135deg,#ffffff14,#ffffff14 4px,#ffffff2b 4px,#ffffff2b 6px)}
+.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(390px,1fr);gap:18px;margin:18px 0 12px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:13px;min-width:0;overflow:hidden;box-shadow:0 2px 6px #0d303504}
+h2{font-size:17px;letter-spacing:-.2px;line-height:1.35;font-weight:660}.sub,.tiny{font-size:12px;color:var(--quiet)}
+.inset{padding:17px 19px 13px}#filters{margin-top:13px;gap:7px;flex-wrap:wrap}
+#filters button{padding:5px 10px;line-height:1.2;font-size:12px;border:1px solid var(--edge);color:var(--quiet);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#filters b{font-weight:600}#filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:white}
+#filters button:hover:not(:disabled){border-color:var(--teal)}#filters button:disabled{opacity:.52}
+.status{font-size:12px;gap:5px;white-space:nowrap}.status i,#filters i{display:inline-block;height:7px;width:7px;border-radius:50%;background:var(--dot)}
+.ok{--dot:#11957c;color:var(--teal)}.review{--dot:#d68c36;color:var(--warn)}.blocked{--dot:#d84c45;color:var(--bad)}
+#scroll{overflow:auto;max-height:409px;border-block:1px solid var(--edge);scrollbar-width:thin;scrollbar-color:#a5b9bb transparent}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:595px;white-space:nowrap;text-align:center;font-size:12px}
+th{position:sticky;top:0;z-index:2;background:#eef3f4;color:#425b65;font-weight:500;box-shadow:inset 0 -1px var(--edge)}
+td,th{padding:0 2px;height:37px}th button{width:100%;font-size:12px;line-height:32px}
+th button:hover,th[aria-sort] button{color:var(--teal);font-weight:650}
+th:first-child,td:first-child{padding-left:11px}th:last-child,td:last-child{padding-right:9px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9fa}
+td{border-bottom:1px solid #edf1f2}tr:last-child td{border-bottom:none}tr.selected td{background:#e9f6f2;border-color:#d7ebe6}
+tr.selected td:first-child{box-shadow:inset 3px 0 var(--teal)}
+td button{font:610 12px var(--mono);color:#354b54;padding:5px 6px}
+td button:hover,td button[aria-pressed=true]{color:var(--teal)}td.score{font-weight:680;font-size:13px}
+.cell{height:25px;line-height:25px;display:block;border-radius:4px;min-width:36px;font-size:12px;font-weight:510}
+.cell.na,.track.na{background:repeating-linear-gradient(135deg,#f4f6f6,#f4f6f6 4px,#e5ebed 4px,#e5ebed 6px);color:#5e757e}
+td .status{justify-content:center}.legend{padding:12px 17px;color:var(--quiet);font-size:12px;gap:6px;flex-wrap:wrap}.legend i:not(.na){width:85px;height:8px;border-radius:3px;background:linear-gradient(90deg,#f5a08f,#fad6b9 50%,#f5efc7 75%,#d8efda 87%,#a5e2d3 95%,#6fcdb9)}
+.legend .na{min-width:0;height:12px;width:18px;margin-left:8px}.legend a{margin-left:auto;color:var(--teal);font-weight:550}
+#detail{scroll-margin-top:12px}.step{gap:4px}.step button{border:1px solid var(--edge);height:26px;width:27px;line-height:20px;font-size:19px}
+.step button:hover{border-color:var(--teal);color:var(--teal)}.step button:disabled{color:#bec9cf;border-color:var(--edge)}
+#ep{font:670 17px var(--mono)}#grade{font-size:24px;font-weight:650;color:var(--teal);letter-spacing:-.7px}
+#ehead{gap:9px}.reasons{list-style:none;padding:7px 11px;margin:10px 0 0;background:#fff6e7;color:#814816;font-size:12px;border-radius:7px;overflow-wrap:anywhere}
+.reasons.blocked{background:#fff0ec;color:#952f28}.reasons li+li{margin-top:3px}
+#tabs{gap:2px;padding:0 18px;border-bottom:1px solid var(--edge)}
+#tabs button{font-size:13px;color:var(--quiet);padding:0 10px 9px;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px}
+#tabs button:first-child{padding-inline:3px;margin-right:10px}
+#tabs button[aria-pressed=true]{color:var(--teal);font-weight:640;border-bottom-color:currentColor}
+#breakdown,#preview{padding:11px 18px 14px}
+.lines{display:grid;grid-template-columns:88px 1fr 40px 49px 49px;gap:6px;text-align:right;align-items:center}
+.lines>:first-child{text-align:left}.lines.labels{font-size:11px;color:var(--quiet);margin-bottom:4px}
+details.dim{border-top:1px solid #edf2f3}details.dim summary{list-style:none;min-height:39px;font-size:13px}
+details.dim summary::-webkit-details-marker{display:none}
+details.dim summary:hover,.dim[open] summary{color:var(--teal)}
+.dim summary>span:first-child:before{content:'›';display:inline-block;width:11px;font-size:16px;text-align:center;color:#60797c;margin-right:3px;transform-origin:center}
+.dim[open] summary>span:first-child:before{transform:rotate(90deg)}
+.dim summary>span:first-child{white-space:nowrap}.dim b{font-weight:630}.dim small{font-size:12px;color:var(--quiet)}
+.track{background:#edf2f3;border-radius:4px;height:7px;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}
+.details{background:#f5f8f9;border-radius:7px;padding:10px 13px;margin-bottom:11px;overflow-wrap:anywhere}
+.details .sub{font-size:12px;line-height:1.65}.item+.item{margin-top:10px;padding-top:9px;border-top:1px solid var(--edge)}
+.item .row{font-size:13px;gap:4px}.item p{font-size:12px;line-height:1.66}.metric-label{font-weight:590;flex:1}.item .mval{font:580 12px var(--mono)}
+.def{padding-top:10px;border-top:1px solid var(--edge);font-size:12px;color:var(--quiet);line-height:1.6}.calc-head{justify-content:space-between;color:var(--teal);padding:1px 0 7px;flex-wrap:wrap}
+.calc-head b{font-size:24px;letter-spacing:-.8px}.calc-head label{font-size:13px;margin-right:5px}
+#sliders label{display:grid;grid-template-columns:84px 1fr 54px;align-items:center;gap:8px;font-size:13px;min-height:35px}
+#sliders output{text-align:right;font:550 12px var(--mono)}input[type=range]{accent-color:var(--teal);width:100%;min-width:0}
+#formula{font-size:13px;margin:6px 0 8px;background:#ecf6f3;color:#216055;border-radius:6px;padding:8px 12px}
+footer{margin-bottom:23px;color:var(--quiet);font-size:12px}footer code{font-size:12px}dialog{position:fixed;max-width:min(540px,94vw);border:none;border-radius:16px;padding:20px 26px 24px;color:var(--ink);box-shadow:0 20px 60px #0b273333}
+dialog::backdrop{background:#13343e66}dialog h3{margin:15px 0 4px;font-size:14px;color:var(--teal)}dialog p{font-size:13px;line-height:1.8}
+@media(max-width:1130px){main,.wrap{padding-inline:17px}.board{grid-template-columns:minmax(0,1fr) 391px;gap:12px}#breakdown,#preview{padding-inline:14px}.lines{grid-template-columns:83px 1fr 36px 45px 45px;gap:5px}.inset{padding:14px}.hero{gap:21px}}
+@media(max-width:1020px){.board{grid-template-columns:1fr;gap:14px}.lines{grid-template-columns:100px 1fr 60px 60px 60px}#scroll{max-height:298px}.kpis{column-gap:12px}.hero{grid-template-columns:1fr 1fr}.chart{padding-left:17px}.legend a{display:inline}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:14px;padding:16px 17px}.chart{border:none;border-top:1px solid #ffffff26;padding:11px 0 0}.shaft{height:32px}.kpis small{margin-top:7px}.title{gap:6px;margin:15px 0 9px}.wrap{gap:10px}.kind{padding-left:10px}.navright .tiny{display:none}.navright button{padding:4px 7px;font-size:12px}.brand{font-size:17px}.brand svg{width:22px}.note{font-size:12px}.lines{grid-template-columns:84px 1fr 43px 46px 44px}}
+@media(max-width:500px){main,.wrap{padding-inline:10px}.board{margin-top:12px}.hero{padding-inline:14px}.kpis{column-gap:5px}.kpis b{font-size:25px}.kpis .main b{font-size:32px}.kpis b span{font-size:12px}.kpis label{font-size:12px}.chart label{font-size:11px}.col b{font-size:12px}#facts span+span{padding-left:9px}.inset{padding:12px}#filters{gap:5px}#filters button{padding:5px 7px}#scroll{max-height:224px}#breakdown,#preview{padding-inline:12px}.lines{grid-template-columns:83px 1fr 34px 39px 43px;gap:3px}footer{padding-inline:4px}.sub{font-size:12px}.legend{padding:10px 12px}.legend i:not(.na){width:58px}.legend a{font-size:12px}th:first-child,td:first-child{position:sticky;left:0;background:#f4f8f8;padding-inline:7px}th:first-child{z-index:3}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <div class="brand flex"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
+ <span class="kind">数据集质量评分</span>
+ <div class="flex navright"><span class="tiny">v0.6　/　离线报告</span><button id="method">如何计算</button></div>
+</div></nav>
+<main>
+ <div class="row title"><h1 id="title"></h1><div id="facts" class="flex"></div></div>
+ <p id="note" class="note" hidden></p>
+ <section class="hero" aria-label="数据集概览">
+  <div class="kpis">
+   <article class="main"><label>数据集综合分</label><b id="total"></b></article>
+   <article><label>自动评分</label><b id="auto"></b></article>
+   <article><label>证据覆盖率</label><b id="coverage"></b></article>
+   <small>各维度按轨迹帧数和证据覆盖率汇总。<br>自动评分排除人工审核。<span id="rcoverage"></span></small>
+  </div>
+  <div class="chart">
+   <div class="row"><label>各维度得分</label><label>满分 100 · 斜纹表示缺少证据</label></div>
+   <div id="bars"></div>
+  </div>
+ </section>
+ <div class="board">
+  <section class="panel" id="matrix">
+   <div class="inset">
+    <div class="row"><h2>轨迹明细</h2><span class="sub">点表头排序，点色块查看依据</span></div>
+    <div id="filters" aria-label="按初筛状态过滤"></div>
+   </div>
+   <div id="scroll">
+    <table aria-label="各条轨迹的评分与状态"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+   </div>
+   <div class="legend"><span>0</span><i></i><span>100 分</span><i class="cell na"></i>未评分<a href="#detail" id="jump"></a></div>
+  </section>
+  <section class="panel" id="detail">
+   <div class="inset">
+    <div class="row">
+     <div class="flex" id="ehead"><h2 id="ep"></h2><span class="status" id="status"></span></div>
+     <div class="step"><button id="prev" aria-label="上一条轨迹">‹</button><button id="next" aria-label="下一条轨迹">›</button></div>
+    </div>
+    <div class="row"><b id="grade"></b><span class="sub" id="meta"></span></div>
+    <ul class="reasons" hidden id="reasons"></ul>
+   </div>
+   <div id="tabs"><button id="evidence">评分依据</button><button id="try">权重试算</button></div>
+   <div id="breakdown">
+    <div class="lines labels"><span>维度</span><span></span><span>得分</span><span title="按证据覆盖率重新归一化">占比</span><span>失分</span></div>
+    <div id="dims"></div>
+    <p class="def">展开维度查看原始指标。占比按有效证据归一化，失分为该维度对总分的影响，显示值已四舍五入。</p>
+   </div>
+   <div id="preview" hidden>
+    <div class="calc-head"><div><label>试算分数</label><b id="trial" aria-live="polite"></b></div><button class="outline" id="reset">恢复默认</button></div>
+    <div id="sliders"></div><div id="formula"></div>
+    <p class="def">数值代表相对权重，可自由调整。试算只影响当前面板，保留原始报告和初筛状态。切换轨迹时沿用滑块设置。</p>
+   </div>
+  </section>
+ </div>
+ <footer class="row"><span>评分用于安排复核顺序。文件时间对齐不能独立证明硬件同步。</span><code id="profile"></code></footer>
+</main>
+<dialog id="how">
+ <div class="row"><h2>评分计算</h2><button class="outline" id="close">关闭</button></div>
+ <h3>指标分与维度分</h3>
+ <p id="scale"></p>
+ <h3>综合分与覆盖率</h3>
+ <p>维度的有效权重 = 配置权重 × 该维度的证据覆盖率。综合分 = Σ（有效权重 × 维度分）÷ Σ 有效权重。证据覆盖率 = Σ 有效权重 ÷ Σ 配置权重。分母为零时显示「—」。缺少证据的维度不贡献分数。</p>
+ <h3>单条轨迹的失分</h3>
+ <p>维度失分 = （100 − 维度分）× 有效权重占比。点击权重试算，观察权重变化如何影响所选轨迹的结果。</p>
+ <h3>初筛规则</h3><p id="screenRules"></p>
+ <h3>如何比较</h3>
+ <p>先检查阻断原因和覆盖率，再比较相同配置、相同任务下的分数。审核范围差异较大时，可优先比较自动评分。表格筛选与排序不会改变数据集综合分。</p>
+</dialog>
+<script type="application/json" id="payload">___QUALITY_JSON___</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('payload').textContent);
+const summary = data.summary, $ = id => document.getElementById(id);
+const names = {integrity:'数据完整性',motion:'运动平滑性',action:'动作连续性',video:'视频质量',sync:'多模态同步',redundancy:'数据冗余度',review:'人工审核'};
+const keys = Object.keys(names), short = ['完整','运动','动作','视频','同步','冗余','审核'];
+const statuses = {all:'全部',blocked:'阻断',review:'需复核',ok:'通过初筛'};
+const known = Number.isFinite, dash = '—';
+const val = (x, places=1) => known(x) ? Number(x.toFixed(places)).toString() : dash;
+const points = x => known(x) ? x.toFixed(1) : dash;
+const pct = (x,d=1) => known(x) ? val(100*x,d)+'%' : dash;
+const full = n => n.toLocaleString('zh-CN'), epid = e => 'EP '+String(e.episode).padStart(2,'0');
+function add(parent,tag,text,cls) {
+ const el=document.createElement(tag);
+ if(text!==undefined) el.textContent=text;
+ if(cls) el.className=cls;
+ parent.append(el);
+ return el;
+}
+function shade(x){
+ const colors=[[0,[245,160,143]],[50,[250,214,185]],[75,[245,239,199]],[87,[216,239,218]],[95,[165,226,211]],[100,[111,205,185]]];
+ for(let i=1;i<colors.length;i++){
+  const [a,c]=colors[i-1], [b,d]=colors[i];
+  if(x<=b) return 'rgb('+c.map((v,j)=>Math.round(v+(d[j]-v)*(x-a)/(b-a))).join(',')+')';
+ }
+ return '#6fcdb9';
+}
+const ink = x => x<60?'#cc604a':x<80?'#c88025':'#198e80';
+function flag(node,state){
+ node.className='status '+state;
+ node.replaceChildren();
+ add(node,'i');
+ node.append(statuses[state]);
+}
+function intro(){
+ const heading=data.title || '轨迹质量报告';
+ $('title').textContent=heading;
+ document.title=heading+' · RoboDataKit';
+ $('note').hidden=!data.note;
+ $('note').textContent=data.note || '';
+ for(const [v,t] of [[full(summary.episodes),' 条轨迹'],[full(summary.frames),' 帧'],[val(data.fps,2),' Hz']]){
+  const box=add($('facts'),'span');
+  add(box,'b',v); box.append(t);
+ }
+ $('rcoverage').textContent='人工审核维度覆盖 '+pct(summary.dimensions.review.coverage,2)+'。';
+ $('total').textContent=points(summary.score);
+ add($('total'),'span',' / 100');
+ $('auto').textContent=points(summary.auto_score);
+ $('auto').title='自动评分的证据覆盖率 '+pct(summary.auto_coverage,2);
+ $('coverage').textContent=val(summary.coverage*100);
+ add($('coverage'),'span',' %');
+ for(const [i,k] of keys.entries()){
+  const d=summary.dimensions[k], col=add($('bars'),'div',undefined,'col');
+  col.title=names[k]+' '+val(d.score,2)+'　覆盖率 '+pct(d.coverage,2);
+  add(col,'b',val(d.score));
+  const bar=add(col,'div',undefined,'shaft'+(known(d.score)?'':' na'));
+  if(known(d.score)){
+   const fill=add(bar,'i');
+   fill.style.height=d.score+'%';
+   fill.style.background=shade(d.score);
+  }
+  add(col,'span',short[i]);
+ }
+ $('profile').textContent='配置 ID  '+data.profile_id.slice(0,12);
+ $('profile').title=data.profile_id;
+ const g=data.profile?.gates;
+ $('screenRules').textContent=g?'轨迹综合分低于 '+val(g.min_score)+' 分、可用且启用的维度低于 '+val(g.min_dimension)+' 分，或覆盖率低于 '+pct(g.min_coverage)+' 时需复核。帧位错误、视频读取错误或任一相机未匹配率超过 '+pct(g.block_missing,2)+' 时阻断。时间偏差 P95 大于相机半帧的 '+pct(g.review_skew)+'、发现数值重复轨迹、有已确认或未决事件、启用指标出现零分时也需复核。其他原因见所选轨迹。':'阻断和复核需单独处理。';
+ $('method').onclick=()=>$('how').showModal();
+ $('close').onclick=()=>$('how').close();
+ $('scale').textContent='每个风险指标有满分和零分两个阈值。风险低于或等于满分阈值得 100 分，高于或等于零分阈值得 0 分，区间内线性递减。维度分按指标权重与指标覆盖率的乘积加权。轨迹汇总时用各轨迹帧数乘以覆盖率加权。';
+}
+const cols=[['ep','轨迹',e=>e.episode],['score','综合',e=>e.score],
+ ...keys.map((k,i)=>[k,short[i],e=>e.dimensions[k].score]),
+ ['coverage','覆盖',e=>e.coverage],['status','初筛',e=>['blocked','review','ok'].indexOf(e.status)]];
+let selected=data.episodes.find(e=>e.dimensions.review.coverage>0)||data.episodes[0];
+let visible=[],filter='all',ascending=true,order='ep',trial=false;
+const matrix=new Map(),weights={...data.weights};
+function controls(){
+ for(const [key,label] of Object.entries(statuses)){
+  const count=key==='all'?summary.episodes:summary.counts[key];
+  const b=add($('filters'),'button',undefined,key);
+  b.dataset.status=key;
+  if(key!=='all')add(b,'i');
+  b.append(label); add(b,'b',count); b.disabled=!count;
+  b.onclick=()=>{filter=key;render()};
+ }
+ for(const [key,label] of cols){
+  const th=add($('columns'),'th'), b=add(th,'button',label);
+  th.scope='col';
+  b.title=(names[key] || label)+'排序';
+  b.onclick=()=>{
+   ascending=order===key?!ascending:true;
+   order=key;
+   render(true);
+  };
+ }
+}
+function render(keepTop=false){
+ for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.status===filter);
+ const by=cols.find(([key])=>key===order)[2];
+ for(const [i,th] of Array.from($('columns').children).entries()){
+  const active=cols[i][0]===order;
+  th.firstChild.textContent=cols[i][1]+(active?(ascending?' ↑':' ↓'):'');
+  if(active) th.setAttribute('aria-sort',ascending?'ascending':'descending');
+  else th.removeAttribute('aria-sort');
+ }
+ visible=data.episodes.filter(e=>filter==='all'||e.status===filter).sort((a,b)=>{
+  const x=by(a),y=by(b);
+  if(known(x)!==known(y))return known(x)?-1:1;
+  return ((x-y)*(ascending?1:-1))||a.episode-b.episode;
+ });
+ if(!visible.includes(selected))selected=visible[0];
+ matrix.clear();$('rows').replaceChildren();
+ const rows=document.createDocumentFragment();
+ for(const e of visible){
+  const tr=add(rows,'tr'), b=add(add(tr,'td'),'button',epid(e));
+  matrix.set(e,tr);
+  b.title='查看 '+epid(e)+' 的评分依据';
+  tr.onclick=ev=>{
+   const i=ev.target.closest('td')?.cellIndex;
+   select(e);
+   if(i>=2&&i<9){
+    tab(false);
+    for(const el of $('dims').children)el.open=el.dataset.key===keys[i-2];
+   }
+  };
+  add(tr,'td',val(e.score),'score').title='自动评分 '+points(e.auto_score);
+  for(const k of keys){
+   const d=e.dimensions[k], available=known(d.score);
+   const cell=add(add(tr,'td'),'span',val(d.score),'cell'+(available?'':' na'));
+   if(available)cell.style.background=shade(d.score);
+   cell.title=names[k]+' '+val(d.score,2)+'　覆盖率 '+pct(d.coverage,2);
+  }
+  add(tr,'td',pct(e.coverage,1)).title='证据覆盖率 '+pct(e.coverage,3);
+  flag(add(add(tr,'td'),'span'),e.status);
+ }
+ $('rows').append(rows);$('scroll').scrollTop=0;
+ select(selected,!keepTop);
+}
+function select(e,reveal=true){
+ selected=e;
+ for(const [item,tr] of matrix){
+  tr.classList.toggle('selected',item===e);
+  tr.querySelector('button').setAttribute('aria-pressed',item===e);
+ }
+ const body=$('scroll'), tr=matrix.get(e);
+ if(reveal){
+  const box=body.getBoundingClientRect(), rect=tr.getBoundingClientRect();
+  if(rect.top<box.top+37)body.scrollTop+=rect.top-box.top-38;
+  else if(rect.bottom>box.top+body.clientHeight)body.scrollTop+=rect.bottom-box.top-body.clientHeight+1;
+ }
+ const i=visible.indexOf(e);
+ $('prev').disabled=i===0; $('next').disabled=i===visible.length-1;
+ $('prev').onclick=()=>select(visible[i-1]); $('next').onclick=()=>select(visible[i+1]);
+ $('ep').textContent=epid(e);
+ $('jump').textContent=epid(e)+' 详情 ↗';
+ flag($('status'),e.status);
+ $('grade').textContent=points(e.score)+(known(e.score)?' 分':'');
+ $('meta').textContent=full(e.frames)+' 帧　自动 '+points(e.auto_score)+'　覆盖 '+pct(e.coverage);
+ $('reasons').replaceChildren();
+ $('reasons').className='reasons '+e.status;
+ $('reasons').hidden=!e.reasons.length;
+ for(const s of e.reasons)add($('reasons'),'li',s);
+ drawDetails();
+ updateTrial();
+}
+function measure(m,x){
+ if(!known(x))return dash;
+ if(m.unit==='half_frame')return (x>0&&x<.0001?'<0.0001':val(x,4))+' × 半帧';
+ return x>0&&x<.0001?'<0.01%':pct(x,2);
+}
+function calc(w){
+ let total=0,mass=0,earned=0;
+ for(const k of keys){
+  const d=selected.dimensions[k];
+  total+=w[k];
+  if(!known(d.score))continue;
+  mass+=w[k]*d.coverage;
+  earned+=w[k]*d.coverage*d.score;
+ }
+ return {score:mass?earned/mass:null,coverage:total?mass/total:null,mass,total,earned};
+}
+function drawDetails(){
+ const open=Array.from($('dims').querySelectorAll('[open]'),el=>el.dataset.key);
+ $('dims').replaceChildren();
+ const {mass}=calc(data.weights);
+ for(const k of keys){
+  const d=selected.dimensions[k], available=known(d.score), share=mass&&available?data.weights[k]*d.coverage/mass:0;
+  const details=add($('dims'),'details',undefined,'dim');
+  details.dataset.key=k;details.open=open.includes(k);
+  const line=add(details,'summary',undefined,'lines');
+  add(line,'span',names[k]);
+  const track=add(line,'span',undefined,'track'+(available?'':' na'));
+  if(available){
+   const fill=add(track,'i');
+   fill.style.width=d.score+'%';fill.style.background=ink(d.score);
+  }
+  add(line,'b',val(d.score));
+  add(line,'small',mass?pct(share):dash);
+  add(line,'small',available&&mass?points((100-d.score)*share):dash);
+  const inside=add(details,'div',undefined,'details');
+  add(inside,'p','配置权重 '+val(data.weights[k],4)+'　证据覆盖 '+pct(d.coverage,2),'sub item');
+  for(const m of d.metrics){
+   const item=add(inside,'div',undefined,'item'), r=add(item,'div',undefined,'row');
+   add(r,'span',m.label,'metric-label');
+   add(r,'span',measure(m,m.value),'mval');
+   add(r,'b',known(m.score)?'　'+val(m.score)+' 分':'　未评分');
+   add(item,'p',m.detail);
+   add(item,'p','满分 ≤ '+measure(m,m.good)+'　零分 ≥ '+measure(m,m.bad),'sub');
+   add(item,'p','指标权重 '+val(m.weight,2)+'　覆盖 '+pct(m.coverage,2),'sub');
+  }
+  if(!d.metrics.length)add(inside,'p','没有可用的指标记录。','item');
+ }
+}
+function setupTrial(){
+ const max=Math.max(...Object.values(data.weights))*2;
+ for(const k of keys){
+  const label=add($('sliders'),'label',names[k]);
+  const slider=add(label,'input');
+  slider.type='range';slider.min=0;slider.max=max;
+  slider.step=Object.values(data.weights).every(Number.isInteger)?1:'any';
+  slider.dataset.key=k;
+  slider.setAttribute('aria-label',names[k]+'权重');
+  add(label,'output');
+  slider.oninput=()=>{
+   weights[k]=Number(slider.value);
+   updateTrial();
+  };
+ }
+ $('reset').onclick=()=>{Object.assign(weights,data.weights);updateTrial()};
+ $('try').onclick=()=>tab(true); $('evidence').onclick=()=>tab(false); tab(false);
+}
+function updateTrial(){
+ const result=calc(weights);
+ for(const slider of $('sliders').querySelectorAll('input')){
+  const k=slider.dataset.key;
+  slider.value=weights[k];
+  slider.nextSibling.textContent=val(weights[k],3);
+  slider.title='该维度覆盖率 '+pct(selected.dimensions[k].coverage,2);
+ }
+ $('trial').textContent=points(result.score);
+ $('formula').textContent=result.mass
+  ? '加权得分 '+val(result.earned,3)+' ÷ 有效权重 '+val(result.mass,3)+' ≈ '+points(result.score)+' 分。试算覆盖率 '+pct(result.coverage)+'。'
+  : '有效权重为零，请为有证据的维度分配权重。';
+}
+function tab(active){
+ trial=active;
+ $('breakdown').hidden=trial; $('preview').hidden=!trial;
+ $('evidence').setAttribute('aria-pressed',!trial);$('try').setAttribute('aria-pressed',trial);
+}
+intro();controls();setupTrial();render();
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<section id="eventTrack" aria-label="异常时间轴">
+  <div class="rrow"><strong>异常标记</strong>
+    <div class="rbuttons"><button id="point">＋ 标记当前帧</button><button id="rangeStart">＋ 标记区间</button><button id="cancelRange" hidden>取消</button></div>
+  </div>
+  <div id="lanes"></div>
+</section>
+<aside id="review" aria-label="人工审核">
+  <div class="queue">
+    <div class="rrow"><strong>审核队列 <span id="count"></span></strong><small id="done"></small></div>
+    <div class="bar"><div id="ratio"></div></div>
+    <div class="rrow">
+      <select id="filter" aria-label="审核状态筛选"></select>
+      <div class="rbuttons"><button id="backEvent" aria-label="上一事件">↑</button><button id="nextEvent" aria-label="下一事件">↓</button><button id="pending">下一待审</button></div>
+    </div>
+    <div id="queue" role="group" aria-label="候选事件"></div>
+  </div>
+  <div id="empty" hidden>这条轨迹没有检测候选。仍可手动标记单帧或区间。</div>
+  <section id="inspector">
+    <div class="rrow"><strong id="focusTitle"></strong><span id="stateTag"></span></div>
+    <div class="rrow"><span id="focusTime"></span><div class="rbuttons"><button id="locate">定位</button><button id="preview">回放前后</button></div></div>
+    <div id="measure"></div>
+    <div class="rrow"><strong>人工结论</strong><button id="remove" hidden>删除手动标记</button><button id="resetChoice">重置为待审</button></div>
+    <div id="verdict" role="group" aria-label="人工结论">
+      <button data-choice="confirmed">确认异常</button>
+      <button data-choice="dismissed">误报</button>
+      <button data-choice="uncertain">存疑</button>
+    </div>
+    <textarea id="note" aria-label="审核备注" rows="2" maxlength="2000" placeholder="备注观察依据，或写下需要复核的问题"></textarea>
+  </section>
+  <div class="saveArea">
+    <div id="saveState" role="status" aria-live="polite"></div>
+    <div class="rbuttons"><button id="load">导入 JSON</button><input type="file" id="infile" accept=".json,application/json" hidden><button id="export">导出审核结果</button></div>
+  </div>
+</aside>

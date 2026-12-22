@@ -1,0 +1,97 @@
+main{max-width:1510px;padding-inline:22px}
+header{min-height:62px}
+.layout{grid-template-columns:minmax(245px,25%) minmax(0,1fr) 327px;grid-template-rows:auto auto auto;grid-template-areas:"views plots review" "event event review" "play play review";gap:10px}
+[hidden]{display:none!important}
+.graph{min-height:108px;padding:6px 9px 0}
+.viewport{min-height:74px}
+.panel>.line{padding:8px 14px}
+.panel>.line strong{font-size:14px}
+.value{font-size:15px}
+.graph .line{gap:4px;padding-bottom:1px}
+#axis,#actionAxis{font-size:12px;padding:5px 7px}
+#actionAxis{width:140px;min-width:68px;max-width:40%;padding:3px}
+#cameras{gap:10px;align-content:center}
+nav{padding:9px 14px;gap:13px}
+#eventTrack,#review{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+#eventTrack{grid-area:event;padding:8px 14px}
+#review{grid-area:review;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.rrow,.rbuttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rrow{justify-content:space-between}
+#eventTrack button,#review button,#filter{font-size:12px;padding:5px 9px}
+#review button:disabled{cursor:default}
+#review strong,#eventTrack strong{font-size:14px}
+#count{font:500 12px ui-monospace,monospace;color:var(--sub);margin-left:4px}
+.queue{padding:13px 14px 0;display:flex;flex-direction:column;gap:8px;flex:1;min-height:241px}
+.bar{height:4px;background:#2a3846;border-radius:5px;overflow:hidden}
+#ratio{height:100%;background:var(--mint);transition:width .15s}
+#queue{height:162px;flex:1;max-height:244px;overflow:auto;scrollbar-width:thin;margin-inline:-4px;padding:0 2px}
+#queue .entry{background:none;border-radius:6px;border:1px solid transparent;display:grid;width:100%;align-items:center;grid-template-columns:7px 1fr auto;gap:9px;text-align:left;padding:6px 8px;color:var(--ink);min-height:38px}
+#queue .entry:hover{background:#202b3a}
+#queue .entry.active{background:#1c3535;border-color:#3e776a}
+#queue .entry i{width:7px;height:7px;border-radius:2px;background:var(--type)}
+.entry .when{font-size:11px;color:var(--sub);margin-left:7px;font-family:ui-monospace,monospace}
+.entry .state,#stateTag{font-size:11px;font-weight:550;white-space:nowrap}
+#stateTag{border-radius:5px;padding:2px 7px;background:#233141}
+#inspector{border-top:1px solid var(--line);margin-top:10px;padding:12px 14px;display:grid;gap:9px}
+#focusTime{font:12px/1.5 ui-monospace,monospace;color:#c9d8e9}
+#measure{min-height:63px;max-height:122px;overflow:auto;scrollbar-width:thin;display:grid;gap:4px;align-content:start;font-size:12px;color:#bdcbd9}
+#measure .axisHit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:100%;text-align:left;border:1px solid transparent;color:var(--sub);font-size:12px;background:#0d151e}
+#measure .axisHit span{overflow-wrap:anywhere}
+#measure .axisHit:hover,#measure .axisHit[aria-pressed=true]{border-color:#48776c;color:var(--ink)}
+#measure .axisHit b{font:550 12px/1.5 ui-monospace,monospace;color:#ffe2b5}
+#resetChoice,#remove{background:none;border:0;color:var(--sub)}
+#remove{color:#ffad9e}
+#verdict{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+#verdict button{color:var(--choice);padding:7px 0}
+#verdict button[aria-pressed=true]{border-color:var(--choice);background:color-mix(in srgb,var(--choice) 15%,#121922);font-weight:650}
+#note{font-size:13px;font-family:inherit;line-height:1.6;border:1px solid #364351;background:#0e151e;resize:vertical;min-height:56px;border-radius:6px;padding:7px 9px;color:var(--ink);width:100%;outline-color:var(--mint)}
+#note::placeholder{color:#93a3b6}
+.saveArea{border-top:1px solid var(--line);padding:10px 14px 13px;display:grid;gap:8px}
+.saveArea button{flex:1}
+#review #export{color:#062a21;background:var(--mint);font-weight:650}
+#saveState,#empty{font-size:12px;color:var(--sub)}
+#saveState.problem{color:#ffbc8a}#empty{padding:14px}
+#lanes{margin-top:6px;display:grid;gap:2px}
+.lane{display:grid;grid-template-columns:69px 1fr;align-items:center;padding-right:8px;min-height:16px;gap:6px}
+.lane .label{font-size:11px;font-weight:550;color:var(--type)}
+.rail{position:relative;height:100%;min-height:16px;background:linear-gradient(transparent 46%,#35414e 46%,#35414e 54%,transparent 54%);cursor:crosshair;touch-action:none}
+#lanes button{height:12px;min-width:10px;position:absolute;top:50%;padding:0;transform:translateY(-50%);border:0;border-radius:3px;background:var(--type);opacity:.85}
+#lanes button.point{transform:translate(-50%,-50%) rotate(45deg);min-width:9px;height:9px;border-radius:2px}
+#lanes button.reviewed{opacity:.4}
+#lanes button:hover,#lanes button.selected{opacity:1;outline:2px solid #ebf7fe;outline-offset:2px;z-index:3}
+.needle{position:absolute;top:-1px;bottom:-1px;width:1px;background:#f6faffc4;pointer-events:none;z-index:2}
+.badgeLayer{display:flex;flex-wrap:wrap;position:absolute;gap:4px;bottom:35px;left:10px;right:10px;pointer-events:none}
+.videoEvent{display:inline-block;font-size:11px;border-radius:4px;padding:4px 7px;color:var(--type);font-weight:600;background:#070c14ef;border-left:3px solid var(--type)}
+#reviewHelp{font-size:12px;color:#abbacb;padding-bottom:8px}
+@media(max-width:1140px){
+ .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;grid-template-areas:"views views review" "play play review" "event event review" "plots plots review";align-items:start}
+ #cameras{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #review{position:sticky;top:5px}
+ #actionAxis{max-width:35%}
+ #eventTrack .rbuttons{gap:4px}
+ nav{flex-wrap:wrap}#seek{order:-1;flex:1 0 100%}
+ main{padding-inline:12px}
+}
+@media(max-width:880px){
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"views" "play" "event" "review" "plots"}
+ #review{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #inspector{border:0;border-left:1px solid var(--line);margin:0}
+ .saveArea{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:center}
+ .lane{min-height:22px}
+}
+@media(max-width:640px){
+ #review{display:flex}
+ #inspector{border-left:0;border-top:1px solid var(--line)}
+ .saveArea{grid-template-columns:1fr}
+ .queue{min-height:0;padding-bottom:6px}
+ #queue{height:120px;flex:auto}
+ .badgeLayer{left:5px;bottom:26px}
+ .videoEvent{padding:2px 3px;font-size:10px}
+ #eventTrack{padding:8px}
+ #eventTrack button{padding:5px 6px}
+ .graph .line small{display:none}
+ .lane{grid-template-columns:55px 1fr}
+ #axis{max-width:65%}
+ .line{gap:5px}
+ nav{gap:7px}
+}

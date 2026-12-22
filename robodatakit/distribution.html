@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 数据分布与多样性</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6f5;--ink:#15323b;--quiet:#506770;--accent:#00796c;--border:#dce5e3;--soft:#f0f5f4;--muted:#72878e;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+*::selection{background:#a7e3d8;color:#0a3135}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2vw,26px);letter-spacing:-.4px;font-weight:670;line-height:1.3}
+h2{font-size:16px;letter-spacing:-.2px;font-weight:650}h3{font-size:14px}
+h1,h2,h3,p,b,span,small,button,div,select{min-width:0;overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation}
+button{border-radius:6px}button:disabled,select:disabled{cursor:default;opacity:.42}
+button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #44baab;outline-offset:2px}
+[hidden]{display:none!important}button:not([disabled]):hover{color:var(--accent)}
+small,.quiet{font-size:12px;color:var(--quiet)}.num{font-family:var(--mono);font-size:12px;font-weight:570}
+.line,.row,.facts,.legend,.logo,.top,.navright,.flex,.switch,.step{display:flex;align-items:center;gap:10px}
+.flex,.row,.facts,.legend{flex-wrap:wrap}.line,.row{justify-content:space-between}
+main,.top{max-width:1490px;margin:auto;padding:0 clamp(16px,3.8vw,60px)}
+header{background:white;border-bottom:1px solid var(--border)}.top{min-height:62px;gap:20px}
+.logo{font-size:20px;font-weight:750;letter-spacing:-.7px;gap:7px}.logo svg{color:var(--accent)}
+#nav{display:flex;align-items:stretch;gap:28px;align-self:stretch;margin-inline:auto}
+#nav button{font-size:14px;font-weight:540;color:var(--quiet);padding:2px 2px 0;border-radius:0;border-bottom:3px solid transparent}
+#nav button:hover,#nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.navright{font-size:12px;color:var(--quiet);gap:16px}
+.outline,select,.step button{border:1px solid #cbdad8;background:white;color:var(--ink);padding:6px 10px;border-radius:7px;font-size:13px;max-width:100%}
+.outline:hover,select:hover{border-color:#99beba}
+select{padding-right:5px}
+#heading{margin:21px 0 18px;gap:14px}
+#heading p{margin-top:6px;font-size:13px;color:var(--quiet)}
+#heading>.title{flex:1 1 440px}
+.facts{gap:0;align-items:stretch}.facts div{display:flex;gap:6px;align-items:baseline;padding:0 18px}
+.facts div+div{border-left:1px solid #cedbda}.facts div:first-child{padding-left:0}.facts div:last-child{padding-right:0}
+.facts b{font-size:22px;font-weight:640;letter-spacing:-.45px}.facts small{font-size:13px}
+#excluded{margin-bottom:16px;padding:9px 14px;border-radius:8px;background:#fff3dd;color:#84501d;font-size:13px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 4px #112e3504;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(345px,1fr);gap:18px}
+.inset{padding:18px 21px}
+.stack{display:grid;gap:16px}
+.switch{display:inline-flex;font-size:12px;background:#edf2f1;border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
+.switch button{padding:4px 11px;font-size:12px;line-height:18px;font-weight:500;color:#47606a;border:1px solid transparent}
+.switch button[aria-pressed=true]{background:#fff;border-color:#d9e4e2;color:#006f61;font-weight:630;box-shadow:0 1px 3px #143b4111}
+.figure-title{margin-bottom:10px;gap:12px}
+#mapPanel{display:flex;flex-direction:column;overflow:hidden}
+#mapPanel .inset{display:flex;flex-direction:column;flex:1;padding-bottom:12px}
+#mapPanel h2{font-size:18px}
+#methodText{font-size:12px;min-height:18px;color:var(--quiet)}
+.plot{position:relative;flex:1;min-height:100px;width:100%;isolation:isolate}
+.plot svg,.plot canvas{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+svg text{fill:#526d76;font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums;user-select:none}
+.gridline{stroke:#e5eceb;stroke-width:1}.svgaxis{stroke:#b7c9c7;stroke-width:1}
+#map{min-height:304px;margin-top:10px}
+.tooltip{position:absolute;z-index:4;pointer-events:none;color:white;background:#102f38f4;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.7;white-space:pre-line;max-width:min(245px,96%);box-shadow:0 5px 12px #113c4020}
+.empty{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:8px;text-align:center;color:var(--quiet);font-size:13px;background:linear-gradient(135deg,#f4f8f7,#fbfbfb);border-radius:11px;padding:22px}
+.legend{gap:8px 17px;max-height:85px;overflow:auto;font-size:12px;color:var(--quiet);margin-top:8px;padding:4px 2px}
+.legend button,.colorline{display:flex;gap:6px;align-items:center;text-align:left}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.legend button{padding:2px 4px;border:1px solid transparent;font-size:12px}.legend button[aria-pressed=true]{background:var(--soft);border:1px solid var(--border);color:var(--ink)}
+.legend b{font-weight:560;color:var(--ink)}
+.epbar{background:#123942;color:white;padding:15px 22px;display:flex;align-items:center;gap:14px}
+.epbar>div:nth-child(2){flex:1}.epbar .epnum{font:650 18px var(--mono);letter-spacing:-.25px;white-space:nowrap}
+.epbar .eptext{font-size:13px;line-height:1.6}.epbar small{color:#bed3d6}
+.epbar .dot{border:1px solid #ffffffdd}
+.eptext .flex{flex-wrap:nowrap;gap:6px}
+.epbar .step{gap:4px}.epbar button{color:#c5f7e9;border:1px solid #ffffff40;background:none;padding:6px 10px;font-size:12px;white-space:nowrap}
+.epbar button:not([disabled]):hover{color:#fff;background:#ffffff1c}
+.epbar .step button{font-size:19px;width:29px;padding:0;line-height:29px}
+#taskPanel,#lengthPanel{display:flex;flex-direction:column}
+#taskPanel{height:232px}
+#taskBars{margin:2px 0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px;justify-content:safe center}
+.taskline{display:flex;flex-direction:column;gap:4px;font-size:12px;flex-shrink:0;text-align:left;padding:2px 1px}
+.taskline .line{width:100%}.taskline b{white-space:nowrap;font-size:13px;font-weight:610}
+.taskline .colorline span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:7px;width:100%;border-radius:5px;overflow:hidden;background:#edf2f1}
+.meter i{height:100%;display:block;background:var(--c);border-radius:inherit}
+.aside-foot{border-top:1px solid #e8efed;margin-top:10px;padding-top:9px;font-size:12px;color:var(--quiet)}
+.aside-foot b{font-size:13px;color:var(--ink)}
+#lengthPanel{min-height:269px}
+#lengthBars{min-height:123px;flex:1}
+.triplet,.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.triplet div,.statrow div{display:grid;gap:3px}
+.triplet b,.statrow b{font-weight:610;font-size:17px}
+.triplet div+div,.statrow div+div{border-left:1px solid var(--border);padding-left:14px}
+#clusterPanel{margin-top:17px}
+#clusterKpis{gap:16px;font-size:12px;color:var(--quiet)}#clusterKpis b{color:var(--ink);padding-left:5px;font-weight:620;font-size:14px}
+#clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(162px,1fr));gap:9px}
+.cluster{border:1px solid var(--border);padding:10px 13px;border-radius:9px;text-align:left}
+.cluster[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 4%,white)}
+.cluster .meter{margin:8px 0 7px;display:block;height:6px}
+.cluster b{font-size:14px;font-weight:610}
+.cluster .line{font-size:12px}.cluster .link{color:var(--accent);font:570 12px var(--mono)}
+.footnote{font-size:12px;margin-top:12px;color:var(--quiet)}
+#sensors{grid-template-columns:minmax(240px,1fr) minmax(0,2.25fr);align-items:start}
+#axisList{display:grid;gap:8px;margin-top:12px}.chan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;min-height:50px;border:1px solid var(--border);border-radius:8px;text-align:left}
+.chan[aria-pressed=true]{color:#036c61;border-color:#96c8c0;background:#edf8f4}
+.chan b{font-size:13px;font-weight:560;display:block}.chan small{font-size:11px;display:block}
+.spark{flex:0 0 29%;display:flex;gap:1px;align-items:end;height:31px}
+.spark i{background:#95bcb8;flex:1;min-width:0;border-radius:1px 1px 0 0}.chan[aria-pressed=true] .spark i{background:#178c7e}
+#axisChart{height:296px;margin:10px 0}
+#geometry,#phaseTable{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+#phaseScroll{overflow-x:auto;margin:10px -3px 0}
+#phaseTable table{font-size:13px;width:100%;white-space:nowrap;border-spacing:3px}
+#phaseTable th,#phaseTable td{padding:5px 8px;border-radius:5px;text-align:center}
+#phaseTable th{font-weight:540;font-size:12px;color:var(--quiet)}
+#phaseTable td{font-weight:520}
+#phaseTable tr>:first-child{text-align:left;position:sticky;left:0;background:#fff}
+#phaseTable td:last-child{background:var(--soft)}
+#phaseTable tbody tr:hover{outline:1px solid #96bdb6;outline-offset:1px}
+#corr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#corr button{font-size:12px;padding:6px 9px;display:flex;align-items:center;gap:10px}
+#corr b{font-weight:650}
+.statrow{grid-template-columns:repeat(6,minmax(0,1fr));padding:18px 0 14px}
+.metricbox{background:var(--soft);display:flex;gap:14px 26px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:9px;color:var(--quiet);font-size:13px}
+.metricbox b{font-weight:640;color:var(--ink);padding-left:7px}
+#spaceChart{height:425px;margin-block:14px}
+#noSpace{min-height:300px;max-width:100%;line-height:1.7}#noSpace p{max-width:550px}
+#spatial .stack{display:flex;flex-direction:column}
+#spatial .fraction{font-size:42px;line-height:1.3;letter-spacing:-1.5px;margin:8px 0;font-weight:640;color:#91ebd7}
+#spatial .hero{background:#123942;color:white}.hero p{color:#cae2e2;font-size:13px}
+#spaceMeta{display:grid;gap:8px}#spaceMeta .line{border-bottom:1px solid #edf2f1;padding-bottom:8px;color:var(--quiet);font-size:13px}
+#spaceMeta b{color:var(--ink);font-weight:580}
+#scale{display:inline-block;width:86px;height:9px;border-radius:3px;background:linear-gradient(90deg,#e2f4ea,#27b198,#0d454b)}
+.pathmark{width:16px;height:3px;background:#dd652d;border-radius:2px}
+#spaceEp{max-width:100%;width:100%;margin:14px 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;gap:8px;margin:16px 0 22px;color:var(--quiet)}
+dialog{width:min(550px,93vw);max-height:80vh;padding:21px 23px;border-radius:15px;box-shadow:0 10px 36px #17313a33;color:var(--ink);border:0;line-height:1.65}
+dialog::backdrop{background:#0d2a336b}dialog h3{color:var(--accent);margin:14px 0 4px}
+dialog p{font-size:13px}
+@media(max-width:1170px){
+ main,.top{padding-inline:20px}.grid{gap:14px;grid-template-columns:minmax(0,1.65fr) minmax(337px,1fr)}.inset{padding:16px}
+ #nav{gap:23px}.facts div{padding:0 12px}.facts b{font-size:20px}.statrow b{font-size:15px}
+}
+@media(max-width:950px){
+ #phaseTable .footnote::before{content:"横向滑动可查看全部进度。"}
+ .grid{grid-template-columns:minmax(0,1.45fr) minmax(302px,1fr);gap:12px}.stack{gap:12px}
+ .navright .quiet{display:none}#nav{gap:16px}.epbar{gap:8px;padding:12px;flex-wrap:wrap}.epbar .epnum{font-size:16px}
+ .epbar>div.eptext{flex-basis:100%;order:4}
+ .epbar .epnum{margin-right:auto}
+ #heading>.title{flex-basis:100%}#heading{gap:10px;margin:16px 0}.top{gap:10px}.facts div{padding:0 15px}
+ .inset{padding:14px}.triplet div+div{padding-left:8px}.statrow{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:765px){
+ main,.top{padding-inline:13px}.top{flex-wrap:wrap;gap:0;padding-top:12px}.logo{font-size:19px}
+ #nav{order:3;flex-basis:100%;justify-content:space-between;gap:4px;margin-top:8px}#nav button{padding:6px 2px 10px;font-size:13px}
+ .navright{margin-left:auto}.grid,#sensors{grid-template-columns:1fr}.epbar{gap:10px}
+ #sensors .panel:first-child{order:2}
+ #map{min-height:270px}#taskPanel{height:241px}.facts div{padding:0 10px}.facts b{font-size:18px}.facts{flex-wrap:wrap;row-gap:6px}
+ #clusterKpis{gap:9px}#clusters{grid-template-columns:repeat(2,1fr)}#spaceChart{height:330px}.statrow div:nth-child(4){padding-left:0;border:none}
+ #axisChart{height:226px}.switch button{padding-inline:9px}
+}
+@media(min-width:766px){#axisPicker{display:none}}
+@media(max-width:420px){.facts b{font-size:16px}.facts div{padding:0 7px;gap:4px}.facts small{font-size:12px}.switch button{padding-inline:8px}
+ #clusters{grid-template-columns:1fr}.facts{row-gap:6px}#map{min-height:235px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
+ <nav id="nav" aria-label="切换分析视角">
+  <button id="overview" aria-pressed="true">轨迹多样性</button><button id="joints">关节分布</button><button id="actions">动作空间</button><button id="workspace">工作空间</button>
+ </nav>
+ <div class="navright"><span class="quiet">v0.7　/　离线报告</span><button class="outline" id="why">分析方法</button></div>
+</div></header>
+<main>
+ <div id="heading" class="row"><div class="title"><h1 id="title"></h1><p id="note" hidden></p></div><div class="facts" id="facts"></div></div>
+ <p id="excluded" hidden></p>
+ <section id="home">
+  <div class="grid">
+   <section class="panel" id="mapPanel">
+    <div class="inset">
+     <div class="row figure-title"><div class="flex"><h2>轨迹投影</h2><div class="switch"><button id="pca">PCA</button><button id="umap">UMAP</button></div></div>
+      <div class="switch"><button id="byCluster">按聚类</button><button id="byTask">按主任务</button></div>
+     </div>
+     <p id="methodText"></p>
+     <div id="map" class="plot" role="group" aria-label="轨迹散点图"></div><div class="legend" id="legend"></div>
+    </div>
+    <div class="epbar" id="epbar">
+     <span class="epnum" id="episode"></span>
+     <div class="eptext"><div class="flex"><span class="dot"></span><span id="selectedName"></span></div><small id="selectedFacts"></small></div>
+     <button id="toSpace">查看路径 ↗</button><div class="step"><button id="prev" aria-label="上一条轨迹">‹</button><button id="next" aria-label="下一条轨迹">›</button></div>
+    </div>
+   </section>
+   <aside class="stack">
+    <section class="panel inset" id="taskPanel">
+      <div class="row figure-title"><h2>任务分布</h2><div class="switch"><button id="framesTask">按帧数</button><button id="episodesTask">按轨迹</button></div></div>
+      <div id="taskBars"></div><div class="aside-foot row" id="taskDesc"></div>
+    </section>
+    <section class="panel inset" id="lengthPanel">
+     <div class="row figure-title"><h2>轨迹长度</h2><div class="switch"><button id="seconds">秒</button><button id="frames">帧数</button></div></div>
+     <figure id="lengthBars" class="plot" aria-label="轨迹长度直方图"></figure>
+     <div class="triplet aside-foot" id="lengthStats"></div>
+    </section>
+   </aside>
+  </div>
+  <section class="panel inset" id="clusterPanel">
+   <div class="row figure-title"><h2>聚类与代表轨迹</h2><div id="clusterKpis" class="flex"></div></div>
+   <div id="clusters"></div>
+   <p class="footnote" id="clusterNote"></p>
+  </section>
+ </section>
+ <div id="sensors" class="grid" hidden>
+  <section class="panel inset"><h2 id="channels"></h2><p class="footnote">选择通道查看数值分布</p><div id="axisList"></div></section>
+  <section class="panel inset">
+   <div class="row figure-title"><h2 id="axisTitle"></h2><div class="switch"><button id="values">原始值</button><button id="steps">单步变化量</button></div></div>
+   <select id="axisPicker" aria-label="切换通道"></select><p id="unit" class="footnote"></p>
+   <figure id="axisChart" class="plot" aria-label="数值分布直方图"></figure>
+   <div id="axisStats" class="statrow"></div>
+   <div class="metricbox" id="limits"></div><p class="footnote" id="limitNote"></p>
+   <section id="geometry" hidden>
+    <div class="row"><h3>动作通道相关性</h3><span id="rank" class="quiet"></span></div>
+    <div id="corr"></div><p id="corrNote" class="footnote"></p>
+   </section>
+   <section id="phaseTable" hidden>
+    <div class="row"><h3>各簇的关节位置中位数</h3><span id="phaseAxis" class="quiet"></span></div>
+    <div id="phaseScroll"><table aria-label="各簇在不同进度下的关节位置中位数与时长中位数"></table></div>
+    <p class="footnote">百分比表示轨迹进度。底色越深，当前通道的中位数越大。点击簇名查看代表轨迹。</p>
+   </section>
+  </section>
+ </div>
+ <div class="empty panel" id="noSpace" hidden><h2>工作空间不可用</h2><p id="unavailable"></p><p>需要提供有标定的末端 XYZ 数据，或可用的关节角与机械臂运动学模型。</p></div>
+ <section id="spatial" class="grid" hidden>
+  <div class="panel inset">
+   <div class="row figure-title"><h2>末端位置分布</h2><div class="switch" id="planes"><button>XY</button><button>XZ</button><button>YZ</button></div></div>
+   <p class="quiet">每格汇总沿第三轴的全部采样点，颜色按访问次数对数缩放。</p>
+   <figure id="spaceChart" class="plot" aria-label="末端位置投影热力图"></figure>
+   <div class="row"><div class="flex quiet"><span>低</span><i id="scale"></i><span id="highest"></span></div><div class="flex quiet"><i class="pathmark"></i>当前轨迹路径</div></div>
+  </div>
+  <aside class="stack">
+   <div class="panel hero inset"><h2>三维体素覆盖率</h2><div id="fraction" class="fraction"></div><p id="occupied"></p></div>
+   <div class="panel inset"><h2>查看单条轨迹</h2><select id="spaceEp" aria-label="选择轨迹"></select>
+    <p id="pathFacts" class="quiet"></p>
+    <p class="footnote">路径仅作抽样展示。覆盖率按三维空间内实际访问的有效体素计算。</p></div>
+   <div id="spaceMeta" class="panel inset"></div>
+  </aside>
+ </section>
+ <footer><span>投影仅用于观察轨迹结构，聚类不能直接判断任务成败或数据质量。</span><span>RoboDataKit　/　数据分布与多样性</span></footer>
+</main>
+<dialog id="method">
+ <div class="row"><h2>分析方法</h2><button id="close" class="outline">关闭</button></div>
+ <h3>任务与时长</h3><p>按帧数统计每项任务的帧占比。按轨迹统计时，每条轨迹的总权重相同，内部按各任务帧数比例拆分。主任务取帧数最多的任务，并列时取编号最小者。时长取最后与首个时间戳之差。</p>
+ <p>任务分布的熵 H 越大，任务权重越均匀。有效任务数为 exp(H)，归一化熵为 H / ln(任务数)，只有一项任务时不计算归一化熵。</p>
+ <h3>轨迹多样性</h3><p id="projectionHelp"></p><p class="footnote" id="scores"></p>
+ <p>点与点在二维投影上的重叠不代表重复。UMAP 适合观察邻域结构，坐标、簇间距离和面积不能解释成实际运动幅度。</p>
+ <h3>数据范围</h3><p>关节和动作按通道独立统计。单步变化量采用同一轨迹内相邻有效采样之差的绝对值。量程来自配置，未提供边界时不计算饱和率。动作有效秩由活跃通道相关矩阵的特征值分布计算，反映动作的有效维度。</p>
+ <h3>工作空间</h3><p>覆盖率的分母由配置的三维参考区域及可选掩码决定。改变体素分辨率、边界或坐标系会改变覆盖率。图中二维投影汇总各层访问量，不能替代三维覆盖率。</p>
+</dialog>
+<script type="application/json" id="payload">___DISTRIBUTION_JSON___</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('payload').textContent);
+const {summary={},tasks={},episodes=[],diversity:div={},workspace:ws={}} = data;
+const byId = new Map(episodes.map(e=>[e.episode,e]));
+const clusters = div.clusters || [];
+const taskRows = tasks.items || [];
+const paths = new Map((ws.by_episode||[]).map(row=>[row.episode,row]));
+const axes = {joints:0, actions:0};
+let view = 'overview', projection = 'pca', group = clusters.length ? 'cluster':'task_id';
+let selected = byId.get(clusters[0]?.representative)||episodes[0], highlight = null;
+let lengthMode = 'seconds', taskMode = 'framesTask', plane = 'XY', increments = false;
+const num = Number.isFinite;
+const fmt = (x,n=2) => num(x) ? x.toLocaleString('zh-CN',{maximumFractionDigits:n}):'—';
+const value = x => !num(x)?'—': x && (Math.abs(x)<0.0001 || Math.abs(x)>=1e6) ? x.toExponential(2):fmt(x,4);
+const pct = (x,n=1) => !num(x)?'—': x>0 && x*100<10**(-n) ? '<'+10**(-n)+'%': (x*100).toFixed(n)+'%';
+const epName = id => 'EP '+String(id).padStart(3,'0');
+const clusterName = id => id == null ? '未聚类':'簇 '+id;
+const palette = ['#008f7c','#e37536','#5278d5','#965aba','#c49512','#c25974','#42a0b3','#668b37'];
+function color(i){
+ return i<0?'#829297':palette[i] || 'hsl('+Math.round(i*137.508%360)+' 55% 43%)';
+}
+const colors = {
+ task_id:new Map(taskRows.map((t,i)=>[t.id,color(i)])),
+ cluster:new Map(clusters.map((c,i)=>[c.id,color(i)]))
+};
+const tint = (key,id) => colors[key].get(id) || color(-1);
+function add(parent,tag,content,cls){
+ const el = document.createElement(tag);
+ if (cls) el.className=cls;
+ if (content!=null) el.textContent=content;
+ parent.append(el);
+ return el;
+}
+function set(id,content){ $(id).textContent=content; }
+function pressed(el,test){el.setAttribute('aria-pressed',String(test));}
+function choice(ids,active){ids.forEach(id=>pressed($(id),active===id));}
+function keyValue(parent,label,number,cls){
+ const item=add(parent,'div',null,cls);
+ add(item,'span',label); add(item,'b',number);
+ return item;
+}
+function dot(parent,c,label){
+ const line = add(parent,'span',null,'colorline');
+ add(line,'i',null,'dot').style.setProperty('--c',c);
+ add(line,'span',label);
+}
+function meter(parent,c,ratio){
+ const bar=add(add(parent,'span',null,'meter'),'i');
+ bar.style.setProperty('--c',c);
+ bar.style.width=(num(ratio)?Math.max(0,Math.min(100,ratio*100)):0)+'%';
+}
+function statGroup(id,items){
+ const el=$(id); el.replaceChildren();
+ for (const [label,number] of items) keyValue(el,label,number).firstChild.classList.add('quiet');
+}
+
+// Redraw at the panel's actual pixel density. All input text is plain text.
+function plot(id){
+ const root=$(id), w=root.clientWidth, h=root.clientHeight;
+ root.replaceChildren();
+ root.onpointermove=root.onpointerleave=root.onclick=null;
+ const canvas=add(root,'canvas'), dpr=Math.min(devicePixelRatio||1,3);
+ canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+ const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+ const tip=add(root,'div',null,'tooltip'); tip.hidden=true;
+ function hit(get,click){
+   const item=e=>{
+     const bounds=root.getBoundingClientRect(), x=e.clientX-bounds.left, y=e.clientY-bounds.top;
+     const target=get(x,y);
+     root.style.cursor=target && click?'pointer':'default';
+     tip.hidden=!target;
+     if (target){
+       tip.textContent=target.label;
+       tip.style.left=Math.max(1,Math.min(w-tip.offsetWidth-2,x+12))+'px';
+       tip.style.top=Math.max(1,Math.min(h-tip.offsetHeight-1,y>tip.offsetHeight+10?y-tip.offsetHeight-10:y+12))+'px';
+     }
+     return target;
+   };
+   root.onpointermove=item; root.onpointerleave=()=>tip.hidden=true;
+   if(click) root.onclick=e=>{ const t=item(e);if(t)click(t); };
+ }
+ function text(x,y,label,align='center'){
+   ctx.fillStyle='#546d75'; ctx.font='11px system-ui,sans-serif';
+   ctx.textBaseline='middle'; ctx.textAlign=align; ctx.fillText(label,x,y);
+ }
+ function line(x,y,x2,y2,c='#e6eeec'){
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.stroke();
+ }
+ function circle(x,y,r,c,border='#fff',stroke=1.1){
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+   ctx.lineWidth=stroke;ctx.strokeStyle=border;ctx.stroke();
+ }
+ return {ctx,w,h,hit,text,line,circle};
+}
+function emptyPlot(id,message){
+ const el=$(id); el.onpointermove=el.onpointerleave=el.onclick=null; el.replaceChildren();
+ const note=add(el,'div',message,'empty'); note.style.cssText='position:absolute;inset:0';
+}
+function ticks(lo,hi,count,integer=false){
+ const raw=(hi-lo)/Math.max(2,count), base=10**Math.floor(Math.log10(raw));
+ const step=Math.max(integer?1:0, [1,2,2.5,5,10].find(n=>n*base>=raw)*base);
+ const out=[];
+ for(let j=Math.ceil(lo/step);j<=Math.floor(hi/step)&&out.length<50;j++)
+   out.push(Number((j*step).toPrecision(9)));
+ return out;
+}
+function interval(min,max){
+ const margin=min===max?Math.max(1,Math.abs(max)*.1):(max-min)*.085;
+ return [min-margin,max+margin];
+}
+// Histogram heights are raw counts. Use each reported edge pair to position its bar.
+function histogram(id,stats,unit,noun,compact=false){
+ const edges=stats?.hist?.edges || [], counts=stats?.hist?.counts || [];
+ if (!counts.length||edges.length!==counts.length+1) return emptyPlot(id,'暂无可统计的样本');
+ const {ctx,w,h,hit,text,line}=plot(id), peak=Math.max(1,...counts);
+ const lo=edges[0],hi=edges.at(-1), l=compact?30:50,r=w-15,t=compact?13:26,b=h-(compact?24:36);
+ const x=v=>l+(r-l)*(v-lo)/(hi-lo||1);
+ const y=v=>b-(b-t)*v/peak;
+ for(const v of ticks(0,peak,compact?3:5,true)){
+   text(l-6,y(v),fmt(v),'right');line(l,y(v),r,y(v));
+ }
+ if(!compact)text(l,10,noun,'left');
+ for(const v of ticks(lo,hi,(r-l)/57))text(Math.min(x(v),w-23),b+15,value(v));
+ const gap=Math.min((r-l)/counts.length*.22,compact?2:3);
+ counts.forEach((n,i)=>{
+   const x0=x(edges[i]),x1=x(edges[i+1]);
+   ctx.fillStyle=compact?'#409e90':'#198e81';
+   ctx.fillRect(x0+gap/2,y(n),Math.max(.25,x1-x0-gap),b-y(n));
+ });
+ line(l,b,r,b,'#b5cac7');
+ hit((mx,my)=>{
+   if(mx<l||mx>r||my<t||my>b)return;
+   const at=lo+(mx-l)/(r-l)*(hi-lo);
+   let i=edges.findIndex((v,i)=>i && v>at)-1;if(i<0)i=counts.length-1;
+   return {label:'['+value(edges[i])+', '+value(edges[i+1])+(i===counts.length-1?']':')')+' '+unit+'\n'+fmt(counts[i])+' '+noun};
+ });
+}
+function renderLength(){
+ choice(['seconds','frames'],lengthMode);
+ const stats=data.length?.[lengthMode]||{}, seconds=lengthMode==='seconds';
+ const unit=seconds?'秒':'帧';
+ histogram('lengthBars',stats,unit,'条轨迹',true);
+ statGroup('lengthStats',[['P05',fmt(stats.p05)],['中位数',fmt(stats.p50)],['P95',fmt(stats.p95)]]);
+}
+function renderTasks(){
+ choice(['framesTask','episodesTask'],taskMode);
+ const weighted=taskMode==='episodesTask', root=$('taskBars'), desc=$('taskDesc');
+ root.replaceChildren();desc.replaceChildren();
+ const share=t=>weighted?t.episode_share:t.share;
+ const order=taskRows.slice().sort((a,b)=>share(b)-share(a));
+ for (const task of order){
+   const btn=add(root,'button',null,'taskline'), line=add(btn,'span',null,'line');
+   const c=tint('task_id',task.id);
+   dot(line,c,task.name); add(line,'b',pct(share(task)));
+   meter(btn,c,share(task));
+   btn.title=task.name+' · '+fmt(task.frames)+' 帧 · 涉及 '+fmt(task.episodes)+' 条轨迹。点击突出显示以此为主任务的轨迹';
+   btn.onclick=()=>toggleHighlight('task_id',task.id);
+ }
+ if (!order.length)add(root,'small','未记录任务');
+ const ratios=order.map(share).filter(v=>num(v)&&v>0);
+ const entropy=Math.max(0,ratios.reduce((h,p)=>h-p*Math.log(p),0));
+ const effective=ratios.length?Math.exp(entropy):null;
+ const normalized=order.length>1?entropy/Math.log(order.length):null;
+ keyValue(desc,'有效任务数　',fmt(effective)).title='按当前权重计算 exp(H)，H 为任务分布的自然对数熵';
+ keyValue(desc,'归一化熵　',fmt(normalized,3)).title='H / ln(任务数)，只有一个任务时无定义';
+}
+function renderClusters(){
+ $('clusterPanel').hidden=!clusters.length;
+ const root=$('clusters'), kpis=$('clusterKpis');
+ kpis.replaceChildren(); root.replaceChildren();
+ if(!clusters.length)return;
+ keyValue(kpis,'聚类数',fmt(div.k));
+ keyValue(kpis,'有效簇数',fmt(div.effective_clusters));
+ keyValue(kpis,'轮廓系数',fmt(div.silhouette,3));
+ if(num(div.stability_ari))keyValue(kpis,'稳定性 ARI',fmt(div.stability_ari,3)).title='固定簇数后，改变初始化随机种子所得到的平均调整兰德指数';
+ for(const c of clusters){
+   const btn=add(root,'button',null,'cluster'), head=add(btn,'div',null,'line'), col=tint('cluster',c.id);
+   btn.style.setProperty('--c',col);
+   dot(head,col,clusterName(c.id));add(head,'b',pct(c.share));
+   meter(btn,col,c.share);
+   const tail=add(btn,'div',null,'line');
+   add(tail,'span',fmt(c.size)+' 条轨迹','quiet');add(tail,'span',epName(c.representative)+' ↗','link');
+   btn.title='查看代表轨迹 '+epName(c.representative);
+   btn.onclick=()=>{
+     group='cluster';highlight=null;selectEpisode(byId.get(c.representative));
+     $('mapPanel').scrollIntoView({block:'nearest'});
+   };
+ }
+ set('clusterNote','点击任一簇查看最接近质心的真实轨迹。K-means 使用 '+fmt(div.pca_dims)+' 维 PCA 特征，累计解释方差 '+pct(div.retained)+'。');
+}
+function renderSelection(){
+ $('epbar').hidden=!selected;
+ if(!selected)return;
+ set('episode',epName(selected.episode));
+ const c=clusters.find(c=>c.id===selected.cluster);
+ const detail=[fmt(selected.frames)+' 帧',fmt(selected.seconds)+' 秒'];
+ if(num(selected.distance))detail.push('距质心 '+fmt(selected.distance,3));
+ if(c?.representative===selected.episode)detail.push('代表轨迹');
+ set('selectedFacts',detail.join('　·　'));
+ set('selectedName',(c?clusterName(c.id)+'　/　':'')+(selected.task||'无主任务'));
+ $('epbar').style.setProperty('--c',tint(group,selected[group]));
+ $('prev').disabled=$('next').disabled=episodes.length<2;
+ $('toSpace').hidden=!ws.available||!paths.has(selected.episode);
+ Array.from($('clusters').children).forEach((b,i)=>pressed(b,clusters[i].id===selected.cluster));
+}
+function selectEpisode(ep){
+ if(!ep)return;
+ selected=ep;
+ if(ep[group]!==highlight)highlight=null;
+ if(view==='overview'){renderMap();renderSelection();}
+ if(view==='workspace')renderSpace();
+}
+function toggleHighlight(key,id){
+ highlight=group===key && highlight===id? null:id;
+ group=key;
+ const ep=highlight===null?selected:episodes.find(e=>e[group]===id);
+ if(ep)selected=ep;
+ renderMap();renderSelection();
+}
+function changeGroup(key){
+ group=key; highlight=null;
+ renderMap();renderSelection();
+}
+function renderMap(){
+ choice(['pca','umap'],projection);
+ choice(['byCluster','byTask'],group==='cluster'?'byCluster':'byTask');
+ const pca=projection==='pca', ratio=div.pca_ratio||[];
+ $('umap').disabled=!div.umap?.available;
+ $('umap').title=div.umap?.reason || '查看二维 UMAP 嵌入';
+ $('byCluster').disabled=!clusters.length;
+ $('byTask').disabled=!taskRows.length||!div.available;
+ $('pca').disabled=!div.available;
+ $('legend').replaceChildren();
+ const valid=episodes.filter(e=>num(e[projection]?.[0])&&num(e[projection]?.[1]));
+ if(!div.available || !valid.length){
+   set('methodText','可在下方逐条浏览轨迹。');
+   return emptyPlot('map',div.reason||'没有可用的二维投影。');
+ }
+ const pcVariance=ratio.slice(0,2).reduce((a,b)=>a+b,0);
+ const method=pca?'前两主成分解释方差 '+pct(pcVariance):
+   '近邻数 '+fmt(div.umap?.neighbors)+'　·　邻域可信度 '+fmt(div.umap?.trustworthiness,3);
+ set('methodText',method+'　·　每点一条轨迹，点击查看详情');
+ const labels=group==='cluster'?clusters.map(c=>[c.id,clusterName(c.id)]):taskRows.map(t=>[t.id,t.name]);
+ const counts=new Map();
+ valid.forEach(e=>counts.set(e[group],1+(counts.get(e[group])||0)));
+ for(const [id,label] of labels){
+   if(!counts.has(id))continue;
+   const btn=add($('legend'),'button');
+   dot(btn,tint(group,id),label);add(btn,'b',fmt(counts.get(id))+' 条');
+   btn.title='点击突出显示，再次点击恢复';pressed(btn,highlight===id);
+   btn.onclick=()=>toggleHighlight(group,id);
+ }
+ if(highlight!=null&&!counts.has(highlight)){
+   const clear=add($('legend'),'button','没有以此为主任务的轨迹，点击清除');
+   clear.onclick=()=>changeGroup(group);
+ }
+ const {ctx,w,h,text,line,circle,hit}=plot('map');
+ const pts=valid.map(e=>({e,x:e[projection][0],y:e[projection][1]}));
+ function extent(k){
+   let min=Infinity,max=-Infinity;
+   for (const pt of pts){min=Math.min(min,pt[k]);max=Math.max(max,pt[k]);}
+   return interval(min,max);
+ }
+ const [x0,x1]=extent('x'),[y0,y1]=extent('y');
+ const l=41,r=w-17,t=24,b=h-36;
+ const x=v=>l+(v-x0)/(x1-x0)*(r-l), y=v=>b-(v-y0)/(y1-y0)*(b-t);
+ const axis=i=>pca?'PC'+(i+1)+(num(ratio[i])?'  ·  '+pct(ratio[i]):''):'UMAP '+(i+1);
+ text(l,10,axis(1),'left');text(r,h-6,axis(0),'right');
+ for(const v of ticks(x0,x1,(r-l)/60)){
+   text(Math.min(x(v),w-18),b+13,value(v));line(x(v),t,x(v),b,v===0?'#c2d7d3':undefined);
+ }
+ for(const v of ticks(y0,y1,(b-t)/38)){
+   text(l-7,y(v),value(v),'right');line(l,y(v),r,y(v),v===0?'#c2d7d3':undefined);
+ }
+ line(l,t,l,b,'#b6ccc7');line(l,b,r,b,'#b6ccc7');
+ const radius=pts.length>2000?2.9:pts.length>500?4.1:pts.length>120?5.1:6;
+ for(const pt of pts){
+   pt.px=x(pt.x);pt.py=y(pt.y);
+   ctx.globalAlpha=highlight!=null&&highlight!==pt.e[group] ? .13:.85;
+   circle(pt.px,pt.py,radius,tint(group,pt.e[group]));
+ }
+ ctx.globalAlpha=1;
+ const chosen=pts.find(pt=>pt.e===selected);
+ if(chosen){
+   circle(chosen.px,chosen.py,radius+3.5,'white','#103842',1.8);
+   circle(chosen.px,chosen.py,radius+.6,tint(group,chosen.e[group]));
+ }
+ hit((mx,my)=>{
+   let d=Math.max(11,radius*1.7)**2, near;
+   for(const pt of pts){
+     const r=(mx-pt.px)**2+(my-pt.py)**2;
+     if(r<=d){near=pt;d=r;}
+   }
+   if (!near)return;
+   const e=near.e;
+   return {e,label:epName(e.episode)+'　'+clusterName(e.cluster)+'\n'+(e.task||'无主任务')+
+     '\n'+fmt(e.frames)+' 帧　·　'+fmt(e.seconds)+' 秒\n'+projection.toUpperCase()+'　('+fmt(near.x,3)+', '+fmt(near.y,3)+')'};
+ },t=>selectEpisode(t.e));
+}
+
+// Keep a separate channel selection in each sensor tab.
+function chooseAxis(i){
+ axes[view]=i;
+ $('axisPicker').value=String(i);
+ Array.from($('axisList').children).forEach((b,j)=>pressed(b,j===i));
+ renderAxis();
+}
+function loadChannels(){
+ const root=$('axisList'), picker=$('axisPicker'), rows=data[view]||[];
+ root.replaceChildren();picker.replaceChildren();
+ set('channels',(view==='actions'?'动作':'关节')+'通道 · '+rows.length);
+ rows.forEach((a,i)=>{
+   const btn=add(root,'button',null,'chan'), label=add(btn,'span'), chart=add(btn,'span',null,'spark');
+   const name=a.name || '通道 '+i;
+   add(picker,'option',name).value=String(i);
+   add(label,'b',name);
+   add(label,'small',value(a.stats?.min)+' ～ '+value(a.stats?.max)+' '+(a.unit||'原始单位'));
+   const hist=a.stats?.hist?.counts || [], peak=Math.max(1,...hist);
+   hist.forEach(n=>add(chart,'i').style.height=(n/peak*100)+'%');
+   btn.onclick=()=>chooseAxis(i);
+ });
+ picker.onchange=()=>chooseAxis(+picker.value);
+ chooseAxis(axes[view]);
+}
+function phaseTable(axis){
+ const phases=clusters[0]?.phases;
+ const rows=clusters.map(c=>c.state_p50?.map(q=>q[axes.joints])||[]);
+ const show=view==='joints' && axis && phases?.length && rows.every(r=>r.length===phases.length);
+ $('phaseTable').hidden=!show;
+ if(!show)return;
+ set('phaseAxis',axis.name+' · '+(axis.unit||'原始单位'));
+ const numbers=rows.flat().filter(num), lo=Math.min(...numbers), hi=Math.max(...numbers);
+ const table=$('phaseScroll').firstElementChild;
+ table.replaceChildren();
+ const head=add(add(table,'thead'),'tr'), body=add(table,'tbody');
+ for(const name of ['簇',...phases.map(v=>pct(v,0)),'时长中位数 (s)'])add(head,'th',name).scope='col';
+ rows.forEach((values,i)=>{
+   const c=clusters[i], tr=add(body,'tr'), th=add(tr,'th');
+   th.scope='row';
+   const btn=add(th,'button');
+   dot(btn,tint('cluster',c.id),clusterName(c.id));
+   btn.title='查看代表轨迹 '+epName(c.representative);
+   btn.onclick=()=>{
+     group='cluster';highlight=null;selected=byId.get(c.representative)||selected;
+     navigate('overview');$('mapPanel').scrollIntoView({block:'nearest'});
+   };
+   for(const v of values){
+     const cell=add(tr,'td',value(v));
+     if(num(v))cell.style.background='rgba(11,159,136,'+(.045+.31*(v-lo)/(hi-lo||1))+')';
+   }
+   add(tr,'td',fmt(c.seconds_p50));
+ });
+}
+function renderAxis(){
+ const row=data[view]?.[axes[view]], box=$('limits');
+ phaseTable(row);
+ const geometry=data.action_geometry;
+ $('geometry').hidden=view!=='actions'||!geometry||!row;
+ if(!$('geometry').hidden){
+   const active=geometry.active||[],idx=active.indexOf(axes.actions), root=$('corr');
+   root.replaceChildren();
+   set('rank',fmt(active.length)+' 个活跃通道　·　有效秩 '+fmt(geometry.effective_rank,3));
+   active.forEach((channel,j)=>{
+     const r=geometry.correlation?.[idx]?.[j];
+     if(j===idx||!num(r))return;
+     const btn=add(root,'button');
+     add(btn,'span',data.actions[channel]?.name||'通道 '+channel);
+     add(btn,'b',(r>0?'+':'')+fmt(r,3));
+     btn.style.color=r<0?'#843c12':'#09584d';
+     btn.style.background='rgba('+(r<0?'226,122,60':'20,170,142')+','+(.055+.22*Math.abs(r))+')';
+     btn.title='切换至此通道';
+     btn.onclick=()=>chooseAxis(channel);
+   });
+   set('corrNote',idx<0?'当前通道接近常数，已从相关矩阵中排除。':active.length<2?'可用通道不足两个。':'各通道原始值与当前通道的皮尔逊相关系数。正值表示同向变化，负值表示反向变化。');
+ }
+ box.replaceChildren();
+ box.hidden=true;
+ $('steps').disabled=!row?.step;
+ $('steps').title=row?.step?'相邻采样之差的绝对值':'无有效的相邻采样对';
+ $('values').disabled=!row;
+ if(!row?.step)increments=false;
+ choice(['steps','values'],increments?'steps':'values');
+ if(!row){
+   set('axisTitle','无可用通道');set('unit','');set('axisStats','');set('limitNote','');
+   return emptyPlot('axisChart','请检查输入数据和通道配置。');
+ }
+ const unit=row.unit || '原始单位', stats=(increments?row.step:row.stats)||{};
+ set('axisTitle',row.name || '通道 '+axes[view]);
+ set('unit',(increments?'横轴为相邻帧变化的绝对值':'横轴为通道原始值')+'（'+unit+'），纵轴为'+(increments?'有效采样对数':'帧数')+'。');
+ histogram('axisChart',stats,unit,increments?'采样对':'帧');
+ statGroup('axisStats',[['最小值','min'],['P05','p05'],['中位数','p50'],['P95','p95'],['最大值','max'],['标准差','std']].map(([k,v])=>[k,value(stats[v])]));
+ const bounded=row.limits?.length===2;
+ box.hidden=false;
+ keyValue(box,'均值',value(stats.mean)+' '+unit);
+ if(bounded){
+   keyValue(box,'原始量程',row.limits.map(value).join(' ～ ')+' '+unit);
+   keyValue(box,'饱和率',pct(row.saturation,2));
+   keyValue(box,'越界率',pct(row.outside,2));
+ }
+ const margin=pct(data.config?.saturation_margin??.02,2);
+ set('limitNote',bounded?'饱和率统计原始值在量程内且距任一边界不超过量程宽度 '+margin+' 的帧。越界帧单独计数，两项都以总帧数为分母。':'未配置此通道的量程，无法估算饱和率或越界率。');
+}
+
+// Aggregate only observed voxel indices. No dense 3-D arrays are needed.
+function renderSpace(){
+ if(!ws.available)return;
+ const path=paths.get(selected?.episode);
+ $('spaceEp').value=String(selected?.episode);
+ set('pathFacts',path?'访问 '+fmt(path.occupied)+' 个有效体素，覆盖 '+pct(path.coverage,2)+'。':'未记录这条轨迹的路径。');
+ for(const btn of $('planes').children)pressed(btn,btn.textContent===plane);
+ const [a,b]=Array.from(plane,c=>'XYZ'.indexOf(c));
+ const {ctx,w,h,text,line,hit,circle}=plot('spaceChart');
+ const [x0,x1,y0,y1]=[ws.lower[a],ws.upper[a],ws.lower[b],ws.upper[b]];
+ const [nx,ny]=[ws.bins[a],ws.bins[b]];
+ const scale=Math.min((w-70)/(x1-x0),(h-68)/(y1-y0));
+ const width=scale*(x1-x0), height=scale*(y1-y0);
+ const l=(w-width)/2+12,r=l+width,t=(h-height)/2-7,end=t+height;
+ const cw=width/nx,ch=height/ny,dx=(x1-x0)/nx,dy=(y1-y0)/ny;
+ const x=v=>l+(v-x0)*scale,y=v=>end-(v-y0)*scale;
+ const index=v=>v[a]+v[b]*nx;
+ const counts=new Map(),mask=ws.mask?new Set(ws.mask.map(index)):null;
+ let peak=0;
+ for(const voxel of ws.voxels||[]){
+   const i=index(voxel),v=(counts.get(i)||0)+voxel[3];
+   peak=Math.max(peak,v);counts.set(i,v);
+ }
+ function fill(i,style,gap=0){
+   ctx.fillStyle=style;
+   ctx.fillRect(l+i%nx*cw,end-(Math.floor(i/nx)+1)*ch,Math.max(.25,cw-gap),Math.max(.25,ch-gap));
+ }
+ set('highest','最多 '+fmt(peak)+' 次');
+ ctx.fillStyle=mask?'#d9e2e1':'#f1f6f4';ctx.fillRect(l,t,width,height);
+ if(mask) mask.forEach(i=>fill(i,'#f8fbfa'));
+ if(cw>8 && ch>8){
+   for(let i=1;i<nx;i++)line(l+i*cw,t,l+i*cw,end,'#e3edeb');
+   for(let i=1;i<ny;i++)line(l,t+i*ch,r,t+i*ch,'#e3edeb');
+ }
+ for(const [i,v] of counts){
+   const z=Math.log1p(v)/Math.log1p(peak);
+   const stops=[[226,244,234],[39,177,152],[13,69,75]];
+   const part=z<.5?0:1, frac=z*2-part;
+   const rgb=stops[part].map((v,i)=>Math.round(v+(stops[part+1][i]-v)*frac));
+   fill(i,'rgb('+rgb.join(',')+')',cw>5&&ch>5?.6:0);
+ }
+ ctx.save();
+ ctx.beginPath();ctx.rect(l,t,width,height);ctx.clip();
+ const points=path?.path||[];
+ if(points.length){
+   ctx.beginPath();ctx.lineJoin='round';ctx.lineCap='round';
+   points.forEach((p,i)=>i?ctx.lineTo(x(p[a]),y(p[b])):ctx.moveTo(x(p[a]),y(p[b])));
+   ctx.strokeStyle='#ffffffbf';ctx.lineWidth=4.4;ctx.stroke();
+   ctx.strokeStyle='#dd652d';ctx.lineWidth=2.4;ctx.stroke();
+   const last=points.at(-1);
+   circle(x(points[0][a]),y(points[0][b]),3.7,'#fff','#cc5823',1.8);
+   circle(x(last[a]),y(last[b]),4.3,'#dd652d');
+ }
+ ctx.restore();
+ ctx.strokeStyle='#aec2bf';ctx.lineWidth=1;ctx.strokeRect(l,t,width,height);
+ text(l,t-14,plane[1]+' (m)','left');text(r,end+32,plane[0]+' (m)','right');
+ for(const v of ticks(x0,x1,width/64))text(x(v),end+14,value(v));
+ for(const v of ticks(y0,y1,height/42))text(l-6,y(v),value(v),'right');
+ hit((mx,my)=>{
+   if(mx<l||mx>r||my<t||my>end)return;
+   const col=Math.min(nx-1,Math.floor((mx-l)/cw)),row=Math.min(ny-1,Math.floor((end-my)/ch));
+   const key=col+row*nx;
+   const label=mask && !mask.has(key)?'掩码外':fmt(counts.get(key)||0)+' 次访问';
+   return {label:plane[0]+'　'+value(x0+dx*col)+' ～ '+value(x0+dx*(col+1))+' m\n'+
+     plane[1]+'　'+value(y0+dy*row)+' ～ '+value(y0+dy*(row+1))+' m\n'+label};
+ });
+}
+function setupSpace(){
+ if(!ws.available){
+   set('unavailable',ws.reason || '缺少可用的末端位置数据。');
+   return;
+ }
+ for(const e of episodes)add($('spaceEp'),'option',epName(e.episode)+'　'+(e.task||'')).value=e.episode;
+ $('spaceEp').onchange=()=>selectEpisode(byId.get(+$('spaceEp').value));
+ for(const btn of $('planes').children)btn.onclick=()=>{plane=btn.textContent;renderSpace();};
+ set('fraction',pct(ws.coverage,2));
+ set('occupied',fmt(ws.occupied)+' / '+fmt(ws.eligible)+' 个有效体素已访问');
+ const entries=[
+   ['参考坐标系',ws.frame],['位置来源',ws.source==='dh'?'DH 正运动学':'末端 XYZ'],
+   ['体素网格',ws.bins.join(' × ')],['掩码',ws.mask?'已启用':'全部体素'],
+   ['有效采样',fmt(ws.inside)],['参考区域外',fmt(ws.outside)],['区域内掩码外',fmt(ws.outside_mask)]
+ ];
+ for(const [k,v] of entries)keyValue($('spaceMeta'),k,v,'line');
+}
+function navigate(id){
+ view=id;
+ choice(['overview','actions','joints','workspace'],id);
+ $('home').hidden=view!=='overview';$('sensors').hidden=view!=='joints'&&view!=='actions';
+ $('spatial').hidden=view!=='workspace'||!ws.available;
+ $('noSpace').hidden=view!=='workspace'||!!ws.available;
+ if(view==='overview'){renderMap();renderLength();renderSelection();}
+ else if(view==='workspace')renderSpace();
+ else loadChannels();
+}
+function setup(){
+ set('title',data.title||'数据分布与多样性');
+ document.title=$('title').textContent+' · RoboDataKit';
+ if(data.note){set('note',data.note);$('note').hidden=false;}
+ if(summary.excluded){
+   set('excluded','已排除 '+fmt(summary.excluded)+' 条轨迹。下方统计仅覆盖纳入分析的样本。');
+   $('excluded').hidden=false;
+ }
+ for (const [amount,unit] of [[summary.episodes,'条轨迹'],[summary.frames,'帧'],[taskRows.length,'项任务'],[data.fps,'FPS']]){
+   if(!num(amount))continue;
+   const item=add($('facts'),'div');
+   add(item,'b',fmt(amount));add(item,'small',unit);
+ }
+ set('projectionHelp',div.available?'每条轨迹生成一个特征向量。聚类在保留 '+fmt(div.pca_dims)+' 个主成分的空间进行，图中 PCA 与 UMAP 仅用于二维展示。轮廓系数越接近 1 表示簇间区分越清晰。'+
+   (div.umap?.available?'UMAP 邻域可信度衡量投影后的近邻在原始特征空间中是否仍相近。':(div.umap?.reason||'')):(div.reason||'本次报告未计算轨迹投影。'));
+ if(div.candidates?.length)set('scores','候选簇数与轮廓系数　'+div.candidates.map(c=>'K='+c.k+'（'+fmt(c.score,3)+'）').join('　'));
+ $('why').onclick=()=>$('method').showModal();$('close').onclick=()=>$('method').close();
+ for(const b of $('nav').children)b.onclick=()=>navigate(b.id);
+ for(const key of ['pca','umap'])$(key).onclick=()=>{projection=key;renderMap();};
+ $('byTask').onclick=()=>changeGroup('task_id');$('byCluster').onclick=()=>changeGroup('cluster');
+ for(const key of ['framesTask','episodesTask'])$(key).onclick=()=>{taskMode=key;renderTasks();};
+ for(const key of ['frames','seconds'])$(key).onclick=()=>{lengthMode=key;renderLength();};
+ for(const key of ['values','steps'])$(key).onclick=()=>{increments=key==='steps';renderAxis();};
+ function move(n){
+   if(!episodes.length)return;
+   selectEpisode(episodes[(episodes.indexOf(selected)+n+episodes.length)%episodes.length]);
+ }
+ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+ $('toSpace').onclick=()=>{navigate('workspace');window.scrollTo(0,0);};
+ setupSpace(); renderTasks(); renderClusters(); navigate('overview');
+ const draws={map:renderMap,lengthBars:renderLength,axisChart:renderAxis,spaceChart:renderSpace};
+ const resize=new ResizeObserver(entries=>{
+   for(const {target} of entries)if(target.clientWidth && target.clientHeight)draws[target.id]();
+ });
+ Object.keys(draws).forEach(id=>resize.observe($(id)));
+}
+setup();
+</script>
+</body>
+</html>
