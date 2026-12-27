@@ -2,9 +2,9 @@
 
 **Robot demonstration quality, curation and policy evaluation for LeRobot v3.**
 
-Trace an anomalous action back to its camera frames, review it, rebuild the affected episodes and compare policies on held-out demonstrations and simulated grasps. The data tools run locally and keep the original dataset intact.
+Trace an anomalous action back to its camera frames, review it, rebuild the affected episodes and compare policies on held-out demonstrations and simulated grasps. Start with a local dataset. When a collection spans machines, distribute the conversion across workers and preserve the same dataset version.
 
-[User guide](GUIDE.md) · [Batch processing](INFRASTRUCTURE.md) · [Data curation](CURATION.md) · [Vision and simulation](VISION.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[User guide](GUIDE.md) · [Batch processing](INFRASTRUCTURE.md) · [Distributed conversion](DISTRIBUTED.md) · [Data curation](CURATION.md) · [Vision and simulation](VISION.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ![MuJoCo grasp evaluation showing synchronized top and oblique cameras, object height, contact history and success rates](docs/grasp-evaluation.png)
 
@@ -37,6 +37,7 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Annotate video | `annotate`, `finalize-annotation`, `annotation-stats` | [Keyframes and human review](ANNOTATION.md) |
 | Measure training effects | `study`, `study-report` | [Matched grasp trials and paired inference](STUDY.md) |
 | Publish a versioned collection | `batch`, `batch-verify`, `batch-diff`, `batch-select` | [Parallel processing, recovery and benchmarks](INFRASTRUCTURE.md) |
+| Recover on another machine | `s3-stage`, `ray-batch`, `s3-verify`, `s3-fetch` | [Shared checkpoints and distributed scheduling](DISTRIBUTED.md) |
 
 ## Resume a conversion
 
@@ -51,6 +52,14 @@ robodatakit batch-verify lab15/store
 ```
 
 The [infrastructure chapter](INFRASTRUCTURE.md) shows how to replace one field mapping, inspect the resulting change and recover a previous version. The included [benchmark](reference/batch-benchmark.json) records elapsed time, throughput and memory use for serial and parallel conversion, restart and cache reuse.
+
+What happens if the original worker disappears with its local disk? The [distributed example](DISTRIBUTED.md) replaces a worker after two conversions. Ray assigns the remaining work to new nodes. The workers retrieve verified results from shared object storage and reproduce the local version. The example runs on one machine with an emulated Amazon Simple Storage Service (S3) endpoint.
+
+```bash
+python -m pip install ".[convert,distributed,emulator]"
+python examples/ray_lab.py lab16
+robodatakit batch-verify lab16/restored
+```
 
 ## Reproduce the grasp experiment
 

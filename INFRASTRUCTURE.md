@@ -227,4 +227,6 @@ To choose a configuration for another collection, repeat the comparison on repre
 
 The seven early recordings in the opening example were useful because each had an independently verifiable result. The version manifest extends that guarantee to the complete collection. A training run can now identify the exact observations it used, and another reader can verify them without repeating every conversion.
 
-[Guide](GUIDE.md) · [Paired grasp experiments](STUDY.md) · [Roadmap](ROADMAP.md)
+The local store survives a process restart. What if the next worker has a different disk? [Distributed processing](DISTRIBUTED.md) follows the same conversion onto replacement nodes.
+
+[Guide](GUIDE.md) · [Paired grasp experiments](STUDY.md) · [Distributed processing](DISTRIBUTED.md)

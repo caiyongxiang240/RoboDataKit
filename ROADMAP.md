@@ -8,6 +8,8 @@ The [annotation workflow](ANNOTATION.md) follows the object through that decisio
 
 Repeating those experiments requires an exact account of the input recordings. [Versioned conversion](INFRASTRUCTURE.md) checkpoints each verified recording, reconstructs an interrupted run and binds the results to an immutable manifest. A change to one field mapping can now be traced to a specific artifact.
 
+A checkpoint becomes useful across machines when a replacement worker can verify it independently. [Distributed conversion](DISTRIBUTED.md) puts the input snapshot, verified outputs and version manifest in a shared store. A training job can retrieve the same version after the original worker leaves the cluster.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

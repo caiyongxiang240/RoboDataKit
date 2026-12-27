@@ -1,5 +1,12 @@
 # Release history
 
+## 1.6.0
+
+- [Distributed processing](DISTRIBUTED.md) adds `s3-stage`, `ray-batch`, `s3-verify` and `s3-fetch`. A replacement worker can resume from shared recording checkpoints without access to the original files.
+- Ray limits outstanding tasks and retries lost workers. Each task retries temporary transfer failures separately. Conditional writes protect the current version when two coordinators overlap.
+- The [replacement experiment](examples/ray_lab.py) checks that a local conversion and a restored collection have the same version. The [benchmark](reference/distributed-benchmark.json) compares fresh conversion, partial recovery and full reuse on a single host with two Ray compute nodes.
+- Local commands retain their existing dependencies and collection format. The `distributed` and `emulator` extras are optional.
+
 ## 1.5.0
 
 - [Versioned batch conversion](INFRASTRUCTURE.md) adds `batch`, `batch-verify`, `batch-diff` and `batch-select`. Workers process independent recordings in bounded groups. A verified recording remains reusable if a later recording fails.
