@@ -134,20 +134,11 @@ def _check_domain(data, trials, trial_seed):
         if trials:
             raise ValueError("physical demonstrations support offline validation only")
         return
-    from . import grasp as g
+    if m["kind"] == "scenario":
+        raise ValueError("use vla-train for activity demonstrations")
+    from .vision_corpus import validate_grasp
 
-    if (
-        m["scene"] != hashlib.sha256(g.XML.encode()).hexdigest()
-        or m["cameras"] != list(g.CAMERAS)
-        or m["states"] != [*g.STATE_NAMES, "phase"]
-        or m["actions"] != list(g.ACTION_NAMES)
-        or m["horizon"] != g.HORIZON
-        or m["fps"] != g.FPS
-        or m["lift"] != g.LIFT
-        or m["hold_steps"] != g.HOLD_STEPS
-        or max(m["train_ids"] + m["validation_ids"]) >= 1_000_000
-    ):
-        raise ValueError("simulation schema, scene or seed split changed")
+    validate_grasp(m)
 
 
 def _report(data, runs, title, root, out, trials, trial_seed, controls=None):
