@@ -26,6 +26,8 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Sensor timing](LATENCY.md) separates capture, delivery, policy execution and actuation. The comparison now identifies the observations available when a policy starts and the commands that reach the robot before their deadline. Those records can define a training example without using future measurements.
 
+[Closed-loop training data](TRAJECTORIES.md) turns those records into LeRobot episodes. A policy can learn from the preceding observations while a reviewer traces each target back to the original decision. A separate pair of rendered clips isolates how visible movement changes an instruction response.
+
 ## Toward v3.0
 
 A loss in the current experiment can come from geometry or an interruption in the sensor stream. How often would a detector lose the same person with the same camera motion? A recorded camera trajectory provides a common input for comparing detections against projected landmarks. Repeating that comparison in closed loop would show which perception errors change the robot’s path and which disappear after the next observation.

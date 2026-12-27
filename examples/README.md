@@ -16,6 +16,7 @@ The base package can validate a small recording, recompute the statistics of a c
 | Can the robot find the person again? | `robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules` | Open `lab22-rules/scene-05.html` and select **Next loss**. [Recovery rules](../CLOSED_LOOP.md) |
 | Why does the robot stop early? | `robodatakit failure-study examples/failure_smoke.json --output lab23-small` | Open `lab23-small/report.html`. Choose **Heading** to inspect the turn at frame 83, then [reproduce the full study](../FAILURES.md#repeat-the-full-study). |
 | What changes when a command arrives late? | `robodatakit latency-study examples/failure_smoke.json --profiles examples/latency_profiles.json --output lab24-small` | Open `lab24-small/report.html`. Compare **Inference 100 ms** with **Command 100 ms** during the [same crossing](../LATENCY.md). |
+| Which observations can a policy use for training? | `python examples/trajectory_lab.py lab25` | [Build and reopen 10,810 decision windows](../TRAJECTORIES.md), then reproduce the [timing figure](plot_window.py). |
 
 ## Prepare a training set
 

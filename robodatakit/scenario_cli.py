@@ -14,6 +14,8 @@ COMMANDS = (
     "latency-run",
     "latency-verify",
     "latency-study",
+    "trajectory-build",
+    "trajectory-verify",
 )
 
 
@@ -131,7 +133,22 @@ def register(commands):
         "--save-traces", action="store_true", help="Keep traces for every path and profile"
     )
     sensor_arguments(sweep)
-    for command in (run, replay, test, compare, study, timed, sweep):
+    build = commands.add_parser(
+        "trajectory-build", help="Turn latency traces into a LeRobot training set"
+    )
+    build.add_argument(
+        "plan", type=Path, help="JSON sources with trace paths and optional sessions and gait files"
+    )
+    build.add_argument("--history", type=int, default=4)
+    build.add_argument("--horizon", type=int, default=6)
+    build.add_argument("--validation-fraction", type=float, default=0.25)
+    build.add_argument("--seed", type=int, default=25)
+    verify = commands.add_parser(
+        "trajectory-verify", help="Replay and verify every decision and training window"
+    )
+    verify.add_argument("dataset", type=Path)
+    verify.add_argument("--version", help="Expected dataset digest")
+    for command in (run, replay, test, compare, study, timed, sweep, build):
         command.add_argument("--output", type=Path, required=True)
 
 
@@ -149,7 +166,22 @@ def dispatch(args):
 
     from .scenario import SENSOR_HZ, recover, run_scenario, survey
 
-    if args.command == "latency-verify":
+    if args.command == "trajectory-build":
+        from .trajectory_dataset import build_trajectories
+
+        result = build_trajectories(
+            args.plan,
+            args.output,
+            history=args.history,
+            horizon=args.horizon,
+            validation_fraction=args.validation_fraction,
+            seed=args.seed,
+        )
+    elif args.command == "trajectory-verify":
+        from .trajectory_dataset import open_trajectories
+
+        result = open_trajectories(args.dataset, version=args.version).summary
+    elif args.command == "latency-verify":
         from .scenario_async import verify_latency
         from .scenario_sensor import motion_csv
 

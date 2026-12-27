@@ -183,4 +183,6 @@ The camera frame uses forward, left and up axes. The [motion reader](robodatakit
 
 The output directory contains `report.html` for inspection, `report.json` for per-trial analysis, `summary.json` for the aggregate comparison and `baseline.csv` for the original grid. By default, `traces/` contains the clean, burst and spaced runs for the selected crossing under both controllers and every profile. Use `--save-traces` to retain every run. The [tests](tests/test_scenario_async.py) cover zero-delay equivalence, busy decisions, stale commands, repeated readings and replay integrity.
 
+The same record also determines what a policy can learn from a demonstration. [Construct a training window](TRAJECTORIES.md) around the delayed color packet and compare the camera’s latest exposure with the last image the policy actually received.
+
 [Guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md) · [Recorded results](reference/README.md)

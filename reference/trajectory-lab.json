@@ -1,0 +1,79 @@
+{
+  "episodes": 64,
+  "windows": 10810,
+  "splits": {
+    "train": {
+      "groups": 3,
+      "episodes": 48,
+      "windows": 8344,
+      "actions": {
+        "approach": 5348,
+        "wait": 428,
+        "wander": 2568
+      }
+    },
+    "validation": {
+      "groups": 1,
+      "episodes": 16,
+      "windows": 2466,
+      "actions": {
+        "approach": 2271,
+        "wait": 154,
+        "wander": 41
+      }
+    }
+  },
+  "alignment": {
+    "rgb": {
+      "selected": 10810,
+      "unavailable": 0,
+      "capture_only_unavailable": 3350
+    },
+    "depth": {
+      "selected": 9706,
+      "unavailable": 0,
+      "capture_only_unavailable": 3350
+    }
+  },
+  "commands": {
+    "applied": 10780,
+    "pending": 30
+  },
+  "matching_validation_histories": 0,
+  "gesture": {
+    "clips": [
+      "rest",
+      "wave"
+    ],
+    "frames_per_clip": 18,
+    "hz": 10,
+    "changed_frames": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "visible_glove_frames": [
+      2,
+      15
+    ],
+    "differing_decisions": {
+      "wave": [
+        10,
+        12,
+        15
+      ],
+      "survey": []
+    }
+  }
+}
