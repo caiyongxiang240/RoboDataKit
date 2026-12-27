@@ -1,4 +1,4 @@
-"""Review and export local LeRobot v3 datasets without modifying the source."""
+"""Prepare robot demonstrations, train policies and evaluate their behavior in simulation."""
 
 from .audit import check
 from .conversion import convert, verify_conversion
