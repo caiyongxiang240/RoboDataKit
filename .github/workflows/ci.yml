@@ -107,6 +107,12 @@ jobs:
           ROBODATAKIT_OPENVLA_FIXTURE: "1"
           OMP_NUM_THREADS: "1"
         run: python -m unittest discover -s tests -p "${{ matrix.test }}" -v
+      - name: Read both trajectory partitions through native LeRobot
+        if: matrix.model == 'smolvla'
+        run: |
+          python -m pip install 'lerobot[dataset]==0.7.1'
+          python -m pip check
+          HF_HUB_OFFLINE=1 python -m unittest tests.test_trajectory_dataset.TrajectoryDatasetTests.test_native_lerobot_opens_both_splits -v
 
   tests:
     name: Python ${{ matrix.python }}
@@ -151,6 +157,24 @@ jobs:
           python -m pip check
       - name: Run regression suite
         run: python -m unittest discover -s tests
+      - name: Rebuild and replay the closed-loop training set
+        if: matrix.python == '3.12'
+        run: |
+          python examples/trajectory_lab.py lab25
+          cmp reference/trajectory-lab.json lab25/summary.json
+          python examples/plot_window.py lab25 --output lab25/window.svg
+          cmp reference/decision-window.svg lab25/window.svg
+          robodatakit check lab25/dataset
+          robodatakit trajectory-verify lab25/dataset
+      - name: Publish the checked simulation corpus
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trajectory-lab
+          path: |
+            lab25/
+            docs/trajectory-data-card.md
+          if-no-files-found: error
       - name: Convert a two-camera recording and verify both directions
         run: |
           python examples/make_conversion_demo.py lab11
