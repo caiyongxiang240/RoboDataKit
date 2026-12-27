@@ -1,0 +1,429 @@
+{
+  "bytes": 18186240,
+  "config": {
+    "batch_size": 16,
+    "cache_bytes": 18186240,
+    "prefetch": 2,
+    "repeats": 3,
+    "seed": 0,
+    "shuffle": 16,
+    "stream_id": "e5a6f11f2e8479aa817e0a369d47b4dc6aca01d4167bf7b22f6b8c4c1335d8d8",
+    "warmup": 1,
+    "workers": 2
+  },
+  "environment": {
+    "machine": "arm64",
+    "packages": {
+      "boto3": "1.45.8",
+      "botocore": "1.45.8",
+      "numpy": "2.5.5",
+      "torch": "2.8.0",
+      "webdataset": "1.0.2"
+    },
+    "python": "3.12.16",
+    "system": "Darwin"
+  },
+  "format": "robodatakit.stream-benchmark/1",
+  "medians": [
+    {
+      "first_batch_ms": 19.139458192512393,
+      "next_p95_ms": 12.367458082735538,
+      "phase": "cold",
+      "samples_per_second": 2912.363179426484,
+      "seconds": 0.2637033751234412,
+      "setting": "serial"
+    },
+    {
+      "first_batch_ms": 9.62687493301928,
+      "next_p95_ms": 3.030874999240041,
+      "phase": "repeat",
+      "samples_per_second": 6159.657851885207,
+      "seconds": 0.12468224996700883,
+      "setting": "serial"
+    },
+    {
+      "first_batch_ms": 586.3779170904309,
+      "next_p95_ms": 14.254707843065262,
+      "phase": "cold",
+      "samples_per_second": 853.1809844421714,
+      "seconds": 0.900160709163174,
+      "setting": "workers"
+    },
+    {
+      "first_batch_ms": 487.0416249614209,
+      "next_p95_ms": 3.6094998940825462,
+      "phase": "repeat",
+      "samples_per_second": 1134.5397877408193,
+      "seconds": 0.6769264580216259,
+      "setting": "workers"
+    },
+    {
+      "first_batch_ms": 601.1612501461059,
+      "next_p95_ms": 15.287917107343674,
+      "phase": "cold",
+      "samples_per_second": 854.9465700559249,
+      "seconds": 0.8983017499558628,
+      "setting": "prefetch"
+    },
+    {
+      "first_batch_ms": 471.2989579420537,
+      "next_p95_ms": 3.0645420774817467,
+      "phase": "repeat",
+      "samples_per_second": 1185.3226807874921,
+      "seconds": 0.6479248329997063,
+      "setting": "prefetch"
+    }
+  ],
+  "runs": [
+    {
+      "batches": 48,
+      "first_batch_ms": 18.448416143655777,
+      "next_p95_ms": 12.253541965037584,
+      "phase": "cold",
+      "prefetch": 0,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 2912.363179426484,
+      "seconds": 0.2637033751234412,
+      "setting": "serial",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 8.855374995619059,
+      "next_p95_ms": 3.030874999240041,
+      "phase": "repeat",
+      "prefetch": 0,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 6159.657851885207,
+      "seconds": 0.12468224996700883,
+      "setting": "serial",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 581.1498339753598,
+      "next_p95_ms": 10.359709151089191,
+      "phase": "cold",
+      "prefetch": 1,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 858.9862578081777,
+      "seconds": 0.8940771671477705,
+      "setting": "workers",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 471.58937505446374,
+      "next_p95_ms": 3.543541068211198,
+      "phase": "repeat",
+      "prefetch": 1,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 1177.3836555999455,
+      "seconds": 0.6522937500849366,
+      "setting": "workers",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 583.7609160225838,
+      "next_p95_ms": 16.350792022421956,
+      "phase": "cold",
+      "prefetch": 2,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 863.4396953664937,
+      "seconds": 0.8894657080527395,
+      "setting": "prefetch",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 466.8805419933051,
+      "next_p95_ms": 3.0645420774817467,
+      "phase": "repeat",
+      "prefetch": 2,
+      "repetition": 1,
+      "samples": 768,
+      "samples_per_second": 1208.508813797518,
+      "seconds": 0.6354939171578735,
+      "setting": "prefetch",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 586.3779170904309,
+      "next_p95_ms": 14.783875085413456,
+      "phase": "cold",
+      "prefetch": 1,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 853.1809844421714,
+      "seconds": 0.900160709163174,
+      "setting": "workers",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 487.0416249614209,
+      "next_p95_ms": 3.6094998940825462,
+      "phase": "repeat",
+      "prefetch": 1,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 1126.8165652794535,
+      "seconds": 0.6815661250147969,
+      "setting": "workers",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 602.1635420620441,
+      "next_p95_ms": 13.215624960139394,
+      "phase": "cold",
+      "prefetch": 2,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 830.5178166463022,
+      "seconds": 0.9247242920100689,
+      "setting": "prefetch",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 479.17133406735957,
+      "next_p95_ms": 3.522624960169196,
+      "phase": "repeat",
+      "prefetch": 2,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 1130.1864127702415,
+      "seconds": 0.679533916991204,
+      "setting": "prefetch",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 19.139458192512393,
+      "next_p95_ms": 12.458250159397721,
+      "phase": "cold",
+      "prefetch": 0,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 2956.182672982164,
+      "seconds": 0.25979450019076467,
+      "setting": "serial",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 9.76641708984971,
+      "next_p95_ms": 3.1404581386595964,
+      "phase": "repeat",
+      "prefetch": 0,
+      "repetition": 2,
+      "samples": 768,
+      "samples_per_second": 6022.431206246637,
+      "seconds": 0.12752324994653463,
+      "setting": "serial",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 601.1612501461059,
+      "next_p95_ms": 15.287917107343674,
+      "phase": "cold",
+      "prefetch": 2,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 854.9465700559249,
+      "seconds": 0.8983017499558628,
+      "setting": "prefetch",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 471.2989579420537,
+      "next_p95_ms": 2.973125083371997,
+      "phase": "repeat",
+      "prefetch": 2,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 1185.3226807874921,
+      "seconds": 0.6479248329997063,
+      "setting": "prefetch",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 20.128290867432952,
+      "next_p95_ms": 12.367458082735538,
+      "phase": "cold",
+      "prefetch": 0,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 2663.25976541749,
+      "seconds": 0.28836841601878405,
+      "setting": "serial",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 9.62687493301928,
+      "next_p95_ms": 3.0048340559005737,
+      "phase": "repeat",
+      "prefetch": 0,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 6172.837427998431,
+      "seconds": 0.12441604188643396,
+      "setting": "serial",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 0
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 589.8898751474917,
+      "next_p95_ms": 14.254707843065262,
+      "phase": "cold",
+      "prefetch": 1,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 852.93403412883,
+      "seconds": 0.9004213330335915,
+      "setting": "workers",
+      "shard_access": {
+        "miss": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    },
+    {
+      "batches": 48,
+      "first_batch_ms": 492.914916947484,
+      "next_p95_ms": 3.7360000424087048,
+      "phase": "repeat",
+      "prefetch": 1,
+      "repetition": 3,
+      "samples": 768,
+      "samples_per_second": 1134.5397877408193,
+      "seconds": 0.6769264580216259,
+      "setting": "workers",
+      "shard_access": {
+        "hit": 16
+      },
+      "valid_actions": 2976,
+      "workers": 2
+    }
+  ],
+  "samples": 768,
+  "schema": {
+    "action": {
+      "names": [
+        "shoulder",
+        "elbow"
+      ],
+      "units": [
+        "rad",
+        "rad"
+      ]
+    },
+    "action_dim": 2,
+    "cameras": [
+      "observation.images.side",
+      "observation.images.top"
+    ],
+    "control_mode": null,
+    "fps": 10,
+    "history": 2,
+    "horizon": 4,
+    "rgb_shape": [
+      2,
+      3,
+      48,
+      64
+    ],
+    "robot_type": "demo-arm",
+    "state": {
+      "names": [
+        "shoulder",
+        "elbow"
+      ],
+      "units": [
+        "rad",
+        "rad"
+      ]
+    },
+    "state_dim": 2
+  },
+  "shard_size": 48,
+  "shards": 16,
+  "storage": "Moto on loopback",
+  "version": "b7a8e918cd5e753e119e28a78359287d8c57448686b490dc64f55e8e8623b1b6"
+}
