@@ -1,0 +1,388 @@
+{
+  "backend": "reference",
+  "corpus": "4ff158eea24875d6b57bd2a4b73468d30cc75606f7378fffdd9a6b8b5dc7abfe",
+  "torch": "2.8.0",
+  "training_seed": 17,
+  "scene_seed": 2000000,
+  "trainable": 4140,
+  "total": 12356,
+  "actions": [
+    "x",
+    "y",
+    "z",
+    "width"
+  ],
+  "before": {
+    "windows": 92,
+    "available": 92,
+    "mae_by_action": [
+      0.02196406405836688,
+      0.03894543755070671,
+      0.0462956503033638,
+      0.02920289868083985
+    ],
+    "first_mae_by_action": [
+      0.021569860262705177,
+      0.039462285774314536,
+      0.0462956503033638,
+      0.029202898802316708
+    ]
+  },
+  "after": {
+    "windows": 92,
+    "available": 92,
+    "mae_by_action": [
+      0.0015529189964265402,
+      0.0030584477366494907,
+      0.0036727591701175856,
+      0.0017397160965787327
+    ],
+    "first_mae_by_action": [
+      0.001457333258535389,
+      0.0030148075071021753,
+      0.0037276619113981724,
+      0.0017780606513438017
+    ]
+  },
+  "sample": {
+    "version": "75c3770031645666a39aae87d362abfef32556221bf1381441dd47a48cded552",
+    "episode_id": 1016,
+    "frame": 5,
+    "instruction": "lift the red block",
+    "actions": [
+      "x",
+      "y",
+      "z",
+      "width"
+    ],
+    "chunk": [
+      [
+        0.029932409524917603,
+        -0.00015938282012939453,
+        0.11523690819740295,
+        0.09200000017881393
+      ],
+      [
+        0.02965235710144043,
+        0.00736439973115921,
+        0.10156942903995514,
+        0.09200000017881393
+      ]
+    ],
+    "target": [
+      0.030787881463766098,
+      0.000342602317687124,
+      0.12080000340938568,
+      0.09200000017881393
+    ]
+  },
+  "grasp": {
+    "in_domain": {
+      "successes": 12,
+      "trials": 12,
+      "rate": 1.0,
+      "ci95": [
+        0.7575059933447593,
+        1.0
+      ],
+      "records": [
+        {
+          "seed": 2000000,
+          "success": true,
+          "max_height": 0.11602926067824551,
+          "final_height": 0.11435059020681151,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000001,
+          "success": true,
+          "max_height": 0.11702208729773275,
+          "final_height": 0.11524478271718969,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000002,
+          "success": true,
+          "max_height": 0.11618799165752428,
+          "final_height": 0.11464376995353132,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000003,
+          "success": true,
+          "max_height": 0.11728179272647196,
+          "final_height": 0.11545824189254988,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000004,
+          "success": true,
+          "max_height": 0.11462429072774177,
+          "final_height": 0.1135306612630462,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000005,
+          "success": true,
+          "max_height": 0.11566542779968994,
+          "final_height": 0.11433422034616109,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000006,
+          "success": true,
+          "max_height": 0.11546157166443607,
+          "final_height": 0.11385995488936337,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000007,
+          "success": true,
+          "max_height": 0.1171913984974807,
+          "final_height": 0.11568347635073209,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000008,
+          "success": true,
+          "max_height": 0.11629363627370135,
+          "final_height": 0.11508430780492196,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000009,
+          "success": true,
+          "max_height": 0.1164444892963572,
+          "final_height": 0.11456868191282057,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000010,
+          "success": true,
+          "max_height": 0.11708397932999903,
+          "final_height": 0.1151948752496218,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000011,
+          "success": true,
+          "max_height": 0.11483292058470065,
+          "final_height": 0.11373654516616366,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        }
+      ]
+    },
+    "shifted": {
+      "successes": 8,
+      "trials": 12,
+      "rate": 0.6666666666666666,
+      "ci95": [
+        0.3906220888727996,
+        0.8618799089087867
+      ],
+      "records": [
+        {
+          "seed": 2000000,
+          "success": false,
+          "max_height": 0.10974382398238786,
+          "final_height": 0.10823980555454776,
+          "held": 6,
+          "lost": true,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000001,
+          "success": true,
+          "max_height": 0.1174590083368224,
+          "final_height": 0.11639263342391046,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000002,
+          "success": false,
+          "max_height": 0.007563694728594621,
+          "final_height": 7.559747901633718e-07,
+          "held": 0,
+          "lost": false,
+          "ever_bilateral": false
+        },
+        {
+          "seed": 2000003,
+          "success": true,
+          "max_height": 0.11221880100044992,
+          "final_height": 0.1112549900961235,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000004,
+          "success": true,
+          "max_height": 0.11110580662316125,
+          "final_height": 0.10996248198296887,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000005,
+          "success": true,
+          "max_height": 0.1151302233300664,
+          "final_height": 0.11386685666360144,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000006,
+          "success": true,
+          "max_height": 0.11278500495342483,
+          "final_height": 0.1118952103766668,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000007,
+          "success": true,
+          "max_height": 0.11298586233871041,
+          "final_height": 0.11217711007075254,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000008,
+          "success": false,
+          "max_height": 0.007246100787507464,
+          "final_height": 7.559747901321467e-07,
+          "held": 0,
+          "lost": false,
+          "ever_bilateral": false
+        },
+        {
+          "seed": 2000009,
+          "success": false,
+          "max_height": 0.007901891376999537,
+          "final_height": 9.046270140790347e-07,
+          "held": 0,
+          "lost": false,
+          "ever_bilateral": false
+        },
+        {
+          "seed": 2000010,
+          "success": true,
+          "max_height": 0.11263760844247075,
+          "final_height": 0.11179166577647437,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        },
+        {
+          "seed": 2000011,
+          "success": true,
+          "max_height": 0.11289287142029783,
+          "final_height": 0.11190736307745414,
+          "held": 7,
+          "lost": false,
+          "ever_bilateral": true
+        }
+      ]
+    }
+  },
+  "approach": {
+    "instruction": "Find the person and approach.",
+    "first_action": "approach",
+    "transitions": [
+      {
+        "time": 0.0,
+        "action": "approach",
+        "track_id": 1
+      },
+      {
+        "time": 5.8,
+        "action": "approach",
+        "track_id": null
+      },
+      {
+        "time": 6.133333333333334,
+        "action": "wait",
+        "track_id": null
+      },
+      {
+        "time": 7.533333333333333,
+        "action": "wander",
+        "track_id": null
+      },
+      {
+        "time": 8.666666666666666,
+        "action": "approach",
+        "track_id": 2
+      }
+    ],
+    "success": true,
+    "losses": 1,
+    "recoveries": 1,
+    "frames": 207,
+    "elapsed_s": 13.733333333333333,
+    "distance_m": 1.0784540806637244
+  },
+  "survey": {
+    "instruction": "Continue the survey.",
+    "first_action": "wander",
+    "transitions": [
+      {
+        "time": 0.0,
+        "action": "wander",
+        "track_id": 1
+      },
+      {
+        "time": 1.7333333333333334,
+        "action": "wander",
+        "track_id": null
+      },
+      {
+        "time": 15.666666666666666,
+        "action": "wander",
+        "track_id": 2
+      },
+      {
+        "time": 18.933333333333334,
+        "action": "wander",
+        "track_id": null
+      }
+    ],
+    "success": false,
+    "losses": 2,
+    "recoveries": 1,
+    "frames": 301,
+    "elapsed_s": 20.0,
+    "distance_m": 3.234876340313409
+  }
+}
