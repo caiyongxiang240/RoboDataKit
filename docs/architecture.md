@@ -47,6 +47,10 @@ An offline prediction uses observations from a recorded trajectory. A closed-loo
 
 The [visual dataset reader](../robodatakit/vision_corpus.py) checks the stored arrays against their manifest. The task determines the action space. A grasp specifies a position and jaw opening. A mobile decision selects an activity. An adapter for a vision-language-action model binds the base model, training data, instructions and action schema in [`adapter.json`](../VLA.md). The evaluator checks that schema before execution.
 
+In a mobile trial, the simulator projects the person into the camera and computes depth returns. The detector sees the sensor readings. The tracker passes a track identifier, range and bearing to the policy, and the controller converts its activity into motion. Only the evaluator uses the true distance to score an arrival.
+
+A [verified replay](../robodatakit/scenario_diagnostics.py) reconstructs that path from the world settings and recorded decisions. A [matched intervention](../FAILURES.md) changes one input and generates the observations again. This distinction matters as soon as a steering change moves the camera.
+
 For the grasp study, [`study.analyze`](../robodatakit/study.py) verifies the saved observations and recomputes the comparisons. The [statistics module](../robodatakit/study_stats.py) groups outcomes by training seed. The [figure generator](../examples/plot_alignment.py) uses the same results as the interactive report.
 
 ## 3. Follow a version into deployment
