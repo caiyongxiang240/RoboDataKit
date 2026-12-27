@@ -1,11 +1,13 @@
 """Format-independent demonstration records. All clocks are in seconds."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field as dc_field, replace
 import json
 import math
 from typing import Callable, Iterator
 
 import numpy as np
+
+from .conversion_events import validate_events
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,7 @@ class Episode:
     task_index: np.ndarray
     state_time: np.ndarray
     cameras: dict[str, Camera]
+    events: dict = dc_field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -159,6 +162,8 @@ def validate(data: Dataset):
             ):
                 raise ValueError(f"{tag}: invalid {field} shape, dtype or nonfinite values")
 
+        validate_events(ep, tag)
+
 
 def _policy(alignment, max_skew_ms, fps):
     if alignment not in ("causal", "nearest"):
@@ -169,7 +174,13 @@ def _policy(alignment, max_skew_ms, fps):
     return ms / 1000
 
 
-def _matches(stream, targets, alignment, limit, label, metrics):
+class MissingSample(ValueError):
+    def __init__(self, label, frame, reason):
+        self.issue = {"stream": label, "frame": frame, "reason": reason}
+        super().__init__(f"{label} frame {frame}: {reason}")
+
+
+def _matches(stream, targets, alignment, limit, label, metrics, *, ns=False):
     """Merge two monotone clocks in O(source + target), retaining two neighbours."""
     previous = None
     count = 0
@@ -180,7 +191,7 @@ def _matches(stream, targets, alignment, limit, label, metrics):
         if item is None:
             return None
         stamp, value = item
-        stamp = float(stamp)
+        stamp = int(stamp) if ns else float(stamp)
         if not np.isfinite(stamp) or (previous is not None and stamp <= previous):
             raise ValueError(f"{label}: source timestamps must be finite and strictly increasing")
         previous = stamp
@@ -191,27 +202,27 @@ def _matches(stream, targets, alignment, limit, label, metrics):
     last = -1
     metrics.update(selected=len(targets), max_abs_skew_ms=0.0, future_frames=0)
     for i, t in enumerate(targets):
-        cutoff = t + EPS if alignment == "causal" else t
+        cutoff = t + EPS if alignment == "causal" and not ns else t
         while right is not None and right[0] <= cutoff:
             left, right = right, advance()
         match = left
         # Unix-scale clocks can lose sub-microsecond precision on conversion to seconds.
-        tie = max(1e-12, 4 * math.ulp(float(t)))
+        tie = 0 if ns else max(1e-12, 4 * math.ulp(float(t)))
         if (
             alignment == "nearest"
             and right is not None
             and (left is None or right[0] - t < t - left[0] - tie)
         ):
             match = right
-        if match is None or abs(match[0] - t) > limit + EPS:
-            raise ValueError(f"{label} frame {i}: no {alignment} sample within {limit * 1000:g} ms")
+        if match is None or abs(match[0] - t) > (round(limit * 1e9) if ns else limit + EPS):
+            raise MissingSample(label, i, f"no {alignment} sample within {limit * 1000:g} ms")
         stamp, value, index = match
         if index <= last:
-            raise ValueError(f"{label} frame {i}: would reuse input sample {index}")
+            raise MissingSample(label, i, f"would reuse input sample {index}")
         last = index
-        delta = float(stamp - t)
+        delta = float(stamp - t) / (1e9 if ns else 1)
         metrics["max_abs_skew_ms"] = max(metrics["max_abs_skew_ms"], abs(delta) * 1000)
-        metrics["future_frames"] += int(delta > EPS)
+        metrics["future_frames"] += int(delta > (0 if ns else EPS))
         yield stamp, value
     # Consume even unmatched tail samples to catch corruption after the final decision.
     while advance() is not None:
@@ -232,6 +243,61 @@ def _align_camera(camera, targets, mode, limit, label, metrics):
     return Camera(camera.shape, frames)
 
 
+def _message_camera(camera, pairs, keep, label):
+    """Apply the very same selected indices to decoded images and message stamps."""
+
+    def frames():
+        count = 0
+        cursor = iter(keep)
+        selected = next(cursor, None)
+        for j, (t, rgb) in enumerate(camera.frames()):
+            if j >= len(pairs) or not np.isfinite(t) or abs(pairs[j][0] / 1e9 - t) > EPS:
+                raise ValueError(f"{label} frame {j}: camera/header clock mismatch")
+            if rgb.dtype != np.uint8 or rgb.shape != camera.shape:
+                raise ValueError(f"{label}: expected uint8 RGB {camera.shape}")
+            if j == selected:
+                yield t, rgb
+                selected = next(cursor, None)
+            count += 1
+        if count != len(pairs):
+            raise MissingSample(label, count, "camera and message counts differ")
+
+    return Camera(camera.shape, frames)
+
+
+def _message_selection(ep, row, mode, limit):
+    messages = ep.events["messages"]
+    targets = [pair[0] for pair in messages["action"]]
+    chosen = {"action": messages["action"]}
+    indices = {}
+    cameras = {}
+    for key in ("state", *ep.cameras):
+        pairs = messages[key]
+        metrics = row["state"] if key == "state" else row["cameras"].setdefault(key, {})
+        label = f"episode {row['episode']} {key}"
+        source = ((pair[0], i) for i, pair in enumerate(pairs))
+        matches = _matches(source, targets, mode, limit, label, metrics, ns=True)
+        indices[key] = [index for _, index in matches]
+        chosen[key] = [pairs[i] for i in indices[key]]
+        if key != "state":
+            cameras[key] = _message_camera(ep.cameras[key], pairs, indices[key], label)
+    row["messages"] = {
+        key: dict(
+            recorded_after_command=sum(p[1] > t for p, t in zip(values, targets)),
+            max_abs_record_lag_ms=max(abs(p[1] - p[0]) for p in values) / 1e6,
+        )
+        for key, values in chosen.items()
+    }
+    ix = indices["state"]
+    return replace(
+        ep,
+        state=ep.state[ix],
+        state_time=ep.state_time[ix],
+        cameras=cameras,
+        events=dict(ep.events, messages=chosen),
+    )
+
+
 def align(data: Dataset, alignment="causal", max_skew_ms=None):
     """Project observations to action instants. Preserve the selected acquisition times."""
     validate(data)
@@ -242,6 +308,11 @@ def align(data: Dataset, alignment="causal", max_skew_ms=None):
         row = dict(
             episode=i, source_episode=ep.source_episode, frames=len(ep.time), state={}, cameras={}
         )
+        row.update(end=ep.events.get("end", "unknown"), has_final_observation="final" in ep.events)
+        details.append(row)
+        if "messages" in ep.events:
+            episodes.append(_message_selection(ep, row, alignment, limit))
+            continue
         pairs = _matches(
             zip(ep.state_time, range(len(ep.state))),
             ep.time,
@@ -260,7 +331,6 @@ def align(data: Dataset, alignment="causal", max_skew_ms=None):
         episodes.append(
             replace(ep, state=ep.state[indices], state_time=ep.state_time[indices], cameras=cameras)
         )
-        details.append(row)
     return Dataset(data.meta, episodes), dict(
         alignment=alignment,
         max_skew_ms=limit * 1000,

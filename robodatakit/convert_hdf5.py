@@ -10,6 +10,7 @@ import numpy as np
 from .conversion_model import Camera, Dataset, Episode
 
 FORMAT = "robodatakit.hdf5/1"
+WITH_EVENTS = "robodatakit.hdf5/2"
 _TICKS = {"s": 1, "ms": 1_000, "us": 1_000_000, "ns": 1_000_000_000}
 _REQUIRED = {"state", "action", "task", "fps"}
 _OPTIONAL = {
@@ -158,10 +159,11 @@ def _expect(group, names):
         raise ValueError(f"{group.name}: missing or unexpected fields, expected {sorted(names)}")
 
 
-def _episode(path, group):
+def _episode(path, group, has_events):
     _expect(
         group,
-        {"source_frame", "timestamp", "state_timestamp", "state", "action", "task_index", "cameras"},
+        {"source_frame", "timestamp", "state_timestamp", "state", "action", "task_index", "cameras"}
+        | ({"events_json"} if has_events else set()),
     )
     source = group.attrs.get("source_episode")
     if not isinstance(source, np.integer) or not 0 <= int(source) <= np.iinfo(np.int64).max:
@@ -187,6 +189,7 @@ def _episode(path, group):
         task_index=_indices(group, "task_index", n),
         state_time=_clock(group, "state_timestamp", n),
         cameras=cameras,
+        events=json.loads(_node(group, "events_json")[()]) if has_events else {},
     )
 
 
@@ -197,8 +200,8 @@ def read_hdf5(path: Path, mapping: dict | None = None) -> Dataset:
         if mapping is not None:
             return _mapped(path, f, mapping)
         version = f.attrs.get("format")
-        if not isinstance(version, str) or version != FORMAT:
-            raise ValueError(f"expected format {FORMAT} or an explicit mapping")
+        if not isinstance(version, str) or version not in (FORMAT, WITH_EVENTS):
+            raise ValueError("expected native HDF5 v1/v2 or an explicit mapping")
         _expect(f, {"episodes"})
         raw = f.attrs.get("meta_json")
         if not isinstance(raw, (str, bytes)):
@@ -209,7 +212,10 @@ def read_hdf5(path: Path, mapping: dict | None = None) -> Dataset:
         group = _node(f, "episodes", folder=True)
         if not len(group):
             raise ValueError("empty HDF5 episodes")
-        episodes = [_episode(path, _node(group, f"{i:06d}", folder=True)) for i in range(len(group))]
+        episodes = [
+            _episode(path, _node(group, f"{i:06d}", folder=True), version == WITH_EVENTS)
+            for i in range(len(group))
+        ]
         return Dataset(meta, episodes)
 
 
@@ -240,7 +246,8 @@ def _write_camera(views, key, camera, n):
 def write_hdf5(path: Path, data: Dataset) -> None:
     """Write aligned episodes to a new file. The caller publishes it after verification."""
     with _h5py().File(path, "x", track_order=True) as f:
-        f.attrs["format"] = FORMAT
+        has_events = any(ep.events for ep in data.episodes)
+        f.attrs["format"] = WITH_EVENTS if has_events else FORMAT
         f.attrs["meta_json"] = json.dumps(data.meta, ensure_ascii=False, allow_nan=False)
         episodes = f.create_group("episodes")
         for i, ep in enumerate(data.episodes):
@@ -252,6 +259,8 @@ def write_hdf5(path: Path, data: Dataset) -> None:
             group["state"] = ep.state
             group["action"] = ep.action
             group["task_index"] = ep.task_index
+            if has_events:
+                group["events_json"] = json.dumps(ep.events, ensure_ascii=False, allow_nan=False)
             views = group.create_group("cameras", track_order=True)
             for key, camera in ep.cameras.items():
                 _write_camera(views, key, camera, len(ep.time))

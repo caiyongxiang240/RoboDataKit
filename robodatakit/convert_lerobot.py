@@ -25,6 +25,7 @@ from .clean_tables import (
     write_tables,
 )
 from .clean_video import _frames, _rgb_stats, _source
+from .conversion_events import read_events, write_events
 from .conversion_model import Camera, Dataset, Episode
 from .replay import EPS, VIDEO_LAYOUT
 
@@ -188,6 +189,7 @@ def read_lerobot(root: Path) -> Dataset:
     if mapping is not None:
         if len(mapping) != info["total_frames"] or converted != ("state_time" in mapping.column_names):
             raise ValueError("incomplete conversion metadata or inconsistent lineage length")
+    events = read_events(root, info, converted)
     stats = _read_stats(root, info) if converted else None
     episodes, spans = [], defaultdict(list)
     for index, row in sorted(manifest.items()):
@@ -220,6 +222,7 @@ def read_lerobot(root: Path) -> Dataset:
                 state_time=state_time,
                 task_index=table["task_index"].to_numpy(),
                 cameras=cameras,
+                events=events[index],
                 **{
                     name: np.asarray(
                         table[key].to_pylist(), dtype=info["features"][key]["dtype"]
@@ -361,5 +364,6 @@ def write_lerobot(root: Path, data: Dataset) -> None:
     path = root / "meta/info.json"
     metadata = json.loads(path.read_text(encoding="utf-8"))
     metadata.update(control_mode=meta["control_mode"], calibration=meta["calibration"])
+    write_events(root, metadata, [ep.events for ep in data.episodes])
     save_json(path, metadata)
     save_json(root / META, meta)

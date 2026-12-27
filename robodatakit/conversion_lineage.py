@@ -5,6 +5,7 @@ import pyarrow.parquet as pq
 
 from .audit import load_info
 from .clean_tables import MAP, save_json, source_tasks
+from .conversion_events import select_events, write_events
 from .conversion_model import EPS, validate
 from .convert_lerobot import META, _metadata, read_lerobot
 
@@ -54,6 +55,19 @@ def preserve_conversion(root, out):
     info = load_info(out)
     for field in ("control_mode", "calibration"):
         info[field] = parent.meta[field]
+    events = []
+    sizes = np.bincount(child["episode_index"].to_numpy(), minlength=info["total_episodes"])
+    offset = 0
+    for n in sizes:
+        part = child.slice(offset, int(n))
+        offset += int(n)
+        episode = parent.episodes[part["source_episode"][0].as_py()]
+        lo = part["source_frame"][0].as_py()
+        hi = lo + len(part)
+        if part["source_frame"].to_pylist() != list(range(lo, hi)):
+            raise ValueError("discontinuous sequence in exported episode")
+        events.append(select_events(episode.events, lo, hi, len(episode.time)))
+    write_events(out, info, events)
     save_json(out / "meta/info.json", info)
     save_json(out / META, _metadata(info, source_tasks(out)))
     validate(read_lerobot(out))
