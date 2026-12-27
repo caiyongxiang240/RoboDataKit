@@ -12,6 +12,8 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 [Streaming and distributed training](STREAMING.md) connects that version to a policy checkpoint. The stream records exactly which training decisions, camera frames and normalization statistics entered the run. Each process owns a disjoint set of shards, and each update accounts for its actual batch size.
 
+[Experiment tracking and model versions](EXPERIMENTS.md) connect each registered policy to its data, settings and training history. A second execution checks the actual batch order, epoch losses and learned weights. This makes it possible to distinguish a behavior change across sessions from a change in the training procedure.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

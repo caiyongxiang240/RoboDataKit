@@ -1,5 +1,12 @@
 # Release history
 
+## 1.8.0
+
+- [Experiment tracking](EXPERIMENTS.md) adds `stream-train --experiment`. A run records its resolved parameters, collection and stream identifiers, training source, environment, batch order and model digests. Rank zero records global measurements after each epoch.
+- The optional `experiments` extra adds local MLflow tracking and policy registration, plus offline or explicitly enabled online Weights & Biases runs and artifacts. Existing streaming commands retain their defaults.
+- `experiment-compare` groups compatible runs and writes a standalone report. `experiment-reproduce` retrains from the original seed or parent checkpoint and checks the recipe, per-rank sample order, loss history and learned weights.
+- The [two-camera experiment](examples/experiment_lab.py) verifies both registered policies against native predictions. The [recorded results](reference/experiment-lab.json) include an exact replay of the second run.
+
 ## 1.7.0
 
 - [Streaming and distributed training](STREAMING.md) adds `stream-pack`, `stream-publish`, `stream-train` and `stream-benchmark`. The optional `streaming` extra installs PyTorch, WebDataset and the S3 client. Packing also uses `convert`.

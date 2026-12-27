@@ -56,6 +56,9 @@ def register(commands):
     train.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     train.add_argument("--lr", type=float, default=0.001)
     train.add_argument("--resume", type=Path, help="Checkpoint from a completed epoch")
+    from .experiment_cli import register_tracking
+
+    register_tracking(train)
     bench.add_argument("--output", required=True, help="New local JSON report")
     bench.add_argument("--warmup", type=int, default=1, help="Unmeasured rounds")
     bench.add_argument("--repeats", type=int, default=3, help="Measured rounds")
@@ -91,7 +94,10 @@ def dispatch(args):
         else:
             from .stream_train import train_stream
 
-            result = train_stream(**options)
+            from .experiment_cli import extract_tracking
+
+            tracking = extract_tracking(options)
+            result = train_stream(**options, tracking=tracking)
             if result is None:
                 return 0
     except (BotoCoreError, ClientError, BadZipFile) as exc:

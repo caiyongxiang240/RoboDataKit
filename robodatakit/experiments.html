@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · Training experiments</title>
+<style>
+:root{--ink:#14323d;--muted:#506973;--line:#dce6e6;--teal:#006b5e;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f5;color:var(--ink);font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+main,header div{max-width:1390px;margin:auto;padding:0 clamp(14px,3vw,46px)}
+.top,header div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header div{min-height:60px}
+strong{font-size:19px;letter-spacing:-.6px}
+a,summary{color:var(--teal);font-weight:600;cursor:pointer}
+summary{width:fit-content}
+main{padding-bottom:50px}
+h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.8px;margin:26px 0 5px}
+h2{font-size:17px;letter-spacing:-.2px;margin:0}
+p{max-width:98ch;color:var(--muted);margin:5px 0}
+section{margin:18px 0;padding:clamp(15px,2vw,26px);background:white;border:1px solid var(--line);border-radius:14px}
+code,li{padding:5px 9px;border-radius:6px;font:12px var(--mono);background:#e5f6f1;color:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(490px,1.06fr);align-items:start;gap:22px;margin-top:18px}
+figure{margin:0}figcaption{font-weight:600}
+svg{width:100%;display:block}
+text{font:12px var(--mono);fill:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:12px 10px;white-space:nowrap}
+th:first-child,details td{text-align:left}
+thead th{color:var(--muted);font-size:12px;background:#f5f9f8}
+tbody th{font-weight:600}
+small{display:block;margin-left:29px;font:11px var(--mono);color:var(--muted)}
+tbody tr:hover{background:#f1f9f7}
+.key{display:inline-grid;place-items:center;min-width:22px;padding:2px;color:white;border-radius:5px;margin-right:7px;font-size:12px}
+details{margin-top:16px}details table{margin-top:10px}
+details td{max-width:32ch;min-width:18ch;overflow-wrap:anywhere;white-space:normal;font:12px/1.5 var(--mono)}
+details th{max-width:32ch;overflow-wrap:anywhere;white-space:normal}
+ul{padding:0;display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+li{background:#f2f6f5;color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div><strong>RoboDataKit</strong><a href="comparison.json">View comparison data ↗</a></div></header>
+<main>
+<h1>Training experiments · $count runs</h1>
+<p>Each group shares a collection, stream, policy architecture, implementation, epoch count and starting checkpoint. The difference is the final loss of each run minus the final loss of the first run in its group. Use separate evaluation trials to measure task success.</p>
+$panels
+<p>Throughput divides all decisions by the total time spent in training epochs. Resumed runs include their earlier epochs.</p>
+<section>
+<h2>Which settings changed?</h2>
+<p>Check the seed and batch size before attributing a difference to the learning rate. Each column identifies a run by name and the first eight characters of its identifier.</p>
+$changed
+<details><summary>Shared settings</summary><ul>$shared</ul></details>
+<details><summary>Runtime environment</summary>$runtime</details>
+<details><summary>Data and model lineage</summary>
+<p>The collection version and stream identify the training data. The recipe records how the run was configured. The checkpoint digest covers the saved training state, while the weights digest identifies the learned parameters. A parent identifies a checkpoint used to resume training.</p>
+$lineage
+</details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,267 @@
+{
+  "format": "robodatakit.experiment-lab/1",
+  "tracking": {
+    "mlflow": "3.19.0",
+    "wandb": "0.32.0"
+  },
+  "registered": [
+    {
+      "model": "models:/ReachPolicy/1",
+      "run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+      "mlflow_run_id": "d09f2fe1eb944ae094ad51b150106f2b",
+      "wandb_mode": "offline",
+      "wandb_artifact": "ReachPolicy",
+      "prediction_max_abs_error": 0.0
+    },
+    {
+      "model": "models:/ReachPolicy/2",
+      "run_id": "7db25d198c9d41f09bb39b7111a7473d",
+      "mlflow_run_id": "b6d2ba3e76da4dbb9e29df72ff52ea6d",
+      "wandb_mode": "offline",
+      "wandb_artifact": "ReachPolicy",
+      "prediction_max_abs_error": 0.0
+    }
+  ],
+  "reproduction": {
+    "actual_weights": "6f20ac153e6af92a0b334c6e2bacd5cc0c75d41cfaeee8c8cc7d11b875bb8fe7",
+    "checks": {
+      "losses": true,
+      "recipe": true,
+      "sampling": true,
+      "weights": true
+    },
+    "expected_weights": "6f20ac153e6af92a0b334c6e2bacd5cc0c75d41cfaeee8c8cc7d11b875bb8fe7",
+    "format": "robodatakit.reproduction/1",
+    "matched": true,
+    "max_loss_difference": 0.0,
+    "replay": "ddf888b2c20f45d997b8a487027a502b",
+    "source": "7db25d198c9d41f09bb39b7111a7473d",
+    "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb"
+  },
+  "comparison": {
+    "format": "robodatakit.experiment-comparison/1",
+    "group_by": [
+      "version",
+      "stream_id",
+      "params.model",
+      "params.epochs",
+      "code_sha256",
+      "parent"
+    ],
+    "varying_parameters": [
+      "lr"
+    ],
+    "runs": [
+      {
+        "experiment": "two-camera-reach",
+        "name": "baseline",
+        "run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+        "params": {
+          "backend": "single",
+          "batch_size": 4,
+          "device": "cpu",
+          "epochs": 5,
+          "gradient_clip": 1.0,
+          "lr": 0.001,
+          "model": "mlp",
+          "optimizer": "AdamW",
+          "prefetch": 2,
+          "seed": 17,
+          "shuffle": 128,
+          "workers": 0,
+          "world_size": 1
+        },
+        "environment": {
+          "cuda": null,
+          "cudnn": null,
+          "deterministic": false,
+          "device": "cpu",
+          "machine": "arm64",
+          "packages": {
+            "numpy": "2.5.5",
+            "torch": "2.8.0",
+            "webdataset": "1.0.2"
+          },
+          "python": "3.12.16",
+          "system": "Darwin",
+          "threads": 1
+        },
+        "version": "2dc1e321145e98b898c498e6dec823120cb25ef03fdc07af1ec211c4b71bfd1e",
+        "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+        "code_sha256": "a68e88385b3bf4467811b9328c477cd5941a16153764b56a1611d4d0d959b83c",
+        "parent": null,
+        "recipe": "3dcbc12f8c2e581da81d5bb90624fca85f2f14aa545dcace361698399e2dbb07",
+        "checkpoint_sha256": "7ef905d62a70b033d102e6da3bba6127bd11cb91473cc6c2cbfaf748b7946e57",
+        "weights_sha256": "ee631fe8edd811391b3718d4ee62a4cba45676f437d3092c556e583975c4879f",
+        "steps": 30,
+        "samples_per_second": 819.5949194574728,
+        "final_loss": 0.8215223848819733,
+        "history": [
+          {
+            "epoch": 1,
+            "loss": 1.0459911425908406
+          },
+          {
+            "epoch": 2,
+            "loss": 0.9961423675219218
+          },
+          {
+            "epoch": 3,
+            "loss": 0.9487065374851227
+          },
+          {
+            "epoch": 4,
+            "loss": 0.8957627415657043
+          },
+          {
+            "epoch": 5,
+            "loss": 0.8215223848819733
+          }
+        ],
+        "group": 1,
+        "baseline_run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+        "loss_delta": null
+      },
+      {
+        "experiment": "two-camera-reach",
+        "name": "candidate",
+        "run_id": "7db25d198c9d41f09bb39b7111a7473d",
+        "params": {
+          "backend": "single",
+          "batch_size": 4,
+          "device": "cpu",
+          "epochs": 5,
+          "gradient_clip": 1.0,
+          "lr": 0.005,
+          "model": "mlp",
+          "optimizer": "AdamW",
+          "prefetch": 2,
+          "seed": 17,
+          "shuffle": 128,
+          "workers": 0,
+          "world_size": 1
+        },
+        "environment": {
+          "cuda": null,
+          "cudnn": null,
+          "deterministic": false,
+          "device": "cpu",
+          "machine": "arm64",
+          "packages": {
+            "numpy": "2.5.5",
+            "torch": "2.8.0",
+            "webdataset": "1.0.2"
+          },
+          "python": "3.12.16",
+          "system": "Darwin",
+          "threads": 1
+        },
+        "version": "2dc1e321145e98b898c498e6dec823120cb25ef03fdc07af1ec211c4b71bfd1e",
+        "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+        "code_sha256": "a68e88385b3bf4467811b9328c477cd5941a16153764b56a1611d4d0d959b83c",
+        "parent": null,
+        "recipe": "4b69752183f3f27043af96ca461bcfdced4d29cd637ea8c3e10e0efa3e117dd5",
+        "checkpoint_sha256": "9431179f9a0c433403fcba6c6235badc500f40a9b2562991ae94e3ea4f1d42ad",
+        "weights_sha256": "6f20ac153e6af92a0b334c6e2bacd5cc0c75d41cfaeee8c8cc7d11b875bb8fe7",
+        "steps": 30,
+        "samples_per_second": 1186.6399039034468,
+        "final_loss": 0.053712124625841774,
+        "history": [
+          {
+            "epoch": 1,
+            "loss": 0.974828282992045
+          },
+          {
+            "epoch": 2,
+            "loss": 0.6450021664301554
+          },
+          {
+            "epoch": 3,
+            "loss": 0.27002983788649243
+          },
+          {
+            "epoch": 4,
+            "loss": 0.0838360811273257
+          },
+          {
+            "epoch": 5,
+            "loss": 0.053712124625841774
+          }
+        ],
+        "group": 1,
+        "baseline_run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+        "loss_delta": -0.7678102602561315
+      },
+      {
+        "experiment": "two-camera-reach",
+        "name": "replay-7db25d198c9d",
+        "run_id": "ddf888b2c20f45d997b8a487027a502b",
+        "params": {
+          "backend": "single",
+          "batch_size": 4,
+          "device": "cpu",
+          "epochs": 5,
+          "gradient_clip": 1.0,
+          "lr": 0.005,
+          "model": "mlp",
+          "optimizer": "AdamW",
+          "prefetch": 2,
+          "seed": 17,
+          "shuffle": 128,
+          "workers": 0,
+          "world_size": 1
+        },
+        "environment": {
+          "cuda": null,
+          "cudnn": null,
+          "deterministic": false,
+          "device": "cpu",
+          "machine": "arm64",
+          "packages": {
+            "numpy": "2.5.5",
+            "torch": "2.8.0",
+            "webdataset": "1.0.2"
+          },
+          "python": "3.12.16",
+          "system": "Darwin",
+          "threads": 1
+        },
+        "version": "2dc1e321145e98b898c498e6dec823120cb25ef03fdc07af1ec211c4b71bfd1e",
+        "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+        "code_sha256": "a68e88385b3bf4467811b9328c477cd5941a16153764b56a1611d4d0d959b83c",
+        "parent": null,
+        "recipe": "4b69752183f3f27043af96ca461bcfdced4d29cd637ea8c3e10e0efa3e117dd5",
+        "checkpoint_sha256": "0e7f42229a7079bce712fbc25f6e45c30bc3b13274baff3a0a27acc57d1b9f1c",
+        "weights_sha256": "6f20ac153e6af92a0b334c6e2bacd5cc0c75d41cfaeee8c8cc7d11b875bb8fe7",
+        "steps": 30,
+        "samples_per_second": 760.1732501421162,
+        "final_loss": 0.053712124625841774,
+        "history": [
+          {
+            "epoch": 1,
+            "loss": 0.974828282992045
+          },
+          {
+            "epoch": 2,
+            "loss": 0.6450021664301554
+          },
+          {
+            "epoch": 3,
+            "loss": 0.27002983788649243
+          },
+          {
+            "epoch": 4,
+            "loss": 0.0838360811273257
+          },
+          {
+            "epoch": 5,
+            "loss": 0.053712124625841774
+          }
+        ],
+        "group": 1,
+        "baseline_run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+        "loss_delta": -0.7678102602561315
+      }
+    ]
+  }
+}

@@ -225,4 +225,6 @@ To measure training scalability, compare `history[].samples_per_second` from `st
 
 The final command from the first recording now has a continuous history, one valid target, one owner and a defined weight in the optimizer update. Those four facts remain checkable when the next training run reads the recording from a different machine.
 
+An identical stream can still produce two different policies. [Experiments and model versions](EXPERIMENTS.md) changes one learning rate and follows each resulting model back to its data and training decisions.
+
 [Guide](GUIDE.md) · [Distributed conversion](DISTRIBUTED.md) · [Roadmap](ROADMAP.md)
