@@ -32,6 +32,21 @@ jobs:
       - name: Check Python formatting
         run: python -m ruff format --check .
 
+  monitoring:
+    name: Prometheus and Grafana
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install '.[feedback]'
+      - name: Verify alert rules, scrape metrics and query every Grafana panel
+        run: bash monitoring/check.sh
+
   tests:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
@@ -65,7 +80,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install package and test dependencies
         run: |
-          python -m pip install '.[analysis,curate,convert,rosbag2,dev]'
+          python -m pip install '.[analysis,curate,convert,rosbag2,dev,feedback]'
           if [ "${{ matrix.python }}" = "3.12" ]; then
             sudo apt-get update -qq
             sudo apt-get install -y libosmesa6 libglfw3
@@ -128,6 +143,24 @@ jobs:
         run: |
           python examples/deployment_lab.py lab18 lab19 --warmup 2 --iterations 6
           test -s lab19/results.json
+      - name: Recover drift incidents, evaluate corrected decisions and roll back
+        if: matrix.python == '3.12'
+        run: |
+          python examples/feedback_lab.py lab18 lab19 lab20
+          test -s lab20/candidate/iteration.json
+      - name: Verify live ROS 2 Jazzy messages against direct ONNX predictions
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/rosdeps" --only-binary=:all: \
+            'numpy==1.26.4' 'pyarrow==19.0.1' 'onnxruntime==1.32.0' 'prometheus-client==0.27.0'
+          version=$(python -c 'import json; print(json.load(open("lab20/profile.json"))["release"])')
+          docker run --rm -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/rosdeps:/deps:ro" -w /repo \
+            ros:jazzy-ros-core-noble@sha256:885b17f20c86b1217a9d4f4caee65069828fa0141d8d64e1bb3b85fa8af61765 \
+            bash -ec 'export PYTHONPATH="/repo:/deps:$PYTHONPATH"
+              python3 examples/ros_feedback_lab.py
+              python3 examples/ros_feedback_lab.py --store lab19/releases --version "$1" \
+                --profile lab20/profile.json --inbox /tmp/ros-inbox' _ "$version"
       - name: Read ROS 2 messages and check acquisition and recording times
         run: |
           python examples/make_interop_demo.py lab12
