@@ -1,6 +1,7 @@
 """Check the public entry points against the package and its recorded experiments."""
 
 from contextlib import redirect_stdout
+from importlib.util import find_spec
 from io import StringIO
 import json
 from pathlib import Path
@@ -50,7 +51,9 @@ class DocumentationTests(unittest.TestCase):
         for folder in (ROOT, ROOT / "docs", ROOT / "examples", REFERENCE):
             for path in folder.glob("*.md"):
                 doc = path.read_text(encoding="utf-8")
-                for target in re.findall(r"\]\(([^\s)]+)\)", doc):
+                targets = re.findall(r"\]\(([^\s)]+)\)", doc)
+                targets.extend(re.findall(r'<(?:img|a)\s+(?:src|href)="([^"]+)"', doc))
+                for target in targets:
                     url = urlsplit(target)
                     if url.scheme or url.netloc:
                         continue
@@ -81,3 +84,43 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(
             render(records), (REFERENCE / "grasp-alignment.svg").read_text(encoding="utf-8")
         )
+
+    @unittest.skipUnless(find_spec("PIL"), "requires Pillow to decode the gallery")
+    def test_gallery_contains_complete_animated_trials(self):
+        from PIL import Image, ImageSequence
+        from examples.make_annotation_demo import COUNT
+        from examples.render_gallery import tracking
+        from robodatakit.grasp import HORIZON
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        expected = {"slip": COUNT, "grasp": HORIZON, "tracking": sum(1 for _ in tracking())}
+        for name, count in expected.items():
+            with self.subTest(name=name):
+                path = f"docs/{name}.gif"
+                self.assertIn(f"]({path})", readme)
+                with Image.open(ROOT / path) as image:
+                    self.assertEqual(image.info["loop"], 0)
+                    self.assertEqual(image.n_frames, count)
+                    for frame in ImageSequence.Iterator(image):
+                        frame.load()
+                        self.assertEqual(frame.size, (480, 384))
+                        self.assertGreater(frame.info["duration"], 0)
+
+    @unittest.skipUnless(find_spec("PIL") and find_spec("mujoco"), "requires simulation extras")
+    def test_gallery_rejects_mismatched_recorded_lift(self):
+        from examples.render_gallery import grasp
+        from robodatakit.grasp import HORIZON, START
+
+        trial = {
+            "seed": 2000000,
+            "actions": [START.tolist()] * HORIZON,
+            "heights": [1.0] * HORIZON,
+            "bilateral": [False] * HORIZON,
+            "success": False,
+        }
+        run = {
+            "config": {"model": "act", "views": [0, 1], "fusion": "concat"},
+            "rollout": {"in_domain": {"example": trial}},
+        }
+        with self.assertRaisesRegex(ValueError, "diverged at step 1"):
+            next(grasp({"runs": [{}, {}, run]}))

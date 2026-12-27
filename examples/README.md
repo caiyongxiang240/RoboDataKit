@@ -65,3 +65,19 @@ python examples/feedback_lab.py lab18 lab19 lab20
 1. [Register and reproduce](../EXPERIMENTS.md) two policy versions. Open `lab18/comparison/index.html` to inspect the repeated run.
 2. [Export and verify](../DEPLOYMENT.md) the registered versions. Check `lab19/results.json` for prediction differences after switching versions and rolling back.
 3. [Review and retrain](../FEEDBACK.md) from the second release. Compare the candidate with its parent in `lab20/results.json` using two separate validation sessions.
+
+## Rebuild the task gallery
+
+The [homepage](../README.md) shows three independent simulations. The [gallery renderer](render_gallery.py) uses a scripted example, one recorded action sequence, and a mobile robot simulation. The grasp and tracking clips use different playback speeds. Each clip pauses at the final frame.
+
+1. **Review a slip.** The [annotation example](make_annotation_demo.py) renders episode 1 from the side. The commanded gripper pose stays fixed while the cube slips between frames 29 and 34. The labels follow the scripted event.
+2. **Evaluate a grasp.** The third case in the [visual policy plan](vision_grasp.json) trains an Action Chunking Transformer with two cameras. The renderer replays its first standard trial in MuJoCo at a higher image resolution. It checks lift and two-finger contact at every step, then checks the final outcome. The [camera timing study](../STUDY.md) uses a separate training plan.
+3. **Recover a track.** In the [Cross left scene](scenario_plan.json), the arrow marks the robot, the gold dot marks the person, and the shaded area approximates the horizontal camera view. The fixed controller loses the track at 5.80 seconds and recovers it at 8.87 seconds. The world map shows the person even when the robot cannot detect them.
+
+Follow the [visual training instructions](../VISION.md#set-up-simulation-and-training) to produce `runs/grasp/report.json`. From the repository root, render all three animations to a new directory.
+
+```bash
+python -m examples.render_gallery runs/grasp/report.json runs/gallery
+```
+
+Compare `slip.gif`, `grasp.gif`, and `tracking.gif` with the [published animations](../README.md). Training on a different machine can change the grasp trajectory. The renderer verifies the replay against the report you supply.

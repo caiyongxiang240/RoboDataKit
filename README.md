@@ -1,33 +1,51 @@
-# ![](docs/mark.svg) RoboDataKit
+<h1 align="center"><img src="docs/mark.svg" width="34" alt=""> RoboDataKit</h1>
 
-[![Continuous integration](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml)
-[User guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md) · [Experiment records](reference/README.md)
+<p align="center"><strong>Data curation and policy evaluation for robot learning</strong></p>
 
-RoboDataKit is a Python package for **preparing robot demonstrations and testing how data quality affects learned behavior**. A demonstration records what a robot observed and what it did next. A policy uses those observations to choose an action.
+<p align="center">
+  <a href="#installation">Quickstart</a> ·
+  <a href="GUIDE.md">Guide</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="#experimental-results">Results</a>
+</p>
 
-- **Prepare training data.** Align images with commands, review unusual motion and build LeRobot v3 datasets that preserve the source of each frame.
-- **Evaluate policies.** Change one aspect of the data, hold the training budget fixed and compare the resulting policies in identical simulated scenes.
+RoboDataKit is a Python toolkit for studying **how training data shapes robot behavior**. Align camera streams with robot commands, trace training examples back to their source recordings, and build versioned datasets. Then change one aspect of the data, train policies under matched conditions, and compare their behavior in the same simulated scenes.
 
-[Experimental results](#experimental-results) · [Installation](#installation) · [Getting started](#getting-started) · [Architecture](#architecture) · [Contributing](#contributing)
+| [Review a slip](ANNOTATION.md) | [Evaluate a grasp](VISION.md) | [Recover a track](CLOSED_LOOP.md) |
+|:---:|:---:|:---:|
+| [![An orange cube slips from a raised gripper between frames 29 and 34.](docs/slip.gif)](ANNOTATION.md) | [![A visual policy maintains contact with both fingers as it lifts a cube 11.2 cm in MuJoCo.](docs/grasp.gif)](VISION.md) | [![A mobile robot loses the person at 5.80 seconds, turns, and recovers the track at 8.87 seconds.](docs/tracking.gif)](CLOSED_LOOP.md) |
 
-## Experimental results
+The [three simulations](examples/README.md#rebuild-the-task-gallery) show how to check a label against a scripted slip, verify that a learned policy maintains its grip, and measure how long a mobile robot takes to find a person again.
 
-A camera can capture an image before a command and write it to disk afterward. Matching images by write time can give a policy an older view of the object. **How much does a two-frame delay affect grasp success?**
+## Architecture
 
-We ran a [grasp study](STUDY.md) in the MuJoCo physics simulator. For each model, we trained one policy with images aligned by capture time and another with images from 200 milliseconds earlier. Each pair shared the same 48 demonstrations, initial weights and training budget.
+The basic unit of data is a **decision**. Each decision pairs a command with the observations available when the robot acted. A frame captured 20 milliseconds after a command is closer in time than one captured 30 milliseconds before it. Only the earlier frame was available to the robot. By default, RoboDataKit selects the latest eligible frame at or before each command.
 
-We repeated training with 12 random seeds and tested each policy at the same 12 cube positions. A grasp counted as successful if both fingers stayed in contact after grasping the cube and the cube remained at least 8 cm above its starting height for the final 0.4 seconds.
+### From recordings to training sets
 
-| Policy | Delayed images | Aligned images | Difference |
-|---|---:|---:|---:|
-| Action Chunking Transformer (ACT) | 53/144 (36.8%) | 107/144 (74.3%) | **+37.5 percentage points** |
-| Diffusion Policy | 0/144 (0.0%) | 15/144 (10.4%) | **+10.4 percentage points** |
+| Component | What it preserves |
+|---|---|
+| [Recording adapters](robodatakit/conversion.py) | A common representation connects [LeRobot v3 and HDF5](CONVERSION.md) with [Reinforcement Learning Datasets and Robot Operating System 2 (ROS 2) bags](INTEROP.md). Conversion reopens each export to verify timing, values, and images. |
+| [Review and cleaning](REVIEW.md) | Synchronized video and joint trajectories locate suspect intervals. [Trimming](CLEAN.md) keeps continuous segments separate and records each retained frame’s origin in `lineage.parquet`. |
+| [Dataset curation](CURATION.md) | Quality scores, trajectory similarity, and workspace coverage guide selection. Related fragments stay in one split. `curation.json` records which episodes enter `train/` and `validation/`. |
 
-For ACT, the effect varied across training runs. Alignment produced 11 more successful grasps with seed 102 and two fewer with seed 110.
+The [SO-101 walkthrough](GUIDE.md) follows a public robot arm dataset through these checks. All 11,939 frames pass structural validation. Two motion alerts in episode 1 lead to the same instant, frame 126, where the video helps a reviewer interpret the gripper’s deceleration.
 
-[![ACT grasp counts for 12 paired training seeds. Aligned images lead in nine pairs, delayed images lead in two and one pair ties.](reference/grasp-alignment.svg)](STUDY.md)
+### From training sets to behavior
 
-The [statistical analysis](STUDY.md#6-how-stable-is-a-gap-of-375-percentage-points) treats each training seed as one independent repetition. After correction for eight planned comparisons, the adjusted p-values were 0.0820 for ACT and 0.0625 for Diffusion Policy. Both exceed the 0.05 significance threshold.
+An offline test compares predicted commands with recorded actions. In a **closed-loop test**, the policy controls the robot, so its output changes the next observation. RoboDataKit supports both kinds of evaluation.
+
+- **Visual imitation learning.** [Prepare synchronized views](robodatakit/vision_data.py) and train PyTorch policies from images and joint states. The [MuJoCo grasping task](VISION.md) measures finger contact and sustained lift alongside prediction error.
+- **Language-conditioned control.** [Adapt OpenVLA and SmolVLA](VLA.md) with low-rank updates to a pretrained model. The [mobile simulator](CLOSED_LOOP.md) evaluates how instructions, camera geometry, and body motion affect tracking and recovery.
+
+### From training runs to releases
+
+For larger collections, [Ray workers](DISTRIBUTED.md) reuse verified conversions through shared object storage. The [streaming loader](STREAMING.md) reads WebDataset archives from local storage or Amazon S3 and distributes samples across PyTorch workers. The stream manifest records both the collection version and the observation and action windows used for training.
+
+The [deployment example](examples/README.md#from-training-to-monitoring) follows a policy trained on this stream. It records the run with MLflow and Weights & Biases, [checks the exported model](DEPLOYMENT.md) against PyTorch, and serves a version through FastAPI. A [ROS 2 monitor](FEEDBACK.md) records incidents for review while the existing controller drives the robot. Held-out sessions measure the effect of retraining with accepted corrections.
+
+The [architecture guide](docs/architecture.md) maps each workflow to its files, interfaces, and verification steps.
 
 ## Installation
 
@@ -41,26 +59,20 @@ source .venv/bin/activate
 python -m pip install .
 ```
 
-The base package uses NumPy and PyArrow. All three examples below run on a local CPU. Use fresh output paths when repeating them. The [examples guide](examples/README.md) lists the additional packages for video, training, simulation and deployment.
+The base package uses NumPy and PyArrow. The three examples below run on a CPU. The [examples guide](examples/README.md) lists optional dependencies for video, training, and deployment. The [command reference](docs/README.md) describes each input and output.
 
 ## Getting started
 
-### Recompute the grasp results
+### Inspect a dataset
 
-```bash
-robodatakit study-report reference/study-grasp.json --output lab14/reference
-```
-
-Open `lab14/reference/report.html`. Select **ACT**, **Standard** and **Camera lag of 2 frames**. Each row represents one training seed. Select a cell to inspect contact and lift for one matched pair. The command verifies the [saved trials](reference/study-grasp.json) and recomputes the statistics. To train the policies again, follow the [training protocol](STUDY.md#7-repeat-the-training-experiment).
-
-### Check a dataset
+Create three short LeRobot demonstrations and check their metadata, timestamps, and frame tables.
 
 ```bash
 python examples/make_demo.py demo-ok
 robodatakit check demo-ok
 ```
 
-The example creates three LeRobot v3 demonstrations. The validator checks metadata and numeric frame tables. You can read the same report in Python.
+The check covers 18 frames in three episodes. Use the [Python interface](robodatakit/audit.py) to read the same result in a data pipeline.
 
 ```python
 from robodatakit import check
@@ -70,41 +82,53 @@ print(report["status"], report["episodes_seen"], report["rows_read"])
 # PASS 3 18
 ```
 
-A valid table can still contain unusual motion. The [user guide](GUIDE.md) follows two gripper alerts at frame 126 of a [public SO-101 robot arm recording](reference/SO101-NOTICE.md) through synchronized camera views and a simulated review.
+### Compare two controllers
 
-### Run a closed-loop comparison
-
-In a closed loop, the robot observes the consequences of each action before choosing the next one. The [mobile simulator](CLOSED_LOOP.md) compares a robot that keeps its initial heading with one that turns as a person moves.
+Run two controllers against the same moving target in six simulated scenes.
 
 ```bash
 robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules
 ```
 
-Open `lab22-rules/scene-01.html` and select **Next loss**. At 5.80 seconds the first robot loses the person. The second keeps the person in view.
+Open `lab22-rules/scene-01.html` and select **Next loss**. The fixed controller loses the track at 5.80 seconds. Select **Next recovery** to see it reacquire the person at 8.87 seconds. The pursuit controller turns as the person moves and maintains the track throughout the scene.
 
-Across [six simulated scenes](reference/scenario-lab.json), the fixed controller passed the stopping distance check in two scenes and the pursuit controller in five. Replaying [measured robot body tilt](reference/scenario-gait.json) in the same simulation changed those counts to two and four.
+## Experimental results
 
-## Architecture
+### Does camera timing affect grasp success?
 
-The unit of data is a **decision**. It links a command to the state and camera observations available when the robot acted. An episode groups decisions from one demonstration. The package preserves episode boundaries when it selects examples, assembles training sequences and evaluates predictions.
+We trained two policy architectures under six data conditions with 12 random seeds in a [controlled MuJoCo study](STUDY.md). Each of the **144 training runs** produced a policy that attempted 24 grasps, for **3,456 simulated grasps** in total.
 
-| Modules in `robodatakit` | Responsibility |
+The timing comparison changed only the training images. Each pair of policies shared the same 48 demonstrations, initial weights, and training budget. The control policy saw images from two frames (200 milliseconds) earlier. Success required uninterrupted contact after both fingers touched the cube and a lift of at least 8 cm for the final 0.4 seconds.
+
+The table reports successful grasps at the 12 standard cube positions across all 12 training seeds. The [experiment records](reference/README.md) also include 12 positions near the edge of the workspace.
+
+| Policy | Delayed images | Aligned images | Difference |
+|---|---:|---:|---:|
+| Action Chunking Transformer (ACT) | 53/144 (36.8%) | 107/144 (74.3%) | **+37.5 percentage points** |
+| Diffusion Policy | 0/144 (0.0%) | 15/144 (10.4%) | **+10.4 percentage points** |
+
+The ACT results favored alignment in nine seed pairs and delay in two, with one tie. The [paired analysis](STUDY.md#6-how-stable-is-a-gap-of-375-percentage-points) treats each training seed as an independent repetition. After correction for eight planned comparisons, neither timing result met the 0.05 significance threshold.
+
+[![Successful ACT grasps by training seed. Alignment yielded 11 more successes with seed 102 and two fewer with seed 110.](reference/grasp-alignment.svg)](STUDY.md)
+
+Recompute the statistics from the [saved trials](reference/study-grasp.json) with the base package.
+
+```bash
+robodatakit study-report reference/study-grasp.json --output lab14/reference
+```
+
+Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera lag of 2 frames**. Choose a pair to inspect finger contact and lift, or [repeat the training experiment](STUDY.md#7-repeat-the-training-experiment).
+
+### Additional benchmarks
+
+| Experiment | Observation |
 |---|---|
-| [`conversion`](robodatakit/conversion.py) | Align camera frames and commands across [recording formats](CONVERSION.md) and [verify each exported decision](INTEROP.md). |
-| [`audit`](robodatakit/audit.py) · [`review`](robodatakit/review.py) | Locate suspect frames and show the corresponding motion and camera evidence. |
-| [`clean`](robodatakit/clean.py) · [`curation`](robodatakit/curation.py) | Rebuild continuous episodes and keep fragments of the same source in one split. |
-| [`training`](robodatakit/training.py) · [`visual`](robodatakit/visual.py) | Train PyTorch policies from joint states or synchronized camera views. |
-| [`vision_corpus`](robodatakit/vision_corpus.py) · [`vla`](robodatakit/vla.py) | Adapt vision-language-action models such as [OpenVLA and SmolVLA](VLA.md) to predict actions from images and instructions. |
-| [`study`](robodatakit/study.py) · [`scenario_eval`](robodatakit/scenario_eval.py) | Compare matched grasps or evaluate tracking, loss and recovery. |
-| [`batch`](robodatakit/batch.py) · [`streaming`](robodatakit/streaming.py) | Publish versioned collections and distribute training examples across PyTorch workers. |
-| [`deployment`](robodatakit/deployment.py) · [`feedback`](robodatakit/feedback.py) | Verify a stream-trained policy, serve a release and collect incidents for review. |
-
-The [architecture guide](docs/architecture.md) traces the files that connect these modules. To follow one policy from training to deployment, [run the three linked examples](examples/README.md#from-training-to-monitoring). They track dataset versions and training parameters with MLflow and Weights & Biases, verify an exported model and evaluate a candidate trained on reviewed corrections.
-
-### Processing larger collections
-
-Workers can convert recordings on one machine or share verified results through [Ray and object storage](DISTRIBUTED.md). In a [local benchmark](INFRASTRUCTURE.md#6-measure-the-cost-of-recovery), four workers processed 256 recordings in a median of 4.26 seconds, compared with 10.15 seconds for one worker. Both produced the same dataset version. The [measurements](reference/batch-benchmark.json) cover three repetitions per configuration on one Apple Silicon machine.
+| [Parallel conversion](INFRASTRUCTURE.md#6-measure-the-cost-of-recovery) | Four workers converted 256 synthetic recordings in 4.26 seconds, compared with 10.15 seconds for one worker. Both produced the same dataset version. Times are medians of three runs on one Apple Silicon machine. |
+| [Mobile tracking](CLOSED_LOOP.md) | The pursuit controller passed the stopping distance check in five of six simulated scenes. Replaying measured body tilt reduced that count to four. The fixed controller passed in two scenes under both conditions. |
+| [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing
 
-Start with the [contributor guide](CONTRIBUTING.md) for environment setup, regression tests and pull requests. The [release history](CHANGELOG.md) describes compatibility across versions. The [roadmap](ROADMAP.md) outlines the next experiments.
+[![Continuous integration](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml)
+
+The [contributor guide](CONTRIBUTING.md) covers development setup, regression tests, and pull requests. See the [release history](CHANGELOG.md) for compatibility and the [roadmap](ROADMAP.md) for planned experiments.

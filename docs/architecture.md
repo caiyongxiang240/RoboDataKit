@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Command reference](README.md) · [Examples](../examples/README.md) · [Experiment records](../reference/README.md)
 
-A robot issues a command at 5.000 seconds. A camera captures images at 4.970 and 5.020 seconds. The second image is closer, but only the first existed when the robot acted. That choice matters at three boundaries. Conversion selects an observation. Training decides which observations a policy may use. Evaluation decides whether to follow the expert’s recorded path or let the policy choose the next move.
+A robot issues commands at 10 Hz. Consider the command at 5.000 seconds. A camera captures images at 4.970 and 5.020 seconds. The second image is closer, but only the first existed when the robot acted. That choice matters at three boundaries. Conversion selects an observation. Training decides which observations a policy may use. Evaluation decides whether to follow the expert’s recorded path or let the policy choose the next move.
 
 ## 1. Preserve the observation behind a command
 
@@ -13,7 +13,7 @@ flowchart LR
     A["Source recording"] --> B["Map fields and clocks"]
     B --> C["Align each decision"]
     C --> D["Write and reopen the export"]
-    B --> E["Expected observations"]
+    C --> E["Expected observations"]
     D --> F["Compare values and timing"]
     E --> F
 ```
@@ -24,7 +24,7 @@ The [two-camera example](../CONVERSION.md) produces six decisions and twelve ima
 
 For a LeRobot dataset, [`check`](../robodatakit/audit.py) inspects metadata and numeric frame tables. Adding a [trajectory profile](../TRAJECTORY.md) identifies intervals for review. [Synchronized playback](../REPLAY.md) connects each interval to camera frames. A [reviewer](../REVIEW.md) can then mark an alert as confirmed or dismiss it.
 
-Removing an interval creates two fragments. Joining their endpoints would create a motion the robot never performed. [Cleaning](../CLEAN.md) writes continuous episodes and records the original episode and frame in `robodatakit/lineage.parquet`. [Curation](../CURATION.md) uses that common origin to keep related fragments together when assigning training and validation data.
+Removing an interval from the middle of an episode creates two fragments. Joining their endpoints would create a motion the robot never performed. [Cleaning](../CLEAN.md) writes continuous episodes and records the original episode and frame in `robodatakit/lineage.parquet`. [Curation](../CURATION.md) uses that common origin to keep related fragments together when assigning training and validation data.
 
 | Output | What the next component reads |
 |---|---|
