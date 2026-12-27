@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 from dataclasses import dataclass
+from io import StringIO
 from math import atan2, cos, sin
 from pathlib import Path
 
@@ -68,9 +69,14 @@ def _resample(stamps, angles):
 
 
 def motion_csv(path):
-    """Return periodic 50 Hz residuals. Optional timestamp values are in seconds."""
+    """Read a path or raw CSV bytes into periodic 50 Hz residuals. Timestamps use seconds."""
     keys = ("gx", "gy", "gz", "nj1", "nj2", "head_joint")
-    with Path(path).open(encoding="utf-8-sig", newline="") as source:
+    source = (
+        StringIO(path.decode("utf-8-sig"), newline="")
+        if isinstance(path, bytes)
+        else Path(path).open(encoding="utf-8-sig", newline="")
+    )
+    with source:
         rows = csv.DictReader(source)
         names = rows.fieldnames or []
         if not set(keys) <= set(names) or len(names) != len(set(names)):
@@ -117,13 +123,16 @@ def _rotation(yaw, pitch, roll):
     )
 
 
-def camera_pose(camera, robot, angles):
+def camera_pose(camera, robot, angles, *, mount_pitch_rad=0.0):
     """Map camera axes (forward, left, up) to the world via neck and base rotations."""
     x, y, heading = robot
     roll, pitch, pan, nod, bank = angles
     body = _rotation(heading, pitch, roll)
     axes = body @ _rotation(pan, nod, bank)
     center = [x, y, 0] + body[:, 2] * camera.neck_height + axes[:, 0] * camera.offset
+    if mount_pitch_rad:
+        # The rigid sensor pair pivots about the color camera's optical center.
+        axes = axes @ _rotation(0, mount_pitch_rad, 0)
     return center, axes
 
 
@@ -216,6 +225,11 @@ def depth_pose(camera, center, axes):
 
 def depth_map(camera, rays, center, axes, person):
     """Return a 30 by 40 map of corrected radial ranges in meters. Missing returns use NaN."""
+    return depth_frame(camera, rays, center, axes, person)[0]
+
+
+def depth_frame(camera, rays, center, axes, person, *, bias_m=0.0):
+    """Return the depth grid and distinguish missed rays from range rejection."""
     rays = np.asarray(rays)
     if rays.shape != (1200, 3):
         raise ValueError("expected one ray per pixel of the 40 by 30 depth grid")
@@ -225,7 +239,7 @@ def depth_map(camera, rays, center, axes, person):
     delta = np.array([x, y]) - center[:2]
     distance = np.linalg.norm(delta)
     if distance < 1e-6:
-        return grid
+        return grid, "no_hit"
     normal = delta / distance
     tangent = np.array([-normal[1], normal[0]])
     origin, rotation = depth_pose(camera, center, axes)
@@ -239,15 +253,18 @@ def depth_map(camera, rays, center, axes, person):
     radius = np.where(z > 0.86, 0.085, np.where(z > 0.49, 0.21, 0.15))
     hits = (t > 0) & (lateral <= radius) & (z >= 0) & (z <= 1)
     if not hits.any():
-        return grid
+        return grid, "no_hit"
     ranges = t[hits] * np.linalg.norm(rays[hits], axis=1) - camera.correction
+    if bias_m:
+        ranges += bias_m
     # Preserve near-field rejection. A longer oblique ray must not mask a blind foreground.
-    if ranges.min() < camera.minimum:
-        return grid
+    nearest = ranges.min()
+    if nearest < camera.minimum or (camera.maximum is not None and nearest > camera.maximum):
+        return grid, "range_rejected"
     if camera.maximum is not None:
         ranges[ranges > camera.maximum] = np.nan
     grid.ravel()[hits] = ranges
-    return grid
+    return grid, "valid"
 
 
 def depth_summary(grid):
