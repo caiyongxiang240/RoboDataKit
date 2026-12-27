@@ -13,7 +13,7 @@ import torch
 from torch import distributed as dist, nn
 from torch.nn.parallel import DistributedDataParallel
 
-from .batch_store import atomic_json, digest
+from .batch_store import _encode, atomic_json, digest
 from .bc_models import build_model
 
 FORMAT = "robodatakit.stream-training/1"
@@ -125,7 +125,8 @@ def _gather(value, world):
     return rows
 
 
-def _epoch(policy, optimizer, loader, world, device, epoch):
+def _epoch(policy, optimizer, loader, world, device, epoch, track=False):
+    order = hashlib.sha256() if track else None
     started = perf_counter()
     n = steps = 0
     loss_sum = torch.zeros((), device=device, dtype=torch.float64)
@@ -134,6 +135,9 @@ def _epoch(policy, optimizer, loader, world, device, epoch):
     while True:
         with _guard(world, device):
             raw = next(batches, None)
+            if order is not None and raw is not None:
+                # Brackets preserve batch boundaries, even when the same indices arrive in order.
+                order.update(_encode(raw["index"].tolist()))
             batch = (
                 None
                 if raw is None
@@ -170,7 +174,7 @@ def _epoch(policy, optimizer, loader, world, device, epoch):
     if not math.isfinite(loss):
         raise FloatingPointError("nonfinite stream loss")
     seconds = max(row[2] for row in summary)
-    return dict(
+    row = dict(
         epoch=epoch,
         samples=samples,
         samples_per_rank=counts,
@@ -180,20 +184,23 @@ def _epoch(policy, optimizer, loader, world, device, epoch):
         seconds=seconds,
         samples_per_second=samples / seconds,
     )
+    if order is not None:
+        tag = torch.tensor(list(order.digest()), dtype=torch.uint8, device=device)
+        row["order_sha256"] = [bytes(t.tolist()).hex() for t in _gather(tag, world)]
+    return row
 
 
-def _restore(resume, identity, policy, optimizer, epochs):
+def _restore(resume, identity, policy, optimizer, epochs, track=False):
     if resume is None:
         return [], None
     checksum = None
     try:
         with Path(resume).open("rb") as source:
             # DDP broadcasts model parameters, but each rank restores its own optimizer.
-            if identity["world_size"] > 1:
-                h = hashlib.sha256()
-                for block in iter(lambda: source.read(1 << 20), b""):
-                    h.update(block)
-                checksum = h.hexdigest()
+            if track or identity["world_size"] > 1:
+                from .experiment_record import stream_sha256
+
+                checksum = stream_sha256(source)
                 source.seek(0)
             saved = torch.load(source, map_location="cpu", weights_only=True)
     except (EOFError, pickle.UnpicklingError, RuntimeError) as exc:
@@ -240,9 +247,13 @@ def train_stream(
     device="auto",
     lr=0.001,
     resume=None,
+    tracking=None,
 ):
     """Train through a total epoch budget. Each invocation writes to a fresh rank-zero directory."""
     from .streaming import make_loader
+    from .experiment import Experiment, tracking_options
+
+    tracking = tracking_options(**(tracking or {}))
 
     if type(epochs) is not int or epochs < 1 or type(seed) is not int or not 0 <= seed < 2**31:
         raise ValueError("expected a positive epoch count and a nonnegative 31-bit seed")
@@ -253,6 +264,9 @@ def train_stream(
     output = Path(output)
     if not str(root).startswith("s3://") and output.resolve().is_relative_to(Path(root).resolve()):
         raise ValueError("choose an output directory outside the input stream")
+    if tracking and tracking["mlflow"] is not None and not str(root).startswith("s3://"):
+        if Path(tracking["mlflow"]).resolve().is_relative_to(Path(root).resolve()):
+            raise ValueError("choose an MLflow store outside the input stream")
     config = dict(model=model, batch_size=batch_size, seed=seed, workers=workers, shuffle=shuffle, lr=lr)
     with _group(device) as (rank, world, target):
         cuda = target.type == "cuda"
@@ -285,9 +299,18 @@ def train_stream(
             _seed(seed, target)
             policy = StreamPolicy(manifest["schema"], model).to(target)
             optimizer = torch.optim.AdamW(policy.parameters(), lr=lr)
-            history, checkpoint = _restore(resume, identity, policy, optimizer, epochs)
+            history, checkpoint = _restore(
+                resume, identity, policy, optimizer, epochs, tracking is not None
+            )
         if world > 1:
-            signature = digest(dict(identity, epochs=epochs, checkpoint=checkpoint))
+            signature = digest(
+                dict(
+                    identity,
+                    epochs=epochs,
+                    checkpoint=checkpoint,
+                    tracking={k: str(v) for k, v in (tracking or {}).items()},
+                )
+            )
             tag = torch.tensor(list(bytes.fromhex(signature)), device=target)
             if any(not torch.equal(t, tag) for t in _gather(tag, world)):
                 raise ValueError("ranks disagree on the stream, checkpoint or training configuration")
@@ -299,21 +322,46 @@ def train_stream(
             if world > 1
             else policy
         )
-        for epoch in range(len(history), epochs):
-            if epoch:
+        experiment = Experiment(output, tracking) if tracking and rank == 0 else None
+        try:
+            if tracking:
                 with _guard(world, target):
-                    loader = make_loader(root, epoch=epoch, **options)
-            _seed(seed + 1 + epoch * world + rank, target)
-            history.append(_epoch(network, optimizer, loader, world, target, epoch + 1))
-            with _guard(world, target):
-                if rank == 0:
-                    report = dict(
-                        identity,
-                        backend=dist.get_backend() if world > 1 else "single",
-                        device=target.type,
-                        epochs=epoch + 1,
-                        steps=sum(r["steps"] for r in history),
-                        history=history,
-                    )
-                    _save(output, report, policy, optimizer)
+                    if experiment is not None:
+                        experiment.start(
+                            identity,
+                            epochs=epochs,
+                            prefetch=prefetch,
+                            device=target.type,
+                            backend=dist.get_backend() if world > 1 else "single",
+                            parent=checkpoint,
+                        )
+            for epoch in range(len(history), epochs):
+                if epoch:
+                    with _guard(world, target):
+                        loader = make_loader(root, epoch=epoch, **options)
+                _seed(seed + 1 + epoch * world + rank, target)
+                history.append(
+                    _epoch(network, optimizer, loader, world, target, epoch + 1, tracking is not None)
+                )
+                with _guard(world, target):
+                    if rank == 0:
+                        report = dict(
+                            identity,
+                            backend=dist.get_backend() if world > 1 else "single",
+                            device=target.type,
+                            epochs=epoch + 1,
+                            steps=sum(r["steps"] for r in history),
+                            history=history,
+                        )
+                        _save(output, report, policy, optimizer)
+                        if experiment is not None:
+                            experiment.log(history[-1])
+            if tracking:
+                with _guard(world, target):
+                    if experiment is not None:
+                        experiment.complete(report, policy)
+        except BaseException:
+            if experiment is not None:
+                experiment.fail()
+            raise
         return report if rank == 0 else None
