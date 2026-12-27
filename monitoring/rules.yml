@@ -1,0 +1,48 @@
+groups:
+  - name: robodatakit
+    rules:
+      - alert: PolicyExporterUnavailable
+        expr: up{job="robodatakit"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus cannot reach the policy monitor.
+      - alert: PolicyIdle
+        expr: |
+          increase(robodatakit_predictions_total{job="robodatakit"}[30s]) == 0
+          and on (job, instance) up{job="robodatakit"} == 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: The monitor is reachable but predictions have stopped.
+      - alert: PolicyRejections
+        expr: |
+          sum by (job, instance) (increase(robodatakit_rejections_total{job="robodatakit"}[1m])) >= 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: At least five rejected events per minute.
+      - alert: PolicyLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (job, instance, le) (rate(robodatakit_prediction_seconds_bucket{job="robodatakit"}[1m]))
+          ) > 0.05
+          and on (job, instance) increase(robodatakit_prediction_seconds_count{job="robodatakit"}[1m]) >= 20
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: The estimated 95th percentile exceeds 50 milliseconds.
+      - alert: PolicyDrift
+        expr: |
+          robodatakit_drift_psi{job="robodatakit"}
+            >= on (job, instance) group_left robodatakit_drift_threshold{job="robodatakit"}
+          and on (job, instance) time() - robodatakit_last_drift_timestamp_seconds{job="robodatakit"} < 60
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: The population stability index meets or exceeds the configured limit.

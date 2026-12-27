@@ -16,6 +16,8 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 [Policy deployment](DEPLOYMENT.md) follows a registered version into a running service. Matching the action sequence at each decision isolates conversion error. Repeating the same requests after a rollback checks whether the service returns to the original behavior.
 
+[Online monitoring](FEEDBACK.md) follows the same policy into a new recording session. A shift in one camera’s brightness prompts a review of the surrounding commands. Training on the accepted corrections produces a candidate that can be compared with the original policy on separate sessions.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

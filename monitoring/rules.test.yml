@@ -1,0 +1,84 @@
+rule_files:
+  - rules.yml
+evaluation_interval: 5s
+tests:
+  - name: An unavailable exporter differs from an idle policy
+    interval: 5s
+    input_series:
+      - series: 'up{job="robodatakit", instance="offline"}'
+        values: '0x12'
+      - series: 'up{job="robodatakit", instance="quiet"}'
+        values: '1x12'
+      - series: 'robodatakit_predictions_total{job="robodatakit", instance="quiet"}'
+        values: '10x12'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PolicyExporterUnavailable
+        exp_alerts:
+          - exp_labels: {job: robodatakit, instance: offline, severity: critical}
+            exp_annotations:
+              summary: Prometheus cannot reach the policy monitor.
+      - eval_time: 1m
+        alertname: PolicyIdle
+        exp_alerts:
+          - exp_labels: {job: robodatakit, instance: quiet, severity: warning}
+            exp_annotations:
+              summary: The monitor is reachable but predictions have stopped.
+  - name: A stale drift window cannot sustain an alert
+    interval: 5s
+    input_series:
+      - series: 'robodatakit_drift_psi{job="robodatakit", instance="arm", channel="shoulder"}'
+        values: '0.35x18'
+      - series: 'robodatakit_drift_psi{job="robodatakit", instance="arm", channel="elbow"}'
+        values: '0.1x18'
+      - series: 'robodatakit_drift_threshold{job="robodatakit", instance="arm"}'
+        values: '0.25x18'
+      - series: 'robodatakit_last_drift_timestamp_seconds{job="robodatakit", instance="arm"}'
+        values: '0x18'
+    alert_rule_test:
+      - eval_time: 25s
+        alertname: PolicyDrift
+        exp_alerts: []
+      - eval_time: 35s
+        alertname: PolicyDrift
+        exp_alerts:
+          - exp_labels: {job: robodatakit, instance: arm, channel: shoulder, severity: warning}
+            exp_annotations:
+              summary: The population stability index meets or exceeds the configured limit.
+      - eval_time: 1m
+        alertname: PolicyDrift
+        exp_alerts: []
+  - name: Sustained rejections and slow predictions trigger separate alerts
+    interval: 5s
+    input_series:
+      - series: 'robodatakit_rejections_total{job="robodatakit", instance="arm", reason="stale"}'
+        values: '0+1x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="arm", le="0.05"}'
+        values: '0+0x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="arm", le="0.1"}'
+        values: '0+5x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="arm", le="+Inf"}'
+        values: '0+5x24'
+      - series: 'robodatakit_prediction_seconds_count{job="robodatakit", instance="arm"}'
+        values: '0+5x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="sparse", le="0.05"}'
+        values: '0+0x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="sparse", le="0.1"}'
+        values: '0+1x24'
+      - series: 'robodatakit_prediction_seconds_bucket{job="robodatakit", instance="sparse", le="+Inf"}'
+        values: '0+1x24'
+      - series: 'robodatakit_prediction_seconds_count{job="robodatakit", instance="sparse"}'
+        values: '0+1x24'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PolicyRejections
+        exp_alerts:
+          - exp_labels: {job: robodatakit, instance: arm, severity: warning}
+            exp_annotations:
+              summary: At least five rejected events per minute.
+      - eval_time: 2m
+        alertname: PolicyLatency
+        exp_alerts:
+          - exp_labels: {job: robodatakit, instance: arm, severity: warning}
+            exp_annotations:
+              summary: The estimated 95th percentile exceeds 50 milliseconds.

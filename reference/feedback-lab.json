@@ -1,0 +1,114 @@
+{
+  "format": "robodatakit.feedback-lab/1",
+  "profile": "ec6a1817c6bb09328b0d39c67a7957184a7b8c44d3519275111bbf8252f36e78",
+  "reference_samples": 24,
+  "incidents": [
+    {
+      "capture": "dc668fe578ce66fd25d989fc5e3c409089c962ac5b3abcf8e658694b6382e1c0",
+      "session": "96d2f9ea1c4b0f45b4483134d10c3ea0512476fc6601b1cdb82415c96f261f74",
+      "review": "45e12489ffd991cf509e5aea105d586b58a12a38d3c00d8a59d948021e5ced2d",
+      "split": "train",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    },
+    {
+      "capture": "405dafe726595a23d29e927ec5ebac192d7325971b2e9359206b9a1333911c4f",
+      "session": "31ec1b4399cfb200ffec3e4ad6206c27d0a6d3fb3c821439d217a8a545307ce4",
+      "review": "292c7e1f6507e8a085242489a5ba6ab4f4cc9f17593a47ac697ab7a9daa865be",
+      "split": "train",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    },
+    {
+      "capture": "40ec033e1539f2e13dc88ed2488b80655325d53f30b51f69c56335fd064f36da",
+      "session": "a5d586ebb7fbe7a6f5fa30dfe00c99cebf6ca751d265961bd9274d1faa4c1882",
+      "review": "0cb625822cfd7d8d9368511ed355d2ebaf4dc2fb02e16b4e84c4ce0508e5634c",
+      "split": "train",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    },
+    {
+      "capture": "f3ac38df31735c0d766c069b0f76c5c7e73a9ea941b0c78f5a5d77deb141dcca",
+      "session": "73cfa1436cc81ce638e3b1adb9249451e3eff9231a26efb7aea801168ec28534",
+      "review": "1ddf072af6461f96b8c10df21785684fa13910979beab2c60a0c907c97a953a6",
+      "split": "validation",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    },
+    {
+      "capture": "94938d4e3d439940fe9864f28cb72c9fe32bc426d91b5b9fad9954ef62730c7d",
+      "session": "e87b5ba7c34f508c53098bd274641182d16e579fb824e10f5762e910a9d04694",
+      "review": "1028303a93b804ac2d0142372ec9c064afa4a8fc06cb27c5fe7d76fedad8c3e5",
+      "split": "validation",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    },
+    {
+      "capture": "6dfbe6125d40c0cc5a53de1fde2d35c766847636b9f229572cdfea9ac1c86da8",
+      "session": "498f53b26ca765cbbbd954d8e965ab2fd099a5a9f1d9c0eb93cfaa1ff2dd000c",
+      "review": "9e0d8f4d31956b283c45a7bdcc3118151d6d70c7be2ecb2444aeba9ce17f348e",
+      "split": "reject",
+      "frames": 12,
+      "trigger": 6,
+      "side_psi": 5.652408192866332,
+      "top_psi": 0.1248819708846202
+    }
+  ],
+  "metrics": {
+    "predictions": 75.0,
+    "release_changes": 2.0,
+    "captures": 6.0
+  },
+  "sessions": [
+    {
+      "candidate_mae": 0.05904044919381184,
+      "coordinates": 84,
+      "parent_mae": 0.14031330966168926,
+      "session": "73cfa1436cc81ce638e3b1adb9249451e3eff9231a26efb7aea801168ec28534"
+    },
+    {
+      "candidate_mae": 0.06040550236191068,
+      "coordinates": 84,
+      "parent_mae": 0.14259010164200195,
+      "session": "e87b5ba7c34f508c53098bd274641182d16e579fb824e10f5762e910a9d04694"
+    }
+  ],
+  "iteration": {
+    "format": "robodatakit.iteration/1",
+    "parent": "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35",
+    "adaptation": "85196be688b0691e8f0adc1b4c979a0d4190e6c5bbff7b1d1900046a1a41bd0d",
+    "parent_mae": 0.14145170565184562,
+    "candidate_mae": 0.05972297577786126,
+    "accepted": true,
+    "candidate": "e4281b05291d57b821348b317da2ebb4151c7aca611cc9a96852987f6a10ac1e",
+    "profile": "5159fe33f48848c36fea74fab4dbc43fa801b166ee60427061644a370e4174f3",
+    "verification": {
+      "decisions": 60,
+      "coordinates": 480,
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "max_abs": 3.5762786865234375e-07,
+      "mean_abs": 7.721052194635074e-08,
+      "rmse": 1.0640689871186045e-07,
+      "worst_index": 0
+    },
+    "id": "0349cf8680c2a3f123277da15d5bec8ac3652e49bed318640f21d66f5ab07c64"
+  },
+  "replay": 24,
+  "activations": [
+    "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35",
+    "e4281b05291d57b821348b317da2ebb4151c7aca611cc9a96852987f6a10ac1e",
+    "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35"
+  ],
+  "rollback_exact": true
+}
