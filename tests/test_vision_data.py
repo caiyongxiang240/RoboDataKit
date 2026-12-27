@@ -145,3 +145,26 @@ class VisualExport(unittest.TestCase):
         self.mutate(1, **{UP + "/skew_ms": 5.0})
         with self.assertRaisesRegex(ValueError, "source clock"):
             load_visual(self.path)
+
+    def test_fine_tune_on_realigned_rgb_and_replay_with_original_prompt(self):
+        from robodatakit.vision_corpus import prepare_visual
+        from robodatakit.vla import load_policy, replay, train
+
+        self.mutate(1, **{UP + "/source_pts_s": 0.003, UP + "/skew_ms": 3.0})
+        corpus, adapter = self.path.parent / "observations", self.path.parent / "adapter"
+        meta = prepare_visual(self.path, corpus, size=32)["meta"]
+        self.assertEqual(meta["alignment"]["train"][UP]["reused"], 1)
+        report = train(
+            corpus,
+            adapter,
+            backend="reference",
+            prompts={"0": "move right", "1": "move left"},
+            steps=3,
+            horizon=2,
+            cameras=[SIDE, UP],
+        )
+        self.assertEqual(report["schema"]["cameras"], [SIDE, UP])
+        prediction = replay(load_policy(adapter), corpus, frame=18)
+        self.assertEqual(prediction["episode_id"], 1)
+        self.assertEqual(prediction["instruction"], "move left")
+        self.assertEqual(np.shape(prediction["chunk"]), (2, 2))
