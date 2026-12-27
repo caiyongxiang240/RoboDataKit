@@ -1,0 +1,13 @@
+{
+  "title": "夹爪抓稳了吗？四项数据处理的配对实验",
+  "models": ["act", "diffusion"],
+  "seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+  "trials": 12,
+  "trial_seed": 2100000,
+  "budget": 48,
+  "steps": 800,
+  "batch_size": 64,
+  "warmup": 160,
+  "lag": 2,
+  "label_shift": 4
+}
