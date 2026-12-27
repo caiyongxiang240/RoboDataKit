@@ -89,7 +89,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:03.693Z"
       }
     },
@@ -126,7 +126,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:03.775Z"
       }
     },
@@ -159,7 +159,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:03.857Z"
       }
     },
@@ -192,7 +192,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:03.941Z"
       }
     },
@@ -225,7 +225,7 @@
       ],
       "review": {
         "status": "confirmed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.025Z"
       }
     },
@@ -259,7 +259,7 @@
       ],
       "review": {
         "status": "confirmed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.091Z"
       }
     },
@@ -292,7 +292,7 @@
       ],
       "review": {
         "status": "confirmed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.158Z"
       }
     },
@@ -325,7 +325,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.225Z"
       }
     },
@@ -359,7 +359,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.291Z"
       }
     },
@@ -392,7 +392,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.358Z"
       }
     },
@@ -425,7 +425,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.425Z"
       }
     },
@@ -459,7 +459,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.491Z"
       }
     },
@@ -493,7 +493,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.558Z"
       }
     },
@@ -553,7 +553,7 @@
       ],
       "review": {
         "status": "dismissed",
-        "note": "模拟裁剪演示，并非对机器人故障的人工判定。",
+        "note": "Simulated decision for the trimming example. This is not a diagnosis of a robot fault.",
         "updated_at": "2026-12-22T17:07:04.624Z"
       }
     }
