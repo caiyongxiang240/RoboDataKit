@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tracking failures · RoboDataKit</title>
+<style>
+:root{--ink:#142e3d;--muted:#506779;--line:#d6e1e5;--sea:#006c65;--blue:#4055a7;--amber:#893d00;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f6f7;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+main,header>div{width:min(1376px,94%);margin:auto}
+header>div,section>div:first-child,.filters,.legend{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header>div{min-height:58px;padding:8px 0}
+.brand{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--sea)}
+.brand span{font-size:14px;color:var(--muted);font-weight:500;border-left:1px solid var(--line);margin-left:7px;padding-left:16px;letter-spacing:0}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2vw,30px);letter-spacing:-.7px;line-height:1.3;margin:20px 0 3px}
+h2{font-size:18px;letter-spacing:-.35px}
+p,.legend,#counts,label{color:var(--muted);font-size:13px}
+section{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 6px #15293604;padding:16px;min-width:0}
+section p{margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+td,th{border-bottom:1px solid #e3ebee;padding:9px 7px;text-align:right}
+th{font-size:12px;font-weight:580;color:var(--muted);background:#f2f6f7}
+td:first-child,th:first-child{text-align:left}
+td:first-child{font-weight:550}
+.rate{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+.rate span{min-width:48px}
+.bar{width:clamp(40px,calc(20vw - 200px),74px);height:8px;border-radius:2px;background:#e4ecef;overflow:hidden}
+.bar i{display:block;background:#16877f;height:100%}
+.a,.up{color:var(--sea)}
+.b{color:var(--blue)}
+.down{color:var(--amber)}
+.up,.down{font-weight:650}
+.legend{margin-top:10px;gap:6px;font-size:12px}
+select,a{font:inherit;color:var(--ink);border:1px solid #cad8de;border-radius:7px;background:white;padding:6px 9px;font-weight:550;min-height:34px;cursor:pointer;max-width:100%}
+select:hover{background:#eef6f5;border-color:#8fb9b5}
+a{background:var(--sea);color:white;border-color:var(--sea);text-decoration:none}
+a:hover{background:#00544f}
+:focus-visible{outline:3px solid #e78b3a;outline-offset:2px}
+#inspect{margin-bottom:20px}
+.filters{align-items:end;justify-content:start;gap:12px;margin-bottom:14px}
+.filters label{min-width:0}
+.filters select{display:block;margin-top:3px;width:100%}
+.grow{flex:1 1 320px}
+#pair{text-overflow:ellipsis}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article{border-left:3px solid var(--sea);background:#eff8f6;border-radius:5px;padding:12px 14px;overflow-wrap:anywhere}
+article.b{border-color:var(--blue);background:#f2f4fc}
+article p{margin:4px 0 0}
+article b{display:block;color:var(--ink);font-weight:550;font-size:13px;margin-top:6px}
+#summary{font-weight:600;font-size:14px;color:var(--ink);margin:16px 0 8px}
+#details{white-space:normal;table-layout:fixed;min-width:660px}
+#details :is(th,td){text-align:left;overflow-wrap:anywhere}
+#details th:first-child{width:112px}
+#details th:nth-child(2){width:145px}
+#details td:not(:first-child){font:12px/1.5 var(--mono)}
+#details tr.early{background:#fff3df}
+#details tr.quiet td{color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:1210px){.grid{grid-template-columns:minmax(0,1fr)}.bar{width:10vw}}
+@media(max-width:680px){
+ .brand span{display:none}section{padding:12px}.cards{grid-template-columns:minmax(0,1fr)}
+ .filters label{flex:1 1 140px}.filters label.grow{flex-basis:100%}
+ td,th{padding:7px 5px}.bar{display:none}.legend{font-size:12px}
+}
+@media(max-width:745px){
+ table,#details,tbody{display:block;min-width:0}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-top:1px solid var(--line)}
+ td{padding:4px;border:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ td:before{display:block;color:var(--muted);font:11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;content:attr(data-label)}
+ .rate{justify-content:start}
+ #matched td:first-child,#details td:nth-child(3){grid-column:1/-1}
+ #details tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #details tr.quiet td:before{display:none}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand">
+    <svg viewBox="0 0 28 28" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 14a10 10 0 0 1 18-6l2 3m0-6v6h-6M24 14a10 10 0 0 1-18 6l-2-3m0 6v-6h6"/><circle cx="14" cy="14" r="3"/></svg>
+    RoboDataKit<span>Closed-loop evaluation</span>
+  </div>
+  <span id="counts"></span>
+</div></header>
+<main>
+  <h1>Diagnosing tracking failures</h1>
+  <p>Compare arrival rates under different sensor outages, then trace the first difference between two runs.</p>
+  <div class="grid">
+    <section>
+      <div><h2>Baseline outcomes</h2><strong id="total"></strong></div>
+      <p>The policy chooses actions live. Three consecutive misses end a track. The fixed controller updates its heading when it reacquires the target.</p>
+      <div class="scroll">
+        <table aria-label="Baseline by controller and outage pattern">
+          <thead><tr><th>Controller</th><th>Outage</th><th>Verified / runs</th><th>Unverified</th><th>Runs with loss</th><th>Recovered / lost</th></tr></thead>
+          <tbody id="baseline"></tbody>
+        </table>
+      </div>
+      <div class="legend">An unverified stop fails the true distance check. A run can include several losses.</div>
+      <div class="legend">
+        <select aria-label="Baseline controller" id="controller"><option value="">All controllers</option></select>
+        <select aria-label="Baseline outage pattern" id="pattern"><option value="">All patterns</option></select></div>
+    </section>
+    <section>
+      <div><h2>Matched comparisons</h2><strong id="pairs"></strong></div>
+      <p>Each pair changes one setting from A to B. The four outcome columns show which runs achieve a verified arrival.</p>
+      <div class="scroll">
+        <table aria-label="Changes in verified arrival by intervention">
+          <thead><tr><th>Change · A → B</th><th>Pairs</th><th>Both</th><th class="a">A only</th><th class="b">B only</th><th>Neither</th><th>Change</th></tr></thead>
+          <tbody id="matched"></tbody>
+        </table>
+      </div>
+      <div class="legend">Change measures the difference in verified arrival rates (B − A) in percentage points. A burst masks consecutive frames. A spaced outage separates them. Frozen actions follow the spaced run through the final frame of the burst.</div>
+    </section>
+  </div>
+  <section id="inspect">
+    <div><h2>Inspect a pair</h2><a hidden id="replay" target="_blank" rel="noopener noreferrer">Open synchronized replay ↗</a></div>
+    <p>Choose a comparison to see where observations, decisions and motion diverge. Each stage lists its first recorded difference.</p>
+    <div class="filters">
+      <label>Setting<select id="kind"></select></label>
+      <label>Show<select id="filter">
+        <option value="all">All pairs</option><option value="1">Only A verified</option><option value="2">Only B verified</option>
+        <option value="3">Both verified</option><option value="0">Neither verified</option><option value="replay">With replay</option>
+      </select></label>
+      <label class="grow">Scenario<select id="pair"></select></label>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p id="summary" role="status"></p>
+    <div class="scroll">
+      <table id="details" aria-label="First divergence in each stage">
+        <thead><tr><th>Stage</th><th>Frame · time</th><th>Field</th><th class="a">A</th><th class="b">B</th></tr></thead>
+        <tbody id="stages"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data">___FAILURE_JSON___</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {runs,comparisons} = JSON.parse($("data").textContent);
+const index = new Map(runs.map(r=>[r.id,r]));
+const cap = x => x.charAt(0).toUpperCase()+x.slice(1);
+const count = (n,unit,plural=unit+"s")=>n+" "+(n===1?unit:plural);
+const signed = x => (x>0?"+":"")+x;
+const time = x => x==null?"—":x.toFixed(2)+" s";
+const sensor = {rgb:"Color",depth:"Depth",both:"Color + depth"};
+function add(parent,tag,text,cls=""){
+  const el=document.createElement(tag);
+  el.className=cls; el.textContent=text; parent.append(el); return el;
+}
+function tableRow(parent,items,cls=""){
+  const tr=add($(parent),"tr","",cls);
+  const labels=tr.closest("table").querySelectorAll("th");
+  return items.map((value,i)=>{
+    const cell=add(tr,"td",value);
+    cell.dataset.label=labels[i].textContent;
+    return cell;
+  });
+}
+function group(rows,key){
+  const result=new Map();
+  for(const row of rows){
+    const label=key(row);
+    if(!result.has(label)) result.set(label,[]);
+    result.get(label).push(row);
+  }
+  return result;
+}
+const baseline=runs.filter(r=>r.miss_limit===3 && r.refresh_heading && r.mode==="live");
+$("counts").textContent=count(runs.length,"run")+" · "+count(comparisons.length,"comparison");
+$("pairs").textContent=count(comparisons.length,"pair");
+const order=["clean","spaced","burst"];
+baseline.sort((a,b)=>a.controller.localeCompare(b.controller)||order.indexOf(a.pattern)-order.indexOf(b.pattern));
+const controls=[$("controller"),$("pattern")];
+function overview(){
+  $("baseline").replaceChildren();
+  const selected=baseline.filter(r=>controls.every(c=>!c.value||r[c.id]===c.value));
+  $("total").textContent=count(selected.length,"run");
+  for(const rows of group(selected,r=>r.controller+"-"+r.pattern).values()){
+    const sum=key=>rows.reduce((n,r)=>n+r[key],0);
+    const r=rows[0],verified=sum("verified"),pct=100*verified/rows.length;
+    const cells=tableRow("baseline",[cap(r.controller),cap(r.pattern),"",sum("unverified_stops"),rows.filter(r=>r.losses>0).length,sum("losses")?sum("recoveries")+" / "+sum("losses"):"—"]);
+    const rate=add(cells[2],"div","","rate");
+    add(add(rate,"div","","bar"),"i","").style.width=pct+"%";
+    add(rate,"span",verified+" / "+rows.length).title=pct.toFixed(1)+"% verified";
+  }
+}
+for(const c of controls){
+  for(const value of new Set(baseline.map(r=>r[c.id]))) c.add(new Option(cap(value),value));
+  c.onchange=overview;
+}
+overview();
+const labels={heading:"Heading",threshold:"Miss limit",controller:"Controller",actions:"Actions"};
+function setting(kind,r){
+  return {pattern:r.pattern,heading:r.refresh_heading?"refresh":"hold",threshold:r.miss_limit,controller:r.controller,actions:r.mode}[kind];
+}
+const pairs=comparisons.map(c=>({...c,a:index.get(c.left),b:index.get(c.right)}));
+const outcome=p=>Number(p.a.verified)+2*Number(p.b.verified);
+const sets=group(pairs,p=>(p.kind==="pattern"?cap(p.a.controller):labels[p.kind])+" · "+setting(p.kind,p.a)+" → "+setting(p.kind,p.b));
+for(const [key,rows] of sets){
+  const n=[0,0,0,0];
+  for(const p of rows) n[outcome(p)]++;
+  const delta=100*(n[2]-n[1])/rows.length;
+  const cells=tableRow("matched",[key,rows.length,n[3],n[1],n[2],n[0],signed(delta.toFixed(1))]);
+  cells[6].className=delta>0?"up":delta<0?"down":"";
+  $("kind").add(new Option(key,key));
+}
+function describe(r){
+  return [r.distance_m+" m start",signed(r.lateral_m)+" m lateral",r.center_s==null?null:time(r.center_s)+" center",
+    cap(r.controller),cap(r.pattern),r.pattern==="clean"?null:sensor[r.sensor]].filter(Boolean).join(" · ");
+}
+function card(r,letter){
+  const el=add($("cards"),"article","",letter.toLowerCase());
+  add(el,"strong",letter+" · "+r.id+" · "+(r.verified?"Verified arrival":r.unverified_stops?"Unverified stop":"No arrival"));
+  add(el,"p",describe(r));
+  add(el,"p",["Miss limit "+r.miss_limit,r.controller==="fixed"?(r.refresh_heading?"Refresh heading":"Retain heading"):"Continuous steering",r.mode==="live"?"Live actions":"Actions from the spaced run through the last burst frame",(r.mask_frames?.length?"Masked frames "+r.mask_frames.join(", "):count(r.frames_masked,"masked frame"))].join(" · "));
+  add(el,"b",[count(r.losses,"loss","losses"),count(r.recoveries,"recovery","recoveries"),"First loss "+time(r.first_loss_s),"Final distance "+r.final_gap_m.toFixed(3)+" m","End "+time(r.time_s)].join(" · "));
+}
+const stages=["sensor","perception","track","policy","control","pose","termination"];
+const show=x=>typeof x==="string"?x:JSON.stringify(x,(_,v)=>typeof v==="number"?Number(v.toPrecision(12)):v);
+let visible;
+function detail(){
+  const p=visible[$("pair").selectedIndex];
+  $("cards").replaceChildren(); $("stages").replaceChildren();
+  $("replay").hidden=!p?.replay; $("replay").removeAttribute("href");
+  $("details").hidden=!p;
+  if(!p){$("summary").textContent="No pairs match this filter.";return;}
+  if(p.replay) $("replay").setAttribute("href",p.replay+"?"+new URLSearchParams({left:p.left,right:p.right,frame:p.differences.control?.frame??p.differences.policy?.frame??p.differences.sensor?.frame??0}));
+  card(p.a,"A"); card(p.b,"B");
+  const first=Math.min(...stages.map(s=>p.differences[s]?.frame??Infinity));
+  const changed=stages.filter(s=>p.differences[s]?.frame===first);
+  $("summary").textContent=changed.length?"First difference at frame "+first+" · "+changed.map(cap).join(", "):"No stage differences recorded.";
+  for(const stage of stages){
+    const d=p.differences[stage];
+    if(!d){
+      const cells=tableRow("stages",[cap(stage),"No difference recorded"],"quiet");
+      cells[1].colSpan=4;
+    }else{
+      const cells=tableRow("stages",[cap(stage),d.frame+" · "+time(d.time_s),d.field,show(d.left),show(d.right)],d.frame===first?"early":"");
+      cells[3].title=JSON.stringify(d.left); cells[4].title=JSON.stringify(d.right);
+    }
+  }
+}
+function choose(){
+  const filter=$("filter").value;
+  visible=(sets.get($("kind").value)||[]).filter(p=>filter==="all"||(filter==="replay"?p.replay:String(outcome(p))===filter));
+  $("pair").replaceChildren();
+  visible.forEach((p,i)=>$("pair").add(new Option((i+1)+" · "+describe(p.a)+(p.replay?" · Replay":""),i)));
+  $("pair").disabled=!visible.length;
+  detail();
+}
+$("kind").onchange=()=>{$("filter").value="all";choose();};
+$("filter").onchange=choose;
+$("pair").onchange=detail;
+choose();
+</script>
+</body>
+</html>

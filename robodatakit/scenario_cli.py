@@ -1,9 +1,17 @@
-"""Simulate a search policy or render a previously recorded trajectory."""
+"""Simulate, replay and compare mobile search policies."""
 
 import json
 from pathlib import Path
 
-COMMANDS = ("scenario", "scenario-replay", "scenario-eval", "scenario-report")
+COMMANDS = (
+    "scenario",
+    "scenario-replay",
+    "scenario-eval",
+    "scenario-report",
+    "scenario-verify",
+    "scenario-diff",
+    "failure-study",
+)
 
 
 def scene_arguments(run):
@@ -50,6 +58,14 @@ def register(commands):
     run.add_argument(
         "--policy", choices=("recover", "survey"), help="Override the scenario's default policy"
     )
+    run.add_argument("--mask-frames", type=int, nargs="+", help="Zero-based indices at 15 Hz")
+    run.add_argument(
+        "--sensor", choices=("rgb", "depth", "both"), help="Mask these channels (default both)"
+    )
+    run.add_argument("--miss-limit", type=int, default=3, help="Consecutive misses that end a track")
+    run.add_argument(
+        "--retain-heading", action="store_true", help="Keep fixed heading across track loss"
+    )
     replay = commands.add_parser("scenario-replay", help="Render a stored camera trajectory at 15 Hz")
     replay.add_argument("trace", type=Path)
     replay.add_argument(
@@ -73,7 +89,26 @@ def register(commands):
         "scenario-report", help="Compare saved camera views and tracking events offline"
     )
     compare.add_argument("traces", nargs="+", type=Path, help="Trace files with distinct names")
-    for command in (run, replay, test, compare):
+    verify = commands.add_parser("scenario-verify", help="Recompute and check every frame of a trace")
+    verify.add_argument("trace", type=Path)
+    verify.add_argument(
+        "--policy", choices=("recover", "survey"), help="Recompute decisions with this rule"
+    )
+    diff = commands.add_parser(
+        "scenario-diff", help="Locate the first difference at each stage of two verified runs"
+    )
+    diff.add_argument("left", type=Path)
+    diff.add_argument("right", type=Path)
+    for command in (verify, diff):
+        command.add_argument("--motion", type=Path, help="Original motion CSV for recorded gait")
+    study = commands.add_parser(
+        "failure-study", help="Compare outage timing, tracking, decisions and steering"
+    )
+    study.add_argument("plan", type=Path)
+    study.add_argument(
+        "--save-traces", action="store_true", help="Keep every trace in addition to the focus case"
+    )
+    for command in (run, replay, test, compare, study):
         command.add_argument("--output", type=Path, required=True)
 
 
@@ -95,11 +130,38 @@ def dispatch(args):
         inputs = scene_inputs(args)
         spec = inputs.pop("scenario")
         policy = {None: None, "survey": survey, "recover": partial(recover, hold=spec.hold)}[args.policy]
-        trace = run_scenario(spec, policy, **inputs)
+        if args.mask_frames:
+            from .scenario_faults import inject_outages
+
+            spec = inject_outages(spec, args.mask_frames, args.sensor or "both")
+        elif args.sensor:
+            raise ValueError("provide --mask-frames to select a sensor")
+        trace = run_scenario(
+            spec, policy, miss_limit=args.miss_limit, refresh_heading=not args.retain_heading, **inputs
+        )
+        if args.mask_frames and max(args.mask_frames) >= len(trace["frames"]):
+            raise ValueError("the robot stopped before the final requested outage")
         data = json.dumps(trace, allow_nan=False)
         with args.output.open("x", encoding="utf-8") as target:
             target.write(data + "\n")
         result = trace["summary"]
+    elif args.command in ("scenario-verify", "scenario-diff"):
+        from .scenario_diagnostics import first_differences, verify_trace
+        from .scenario_sensor import motion_csv
+
+        motion = motion_csv(args.motion) if args.motion else None
+        if args.command == "scenario-verify":
+            result = verify_trace(_read(args.trace), motion=motion, policy=args.policy)
+        else:
+            left, right = _read(args.left), _read(args.right)
+            for trace in (left, right):
+                verify_trace(trace, motion=motion)
+            result = first_differences(left, right)
+    elif args.command == "failure-study":
+        from .failure_study import failure_study
+
+        report = failure_study(_read(args.plan), args.output, save_traces=args.save_traces)
+        result = dict(report["summary"], viewer=str(args.output / "report.html"))
     elif args.command == "scenario-eval":
         from .scenario_eval import evaluate
 
