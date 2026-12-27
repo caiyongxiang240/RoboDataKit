@@ -191,13 +191,16 @@ def main(argv=None):
     bench.add_argument("--plan", type=Path, required=True)
     ev = commands.add_parser("evaluate", parents=[runs], help="Re-evaluate a trusted local checkpoint")
     ev.add_argument("--checkpoint", type=Path, required=True)
-    from . import annotation, conversion, vision_cli
+    from . import annotation, conversion, study, vision_cli
 
     annotation.register(commands)
     conversion.register(commands)
+    study.register(commands)
     vision_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in study.COMMANDS:
+            return study.dispatch(args)
         if args.command in annotation.COMMANDS:
             return annotation.dispatch(args)
         if args.command in conversion.COMMANDS:

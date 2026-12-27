@@ -1,0 +1,13 @@
+{
+  "title": "抓取实验流程自检",
+  "models": ["act", "diffusion"],
+  "seeds": [101],
+  "trials": 1,
+  "trial_seed": 2100000,
+  "budget": 3,
+  "steps": 2,
+  "batch_size": 8,
+  "warmup": 1,
+  "lag": 2,
+  "label_shift": 4
+}

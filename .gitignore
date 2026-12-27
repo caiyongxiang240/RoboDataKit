@@ -50,6 +50,7 @@ lab10*/
 lab11/
 lab12/
 lab13/
+lab14/
 *.gguf
 annotation-review-*.json
 *.annotation.json

@@ -103,8 +103,9 @@ def _build(cfg, data, encoder):
     )
 
 
-def _fit(model, cfg, train, features):
-    replay = SequenceReplay(train, cfg["replay"], cfg["seed"] + 1)
+def _fit(model, cfg, train, features, *, replay=None):
+    if replay is None:
+        replay = SequenceReplay(train, cfg["replay"], cfg["seed"] + 1)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=1e-4)
     trace = []
     model.train()

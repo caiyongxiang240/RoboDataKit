@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RoboDataKit · 抓取对照实验</title>
+<style>
+:root{
+ --bg:#f2f6f5;--ink:#14323d;--muted:#506973;--line:#dce6e6;
+ --pos:#007569;--neg:#ad4c21;--mint:#e5f6f1;--soft:#f5f9f8;
+ --mono:ui-monospace,"SF Mono",Menlo,monospace
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}
+h1{text-wrap:balance;font-size:clamp(21px,2.1vw,27px);line-height:1.32;font-weight:680;letter-spacing:-.45px}
+h2{font-size:17px;line-height:1.4;font-weight:650}
+small,.note,footer{font-size:12px;font-weight:440;color:var(--muted)}
+small{display:block}
+button{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #21ac98;outline-offset:1px}
+div,span,button,section,article,aside,h1,h2,p{min-width:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.row,.flex,.brand,.switch,.legend,.key,.pill{display:flex;align-items:center;gap:10px}
+.row,.flex,.legend{flex-wrap:wrap}
+.row{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{max-width:1460px;margin:auto;padding:0 clamp(14px,3.7vw,56px)}
+header>div{min-height:60px}
+.brand{font-size:20px;letter-spacing:-.75px;font-weight:750;gap:7px}
+.brand svg{color:var(--pos)}
+.brand small{border-left:1px solid #c6d4d6;margin-left:10px;padding-left:16px;font-size:14px;letter-spacing:0}
+#download{font-weight:560;font-size:13px;color:var(--pos);gap:7px;padding:6px 10px;border-radius:7px;border:1px solid #bfd8d2}
+#download:hover,.switch button:hover{background:var(--mint);color:var(--pos)}
+#lead{margin:21px 0 16px;gap:14px}
+#lead>div:first-child{flex:1 1 405px}
+#intro{font-size:13px;margin-top:6px;color:var(--muted)}
+.switch{border-radius:9px;background:#e2ebea;gap:2px;padding:3px}
+.switch button{border-radius:7px;color:var(--muted);padding:6px 14px;font-size:13px;font-weight:550}
+.switch button[aria-pressed=true]{color:var(--pos);background:white;box-shadow:0 1px 4px #14323d20;font-weight:650}
+.grid{display:grid;gap:15px;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);margin-bottom:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #132e3304}
+.top{padding:17px 20px 0}
+.top p{margin-top:4px;color:var(--muted);font-size:13px}
+.pill{color:#23615f;font-size:12px;border-radius:6px;background:var(--mint);padding:4px 8px;font-weight:550}
+.pill.secondary{color:var(--muted);background:#ecf0f3}
+#forest{display:flex;flex-direction:column}
+#plot{padding:9px 12px 0;flex:1;display:flex;flex-direction:column}
+.frow{display:grid;grid-template-columns:122px 1fr 121px 68px;gap:14px;align-items:center;padding:0 9px}
+#axis{font-size:12px;min-height:34px;color:var(--muted)}
+#axis>span:nth-child(n+3),.effect,.pv{text-align:right}
+.scale,.rail{position:relative;display:block;height:100%;margin-inline:7px}
+.scale span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);top:50%;font:11px var(--mono)}
+.rail{background:linear-gradient(90deg,#edf2f1 1px,transparent 1px) 0 0/25% 100%,linear-gradient(90deg,transparent calc(100% - 1px),#edf2f1 0)}
+.rail:before{content:"";position:absolute;left:50%;top:0;height:100%;width:1px;background:#94acb1}
+.band,.point{position:absolute;top:50%;transform:translateY(-50%);background:currentColor}
+.band{height:3px;border-radius:2px}
+.band:before,.band:after{content:"";position:absolute;top:-3px;height:9px;width:2px;background:currentColor}
+.band:before{left:0}.band:after{right:0}
+.point{width:11px;height:11px;margin-left:-5px;border-radius:50%;outline:2px solid white}
+[data-dir=up]{color:var(--pos)}
+[data-dir=down]{color:var(--neg)}
+.option{width:100%;min-height:51px;flex:1;border-top:1px solid #edf1f2;text-align:left;position:relative}
+.option:hover{background:#f6faf9}
+.option[aria-pressed=true]{background:#eaf7f3;border-radius:7px;box-shadow:inset 3px 0 var(--pos);border-top-color:transparent}
+.option[aria-pressed=true] .rail{background-color:#a6c5bc10}
+.option[aria-pressed=true] .variant{color:var(--pos)}
+.option[aria-pressed=true] .variant:after{content:"›";margin-left:auto;font-weight:590;font-size:21px}
+.option:last-child{border-top:1px dashed #bdcccf;margin-top:3px}
+.variant{display:flex;align-items:center;font-size:13px;font-weight:600}
+.effect b{font:640 15px var(--mono)}
+.effect small{font:11px/1.5 var(--mono)}
+.pv{font:12px var(--mono)}
+#plotNote{padding:11px 20px 14px;line-height:1.6;border-top:1px solid #edf1f1}
+#detail{padding:17px 20px;display:flex;flex-direction:column;gap:12px}
+#explain{font-size:13px;color:var(--muted);margin-top:5px}
+.pair{border-top:1px solid var(--line);padding-top:11px}
+h3{font-size:13px;font-weight:580}
+.pair h3 small{display:inline;font-size:12px;margin-left:6px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.score{display:grid;gap:3px}
+.score b{font-size:23px;letter-spacing:-.6px;font-weight:640;line-height:1.25}
+.score:first-child{color:#165e62}
+.score:last-child{color:#485f86}
+.track{height:5px;background:#edf2f3;border-radius:4px;margin-top:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;background:currentColor}
+#pnote{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--muted);margin-top:auto;line-height:1.6}
+#matrix{overflow:hidden}
+.legend{gap:13px;margin:0;font-size:12px;color:var(--muted)}
+.key{gap:6px}
+[data-cell=win]{background:#007b6e;color:white}
+[data-cell=loss]{background:#ba5529;color:white}
+[data-cell=both]{background:#bdd1d9;color:#22464f}
+[data-cell=neither]{background:#edf1f3;color:#526a74}
+.glyph{display:grid;place-items:center;border-radius:4px;font:600 13px var(--mono)}
+.key .glyph{width:18px;height:18px}
+.scroll{overflow:auto;padding:0 16px;max-height:478px;margin-top:10px;scrollbar-width:thin}
+table{--numeric-width:calc(max(92px,var(--seed-width)) + 221px);table-layout:fixed;border-spacing:0;width:100%;white-space:nowrap;font-size:12px;text-align:right}
+col.seed{width:max(92px,var(--seed-width))}col.rate{width:73px}col.diff{width:75px}
+td,th{padding:2px 3px}
+tr>:nth-child(-n+4){padding-right:10px}
+tr>:first-child{text-align:left;position:sticky;left:0;z-index:1;background:white;padding-left:6px}
+tr>:nth-child(4){padding-right:17px}
+th{font-weight:500;color:var(--muted)}
+thead th{position:sticky;top:0;background:white;z-index:2;font-size:12px;height:29px}
+thead tr>:first-child{z-index:3}
+tbody tr:hover>:nth-child(-n+4),tbody tr[aria-current=true]>:nth-child(-n+4){background:var(--soft)}
+tbody th{font:540 12px var(--mono);color:var(--ink)}
+thead th:nth-child(n+5){text-align:center;font:11px var(--mono)}
+td button.glyph{width:100%;height:25px}
+td button:hover,td button[aria-pressed=true]{outline:2px solid #102e3a;outline-offset:1px}
+#strip{background:var(--soft);margin:13px 19px 17px;border-radius:8px;padding:11px 13px;gap:8px 20px;font-size:13px}
+#strip>span:first-child{font-weight:620}
+#strip .key{gap:7px}
+#strip b{font-weight:570}
+#strip .glyph{flex:none}
+#context{font:12px/1.6 var(--mono);color:var(--muted)}
+details{padding:15px 19px;margin-top:15px}
+summary{cursor:pointer;font-size:13px;font-weight:600}
+#rules{display:grid;grid-template-columns:1fr 1fr;gap:9px 28px;margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted)}
+#rules b{color:var(--ink)}
+footer{padding:14px 0 26px}
+@media(max-width:1110px){
+ .grid{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}
+ .frow{grid-template-columns:102px 1fr 112px 52px;gap:9px;padding-inline:7px}
+ #detail{padding:15px}
+ header>div,main{padding-inline:17px}
+}
+@media(max-width:918px){
+ .grid{grid-template-columns:1fr}
+ #detail{display:grid;grid-template-columns:1fr 1fr;gap:14px 25px}
+ #detail>div:first-child,#pnote{grid-column:1/-1}
+ .scores{gap:10px}
+ #lead{margin-top:16px}
+ #lead>div:first-child{flex-basis:100%}
+}
+@media(max-width:610px){
+ header>div,main{padding-inline:11px}
+ .brand small{margin-left:2px;padding-left:9px;font-size:12px}
+ .brand{font-size:17px;gap:4px}
+ header>div{min-height:51px}
+ .brand svg{width:22px}
+ .switch button{padding:6px 10px;font-size:12px}
+ #download{font-size:12px;padding:5px 7px;gap:5px}
+ .top,#detail{padding:14px 13px 0}
+ #detail{display:flex;padding-bottom:14px;gap:11px}
+ #plot{padding-inline:6px}
+ .frow{grid-template-columns:92px 1fr 91px;gap:4px}
+ .variant,.effect small,.pv,#axis{font-size:11px}
+ .variant{flex-wrap:wrap}
+ .pv{grid-column:1;grid-row:2;text-align:left;font:10px var(--mono);color:var(--muted)}
+ .pv:before{content:"Holm p "}
+ #axis>span:last-child{display:none}
+ .option{padding-block:6px;row-gap:0}
+ .option .rail,.effect{grid-row:1/3}
+ .option .rail{grid-column:2}
+ .effect{grid-column:3}
+ .effect b{font-size:13px}
+ .effect small{font-size:10px;letter-spacing:-.5px}
+ .scale span:nth-child(even){display:none}
+ .point{width:7px;height:7px;margin-left:-3px;outline-width:1px}
+ .option[aria-pressed=true] .variant:after{font-size:15px}
+ #plotNote{padding:11px 14px}
+ #strip{margin:11px 12px 14px}
+ .scroll{padding:0 8px}
+ #instruction:after{content:" 可左右滑动查看整行。"}
+ table{--numeric-width:calc(max(56px,var(--seed-width)) + 152px)}
+ col.seed{width:max(56px,var(--seed-width))}col.rate{width:50px}col.diff{width:52px}
+ tr>:nth-child(-n+4){padding-right:4px}
+ .legend{gap:6px 10px}
+ #rules{grid-template-columns:1fr}
+}
+@media(max-width:385px){
+ .brand small{display:none}
+ .frow{grid-template-columns:81px 1fr 83px}
+ .switch button{padding:6px}
+ .switch{gap:0}
+ .option[aria-pressed=true] .variant:after{content:""}
+ #filters{gap:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+ <div class="brand"><svg width="27" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true"><path d="M2 13h5l3-10 5 20 3.5-14 2.5 4h5" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>RoboDataKit<small>MuJoCo 抓取实验</small></div>
+ <button id="download" class="flex"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v9m-4-4 4 4 4-4M2 12v3h14v-3"/></svg>导出配对数据</button>
+</div></header>
+<main>
+ <div id="lead" class="row">
+  <div><h1 id="title"></h1><p id="intro"></p></div>
+  <div id="filters" class="flex">
+   <div class="switch" id="models" role="group" aria-label="策略"></div>
+   <div class="switch" id="domains" role="group" aria-label="物体位置"></div>
+  </div>
+ </div>
+ <section class="grid" aria-label="实验比较">
+  <article class="panel" id="forest">
+   <div class="top">
+     <div class="row"><h2>抓取成功率相差多少？</h2><span class="pill" id="scope"></span></div>
+     <p>完整方案减去对照方案，单位为百分点。选择一行查看同场景的配对结果。</p>
+   </div>
+   <div id="plot"></div>
+   <p id="plotNote" class="note"></p>
+  </article>
+  <aside class="panel" id="detail" aria-live="polite">
+   <div>
+     <div class="row"><h2 id="factor"></h2><span class="pill" id="primary"></span></div>
+     <p id="explain"></p>
+   </div>
+   <div class="pair">
+     <h3>抓取成功率<small>越高越好</small></h3>
+     <div class="scores" id="success"></div>
+   </div>
+   <div class="pair">
+     <h3>首步动作误差<small>按轴量程归一化，越低越好</small></h3>
+     <div class="scores" id="error"></div>
+   </div>
+   <p id="pnote"></p>
+  </aside>
+ </section>
+ <section class="panel" id="matrix">
+   <div class="top">
+     <div class="row">
+       <h2 id="matrixTitle"></h2>
+       <div class="legend" id="legend"></div>
+     </div>
+     <p id="instruction"></p>
+   </div>
+   <div id="cells" class="scroll" tabindex="0" aria-label="训练种子与测试场景的配对结果"></div>
+   <div id="strip" class="flex" aria-live="polite"></div>
+ </section>
+ <details class="panel">
+   <summary>实验设置与统计方法</summary>
+   <div id="rules"></div>
+ </details>
+ <footer>RoboDataKit · 本页记录 MuJoCo 模拟抓取。更换场景、硬件或数据集后需要重新评测。</footer>
+</main>
+<script type="application/json" id="payload">___STUDY_JSON___</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const {title, plan, runs, stats, controls, fixed} = JSON.parse(byId('payload').textContent);
+const models = {act:'ACT', diffusion:'Diffusion Policy'};
+const domains = {in_domain:'常规位置', shifted:'边缘位置'};
+const spike = Number.isFinite(fixed?.spike_m)?' '+(100*fixed.spike_m).toFixed(1)+' 厘米':'';
+const conditions = {
+ unclean: ['保留读数突跳','状态清洗','每条训练轨迹的横向位置读数都有一帧人为偏移'+spike+'。完整方案检测突跳并用相邻帧均值修复，对照组保留突跳。'],
+ lagged: ['相机滞后 '+plan.lag+' 帧','时间戳对齐','对照组按记录时刻配图，训练画面落后 '+plan.lag+' 帧。完整方案扣除这段延迟，按采集时刻配图。'],
+ noisy: ['错标闭合阶段','阶段标注','每批一半的训练窗口从标注的夹爪闭合阶段开始。对照组把标签推迟 '+plan.label_shift+' 帧，完整方案使用原闭合时刻。'],
+ random: ['随机筛选','示教筛选','完整方案每次选择抓取位置离已选集合最远的示教。对照组按训练种子随机抽取同样数量的示教。'],
+ raw: ['同时关闭四项','四项联合对照','对照组保留状态突跳、画面延迟和错位标签，并随机筛选。联合差值包含各项之间可能的相互影响。']
+};
+const labels = {win:['+','仅完整方案成功'],loss:['−','仅对照方案成功'],both:['✓','均成功'],neither:['·','均失败']};
+const scenes = Array.from({length:plan.trials},(_,i)=>plan.trial_seed+i);
+let model = plan.models[0], domain = 'in_domain', variant = 'unclean';
+const lookup = new Map();
+for (const run of runs){
+ for (const d of Object.keys(domains)){
+  lookup.set([run.model,d,run.variant,run.seed].join('/'),new Map(run.rollout[d].map(r=>[r.seed,r])));
+ }
+}
+function record(seed, arm, scene){
+ return lookup.get([model,domain,arm,seed].join('/')).get(scene);
+}
+function add(parent, tag, text, cls){
+ const node = document.createElement(tag);
+ if (text !== undefined) node.textContent = text;
+ if (cls) node.className = cls;
+ parent.appendChild(node);
+ return node;
+}
+const pct = (v, places=1)=>(v*100).toFixed(places)+'%';
+const pp = v=>(v>0?'+':v<0?'−':'')+(100*Math.abs(v)).toFixed(1);
+const sign = v=>v>0?'up':v<0?'down':'same';
+const ptext = v=>v==null?'—':v<.0001?'<0.0001':v.toFixed(4);
+const pexpr = v=>v<.0001?'p < 0.0001':'p = '+ptext(v);
+const sceneNo = i=>String(i+1).padStart(2,'0');
+function toggle(container, options, names, onChange){
+ const group = byId(container);
+ for (const name of options){
+  const b = add(group,'button',names[name]);
+  b.dataset.choice = name;
+  b.onclick = () => {onChange(name); refresh()};
+ }
+}
+function press(node, selected){
+ node.setAttribute('aria-pressed',String(selected));
+}
+function drawPlot(rows){
+ const root = byId('plot');
+ root.replaceChildren();
+ const axis = add(root,'div',undefined,'frow');
+ axis.id = 'axis';
+ add(axis,'span','对照方案');
+ const scale = add(axis,'span',undefined,'scale');
+ const max = Math.max(...rows.flatMap(r=>[r.delta,...(r.ci95||[])]).map(Math.abs));
+ const bound = [0.02,0.04,0.1,0.2,0.4,0.6,0.8,1].find(x=>x>=max) || 1;
+ const position = v=>50+v*50/bound+'%';
+ for(const v of [-bound,-bound/2,0,bound/2,bound]){
+  add(scale,'span',(v>0?'+':'')+Math.round(v*100)).style.left = position(v);
+ }
+ add(axis,'span',rows[0].ci95?'均值与区间':'差值');
+ add(axis,'span','Holm p');
+ for(const r of rows){
+  const button = add(root,'button',undefined,'frow option');
+  button.dataset.variant = r.variant;
+  add(button,'span',conditions[r.variant][0],'variant');
+  const rail = add(button,'span',undefined,'rail');
+  rail.dataset.dir = sign(r.delta);
+  if(r.ci95){
+   const band = add(rail,'span',undefined,'band');
+   band.style.left = position(r.ci95[0]);
+   band.style.width = (r.ci95[1]-r.ci95[0])*50/bound+'%';
+  }
+  add(rail,'span',undefined,'point').style.left = position(r.delta);
+  const effect = add(button,'span',undefined,'effect');
+  add(effect,'b',pp(r.delta)).dataset.dir = sign(r.delta);
+  if(r.ci95) add(effect,'small','['+r.ci95.map(v=>(v*100).toFixed(1)).join(', ')+']');
+  add(button,'span',ptext(r.p_holm),'pv');
+  button.onclick = () => {variant = r.variant; selectRow(rows)};
+ }
+ byId('plotNote').textContent = rows[0].ci95 ?
+  '圆点表示训练种子间的平均差，横线表示按训练种子重采样的 95% 置信区间。正数表示完整方案的成功率更高。区间逐项计算，只有主要比较的 p 值经过 Holm 校正。' :
+  '圆点表示这一次训练的成功率差。单个训练种子只能用于流程检查，无法估计训练间波动。';
+}
+function scores(id, a, b, places, scale){
+ const root = byId(id);
+ root.replaceChildren();
+ for(const [arm,v] of [['full',a],[variant,b]]){
+  const card = add(root,'div',undefined,'score');
+  add(card,'small',arm==='full'?'完整方案':conditions[arm][0]);
+  add(card,'b',pct(v,places));
+  const track = add(card,'div',undefined,'track');
+  add(track,'i').style.width = pct(v/scale,3);
+  if(id==='error'){
+   const mae = runs.filter(r=>r.model===model && r.variant===arm).map(r=>r.metrics.mae);
+   if(mae.every(Number.isFinite)){
+    const mm = mae.reduce((a,b)=>a+b,0)*1000/mae.length;
+    add(card,'small','平均绝对误差 '+mm.toFixed(2)+' mm');
+   }
+  }
+ }
+}
+function compareDetail(r){
+ byId('factor').textContent = conditions[variant][1];
+ byId('explain').textContent = conditions[variant][2];
+ const primary = byId('primary');
+ primary.textContent = r.n===1?'流程检查':r.primary?'主要比较':'描述性比较';
+ primary.classList.toggle('secondary',!r.primary || r.n===1);
+ scores('success',r.reference_rate,r.variant_rate,1,1);
+ scores('error',r.reference_nmae,r.variant_nmae,2,Math.max(r.reference_nmae,r.variant_nmae,1e-9));
+ let details = '边缘位置的差值和区间用于描述策略在示教范围外的表现。';
+ if(r.p!=null){
+  details = '双侧符号翻转检验 '+pexpr(r.p)+'，同时校正 '+stats.family_size+' 项后 '+pexpr(r.p_holm)+'。';
+ }else if(r.n===1){
+  details = '当前只有一次配对训练，增加训练种子后再检验差异。';
+ }else if(variant==='raw'){
+  details = '四项同时变化，观察到的差值难以归给某一项处理。';
+ }
+ byId('pnote').textContent = details+' 两组首步误差都在同一验证集上计算。';
+}
+function key(parent, state){
+ const box = add(parent,'span',undefined,'key');
+ add(box,'span',labels[state][0],'glyph').dataset.cell = state;
+ return box;
+}
+function outcome(a,b){
+ return a.success ? b.success?'both':'win' : b.success?'loss':'neither';
+}
+function resultText(record){
+ let text = record.success?'成功':'失败';
+ if(Number.isFinite(record.final_height)){
+  const cm = Math.round(record.final_height*1000)/10;
+  text += ' · 末帧升高 '+cm.toFixed(1)+' cm';
+ }
+ if(record.ever_bilateral===false) text += ' · 未形成双指接触';
+ if(record.lost===true) text += ' · 曾失去接触';
+ return text;
+}
+function matrix(r){
+ const count = {win:0,loss:0,both:0,neither:0};
+ byId('matrixTitle').textContent = conditions[variant][1]+' · 同一场景下谁抓稳了？';
+ byId('instruction').textContent = stats.seed_count+' 个训练种子 × '+scenes.length+' 个固定场景，共 '+stats.seed_count*scenes.length+' 对。每格对比同场景的两次抓取，点击查看场景编号和结果。';
+ const wrap = byId('cells');
+ wrap.replaceChildren();
+ const table = add(wrap,'table');
+ table.setAttribute('aria-label','按训练种子和场景序号排列的结果');
+ const seedWidth = Math.max(...plan.seeds.map(s=>String(s).length))*8+16;
+ table.style.setProperty('--seed-width',seedWidth+'px');
+ table.style.minWidth = 'calc(var(--numeric-width) + '+scenes.length*31+'px)';
+ const cols = add(table,'colgroup');
+ for(const cls of ['seed','rate','rate','diff']) add(cols,'col',undefined,cls);
+ add(cols,'col').span = scenes.length;
+ const head = add(add(table,'thead'),'tr');
+ for (const col of ['种子','完整','对照','差值',...scenes.map((_,i)=>sceneNo(i))]){
+  add(head,'th',col).scope = 'col';
+ }
+ const body = add(table,'tbody');
+ let selected, first, change;
+ for(const pair of r.per_seed){
+  const row = add(body,'tr');
+  add(row,'th',pair.seed).scope = 'row';
+  add(row,'td',pct(pair.reference_rate));
+  add(row,'td',pct(pair.variant_rate));
+  add(row,'td',pp(pair.delta)).dataset.dir = sign(pair.delta);
+  scenes.forEach((scene,i)=>{
+   const a = record(pair.seed,'full',scene), b = record(pair.seed,variant,scene);
+   const state = outcome(a,b);
+   count[state]++;
+   const cell = add(add(row,'td'),'button',labels[state][0],'glyph');
+   cell.dataset.cell = state;
+   cell.title = '训练种子 '+pair.seed+' · 场景 '+scene+' · '+labels[state][1];
+   cell.setAttribute('aria-label',cell.title);
+   press(cell,false);
+   cell.onclick = () => {
+    if(selected){
+     press(selected,false);
+     selected.closest('tr').removeAttribute('aria-current');
+    }
+    selected = cell;
+    press(cell,true);
+    row.setAttribute('aria-current','true');
+    const strip = byId('strip');
+    strip.replaceChildren();
+    add(key(strip,state),'b',labels[state][1]);
+    add(strip,'span','训练种子 '+pair.seed+'  /  场景 '+sceneNo(i)+' · '+scene).id='context';
+    add(strip,'span','完整方案 '+resultText(a));
+    add(strip,'span',conditions[variant][0]+' '+resultText(b));
+   };
+   if(!first) first = cell;
+   if(!change && a.success!==b.success) change = cell;
+  });
+ }
+ const legend = byId('legend');
+ legend.replaceChildren();
+ for(const [state,total] of Object.entries(count)){
+  add(key(legend,state),'span',labels[state][1]+' '+total);
+ }
+ (change||first).click();
+}
+function selectRow(rows){
+ for(const b of byId('plot').querySelectorAll('button')) press(b,b.dataset.variant===variant);
+ const r = rows.find(c=>c.variant===variant);
+ compareDetail(r);
+ matrix(r);
+}
+function refresh(){
+ for(const b of byId('models').children) press(b,b.dataset.choice===model);
+ for(const b of byId('domains').children) press(b,b.dataset.choice===domain);
+ byId('scope').textContent = models[model]+' · '+domains[domain];
+ const rows = stats.comparisons.filter(c=>c.model===model && c.domain===domain);
+ drawPlot(rows);
+ selectRow(rows);
+}
+function exportPairs(){
+ const rows = [['model','domain','variant','training_seed','scene_seed','full_success','variant_success','full_minus_variant','full_nmae','variant_nmae']];
+ const selection = stats.comparisons.find(r=>r.model===model && r.variant===variant && r.domain===domain);
+ for(const pair of selection.per_seed){
+  for(const scene of scenes){
+   const a = Number(record(pair.seed,'full',scene).success);
+   const b = Number(record(pair.seed,variant,scene).success);
+   rows.push([model,domain,variant,pair.seed,scene,a,b,a-b,pair.reference_nmae,pair.variant_nmae]);
+  }
+ }
+ const csv = rows.map(r=>r.join(',')).join('\r\n')+'\r\n';
+ const link = document.createElement('a');
+ link.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ link.download = [model,domain,variant].join('-')+'.csv';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+byId('title').textContent = title||plan.title;
+byId('intro').textContent = '每组 '+plan.budget+' 条示教，训练 '+plan.steps+' 步。各组共用 '+stats.seed_count+' 个训练种子，每种位置用 '+stats.scene_count+' 个固定场景配对测试。';
+toggle('models',plan.models,models,v=>model=v);
+toggle('domains',Object.keys(domains),domains,v=>domain=v);
+byId('download').onclick = exportPairs;
+const rules = [
+ ['训练设置','每次训练用 '+plan.warmup+' 步预热视觉编码器，每个策略批次包含 '+plan.batch_size+' 个窗口。首步误差先取预测动作和示教动作的绝对差，再除以对应轴的量程，最后对样本和动作轴取均值。'],
+ ['场景与成功条件','常规位置的两轴坐标都在 ±7 厘米内，边缘位置两轴偏移量中的较大值为 8 至 10 厘米。抓住后不能丢失双指接触，最后 0.4 秒须持续夹持且抬高至少 8 厘米。'],
+ ['独立重复',stats.seed_count===1?'同一个训练种子下的两组策略逐场景配对。增加测试场景只能观察更多抓取结果，估计训练间波动需要独立重复训练。':'同一个训练种子下的两组策略逐场景配对。先算每个种子的成功率差，再取均值。以种子为单位有放回重采样 '+stats.bootstrap_draws+' 次，取均值分布的 2.5% 和 97.5% 分位数。测试场景固定，区间只描述训练种子之间的波动。'],
+ ['检验范围',stats.seed_count===1?'本次只检查训练和评测流程，不计算置信区间或检验显著性。':'假设每对训练结果的组别可以独立互换，双侧检验'+(stats.comparisons[0].method==='exact'?'枚举全部符号组合':'抽取 '+stats.mc_draws+' 组随机符号')+'。常规位置下每种策略的四项单因素比较一并做 Holm 校正。边缘位置和联合对照仅供描述。']
+];
+for(const [d,name] of Object.entries(domains)){
+ const expert = controls?.expert?.[d], open = controls?.open?.[d];
+ if(Array.isArray(expert) && Array.isArray(open)){
+  const success = rows=>rows.filter(r=>r.success).length+'/'+rows.length;
+  rules.push([name+'的仿真检查','脚本专家成功 '+success(expert)+' 次，保持夹爪张开时成功 '+success(open)+' 次。']);
+ }
+}
+for(const [term,copy] of rules){
+ const p = add(byId('rules'),'p');
+ add(p,'b',term+'　');
+ add(p,'span',copy);
+}
+refresh();
+</script>
+</body>
+</html>
