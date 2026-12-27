@@ -14,6 +14,7 @@ The base package can validate a small recording, recompute the statistics of a c
 | How did camera timing affect the grasp? | `robodatakit study-report reference/study-grasp.json --output lab14/reference` | `lab14/reference/report.html` contains the matched trials. [Study design](../STUDY.md) |
 | How does the same comparison vary by training seed? | `python examples/plot_alignment.py --output alignment.svg` | Compare the generated figure with the [reference chart](../reference/grasp-alignment.svg). |
 | Can the robot find the person again? | `robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules` | Open `lab22-rules/scene-05.html` and select **Next loss**. [Recovery rules](../CLOSED_LOOP.md) |
+| Why does the robot stop early? | `robodatakit failure-study examples/failure_smoke.json --output lab23-small` | Open `lab23-small/report.html`. Choose **Heading** to inspect the turn at frame 83, then [reproduce the full study](../FAILURES.md#repeat-the-full-study). |
 
 ## Prepare a training set
 
