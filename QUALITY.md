@@ -1,14 +1,14 @@
-# RoboDataKit v0.6 · 如何用七项证据判断一条示教的质量
+# RoboDataKit v0.6 · Assessing a demonstration across seven dimensions
 
-在一段合成示教中，两台相机都能为 20 个采样时刻各找到一幅编号测试卡的画面。综合分达到 94.51，为什么报告仍建议复核？
+In one synthetic demonstration, both cameras supply a numbered image for every one of 20 observations. The episode scores 94.51 out of 100. Why does the report still recommend review?
 
-关键在于时间偏差。相机每秒拍摄 10 帧，相邻画面间隔 100 毫秒。侧视相机的显示时间整体延后了 40 毫秒，仍在半帧的匹配容差内，却超过了 37.5 毫秒的复核线。**画面能一一配对，时间偏差却足以触发复核。**
+Each camera records ten images per second, 100 milliseconds apart. The side camera's images appear 40 milliseconds late. That difference falls within the half-frame matching tolerance but exceeds the 37.5 ms review threshold. **Every image matches, yet the timing still warrants investigation.**
 
-[清洗与导出](CLEAN.md)解决了如何按审核意见修剪轨迹的问题。要判断导出后还剩哪些问题，`score` 给出三种互补的结果。**质量分**概括已经测到的风险，**证据覆盖率**说明多少评分权重有数据支持，**初筛状态**指出哪些问题必须优先处理。三者都可以追溯到原始计数。
+After [cleaning and export](CLEAN.md), three complementary results describe the remaining risks. The **quality score** summarizes measured risks. **Evidence coverage** indicates how much of the scoring weight has supporting data. **Screening status** identifies issues that require attention. All three can be traced to the underlying counts.
 
-## 1. 十条轨迹中，哪几条可以通过初筛？
+## 1. Which demonstrations pass screening?
 
-在项目根目录运行以下命令。建议使用 Python 3.11 或 3.12，将输出写入新路径。安装依赖后可以离线生成合成数据、运行评分并打开报告。
+Run the example from the repository root with Python 3.11 or 3.12 and fresh output paths. Once installed, the example runs entirely offline.
 
 ```bash
 python3 -m venv .venv
@@ -18,33 +18,33 @@ python examples/make_quality_demo.py exercise
 robodatakit score exercise/raw --profile examples/quality_demo.json --review exercise/simulated-review.json --json lab.json --html lab.html
 ```
 
-生成器写入 10 条双相机示教，视频内容均为合成测试卡，每条 20 帧。网页用 EP 表示一条示教（episode，本文称为轨迹），用 F 表示帧（frame），编号都从 0 开始。EP 1 的关节位置包含一个无效数值（NaN），触发阻断，命令在写出 `lab.json` 和 `lab.html` 后返回 `1`。无阻断时返回 `0`，参数错误、审核错配或报告生成失败时返回 `2`。
+The generator creates ten demonstrations of 20 frames each, with synthetic test cards in both views. EP denotes an episode and F a frame. Both counts start at zero. EP 1 contains an invalid joint reading (`NaN`), so the command writes `lab.json` and `lab.html` and returns `1`. It returns `0` when no episode is blocked and `2` for invalid arguments, incompatible reviews or report failures.
 
-打开 `lab.html`，选择开头的 EP 5，在同步维度查看侧视相机的偏差。再选 EP 9，把试算中的人工审核权重调到 0。综合分从 85 升至 100，已确认的异常仍留在复核队列里。权重只影响网页中的试算结果，源文件和正式报告保持原样。
+Open `lab.html`, select EP 5 and inspect side-camera skew under synchronization. Then select EP 9 and set the human review weight to zero in the interactive calculation. The score increases from 85 to 100. The confirmed anomaly stays in the review queue. The browser leaves the source data and original report unchanged.
 
-下表按缺陷类型列出十条轨迹。视频中每帧的显示时间戳（presentation timestamp，PTS）决定了该帧落在时间轴的哪个位置。加加速度指加速度随时间的变化率。表中 `2/19` 表示 19 个可比较窗口中有 2 个超限。
+The following table uses the presentation timestamp (PTS) to locate a video frame in time. Jerk is the rate of change of acceleration. A count of 2/19 means that two of 19 valid windows exceed the limit.
 
-| 轨迹 | 脚本注入的变化 | 预期结果 |
+| Episode | Controlled change | Expected result |
 |---|---|---|
-| EP 0 | 平稳运动，未提供审核 | 自动分 100，证据覆盖率 85%，通过初筛 |
-| EP 1 | F7 的位置有 NaN | 完整性 25，综合分 80.63，阻断 |
-| EP 2 | F10 的位置脉冲 +0.6 | 速度 2/19、加速度 3/18、加加速度 4/17，运动分 0 |
-| EP 3 | F10 的动作脉冲 +1 | 动作突跳 2/19，动作分 0，状态速度没有超限 |
-| EP 4 | 侧视相机 F5–12 全黑 | 8 幅极端亮度、8 幅低锐度、7 个近似冻结转移，视频分 0 |
-| EP 5 | 侧视视频 PTS 延后 40 ms | 仍匹配 20/20，时间偏差达到半帧的 80%，同步分约 68.89 |
-| EP 6 | F3 至末尾位置保持不变 | 静止 1.6/1.9 秒，冗余维度 30 |
-| EP 7、8 | 任务编号、时间、位置、指令序列完全相同 | 同组各承担 1/2 冗余份额，冗余维度各 85，均需复核 |
-| EP 9 | 模拟人工确认 F8–9 | 覆盖 2/20 帧，人工分 0，自动分 100，综合分 85 |
+| EP 0 | Smooth movement, no review | Automatic score 100, coverage 85%, passed |
+| EP 1 | Invalid position at F7 | Integrity 25, overall score 80.63, blocked |
+| EP 2 | Position spike of +0.6 at F10 | Speed 2/19, acceleration 3/18, jerk 4/17, motion score 0 |
+| EP 3 | Command spike of +1 at F10 | Jumps 2/19, action score 0, no speed violation |
+| EP 4 | Black side view at F5–12 | 8 extreme exposures, 8 low-sharpness images and 7 frozen transitions, video score 0 |
+| EP 5 | Side-camera PTS delayed by 40 ms | 20/20 matches, skew at 80% of half a frame, synchronization score ≈68.89 |
+| EP 6 | Position fixed from F3 onward | Stationary for 1.6 of 1.9 s, redundancy score 30 |
+| EP 7 and 8 | Identical task, time, position and command sequences | Each bears half the duplicate risk, scores 85 for redundancy and requires review |
+| EP 9 | Simulated confirmation of F8–9 | 2/20 confirmed frames, review score 0, automatic score 100, overall score 85 |
 
-全组综合分为 90.13，但 10 条轨迹中只有 1 条通过初筛，另有 1 条阻断、8 条待复核。要解释这个差距，先从单个异常怎样影响分数算起。
+The dataset scores 90.13, yet only one episode passes. One is blocked and eight require review. To explain this gap, start with the contribution of a single violation.
 
-## 2. 从一次超限到整批数据的分数
+## 2. From a threshold violation to a dataset score
 
-### 2.1 物理阈值和评分阈值分开
+### Separate physical limits from scoring thresholds
 
-以第 5 节的 SO-101 机械臂为例。夹爪相邻两条指令的差值绝对值大于 7.2，检测器就记录一次超限。7.2 使用原始动作单位。统计所有启用轴后，265 个有效窗口中有 4 个超限，风险比例为 $r=4/265$。评分器用无量纲的比例打分，默认在风险达到 10% 时扣完这一项的分数。
+In the SO-101 example in Section 5, a change in gripper command greater than 7.2 in magnitude triggers a warning. This limit uses the original command units. Across all enabled axes, four of 265 valid windows exceed a limit, giving a dimensionless risk $r=4/265$. By default, a 10% violation rate exhausts this metric's score.
 
-每个指标定义满分端点 $g$ 和零分端点 $b$，满足 $0\le g<b$。风险越低越好。
+Each metric has a full-score threshold $g$ and a zero-score threshold $b$, where $0\le g<b$. Lower risk earns a higher score.
 
 ```python
 def risk_score(r, g, b):
@@ -55,75 +55,75 @@ def risk_score(r, g, b):
     return 100 * (1 - min(1, max(0, (r - g) / (b - g))))
 ```
 
-当 $r\le g$ 时得 100 分，当 $r\ge b$ 时得 0 分，中间按直线插值。以上例的 $g=0$、$b=0.1$ 代入，动作连续性为 $100(1-4/26.5)\approx84.91$ 分。固定端点后，新增样本不会改变同一风险比例对应的分数。若多个样本都触及零分端点，可再比较超限率与峰值。
+The score is 100 for $r\le g$, zero for $r\ge b$ and linear between the two. Setting $g=0$ and $b=0.1$ gives action continuity of $100(1-4/26.5)\approx84.91$. Fixed thresholds keep the mapping stable as new samples arrive. Compare raw rates and peaks to distinguish cases that all score zero.
 
-### 2.2 先融合指标，再融合维度
+### Combine metrics within dimensions, then combine dimensions
 
-每个指标或维度都有名义权重 w、有效证据比例 c 和得分 s。有效权重为 w × c。下面用三项证据算一次加权平均。
+Each contribution has nominal weight $w$, evidence coverage $c$ and score $s$. Its effective weight is $wc$.
 
 ```python
 from robodatakit.quality_score import combine
 
-# 30 权重的第一项有完整证据且得 0 分，第二项缺失，第三项只覆盖一半。
+# The first metric has weight 30 and scores zero. The next two have no coverage and half coverage.
 score, coverage = combine([(30, 1, 0), (50, 0, None), (20, .5, 100)])
 assert score == 25 and coverage == .4
 ```
 
-上例中三项的有效权重依次为 30、0、10。第一项实测为零，仍占 30 份权重。第二项缺少证据，权重为零。第三项贡献 $10\times100$，因此得分为 25，覆盖率为 40%。
+The effective weights are 30, 0 and 10. A measured zero retains its full weight of 30. A missing observation contributes no weight. The last metric contributes $10\times100$, giving a score of 25 and coverage of 40%.
 
 $$
 S=\frac{\sum_i w_i c_i s_i}{\sum_i w_i c_i},\qquad C=\frac{\sum_i w_i c_i}{\sum_i w_i}.
 $$
 
-上式先在一个维度内合并指标，再把各维度的 $S$ 和 $C$ 代回同一公式。有效权重之和为零时，分数为空，网页显示「—」。报告文件中的 `coverage` 用 0 到 1 表示权重覆盖比例，网页将它换算成百分比。
+Apply these formulas first to metrics within each dimension and then to the resulting scores and coverage across dimensions. When the effective weights sum to zero, the score is unavailable and the interface displays a dash. The report stores `coverage` as a fraction and the browser displays it as a percentage.
 
-六个自动检测维度单独合并，得到 `auto_score` 和 `auto_coverage`。再加入人工审核，就得到七维综合分和综合覆盖率。人工审核的默认权重为 15%。因此 EP 0 即使自动证据齐全、综合分达到 100，缺少人工审核时综合覆盖率也只有 85%。
+The six automatic dimensions yield `auto_score` and `auto_coverage`. Adding human review gives the overall score and coverage. Its default weight is 15%, so EP 0 can earn 100 from complete automatic evidence and still have only 85% overall coverage.
 
-### 2.3 整个数据集如何汇总
+### Pool episodes by frame count and evidence
 
-第 $e$ 条轨迹的声明帧数为 $N_e$，证据覆盖率为 $C_e$，得分为 $S_e$。把帧数当作轨迹的名义权重，得到
+For episode $e$, let $N_e$ be the declared frame count, $C_e$ its coverage and $S_e$ its score. The nominal episode weight is its frame count.
 
 $$
 S_{\mathrm{data}}=\frac{\sum_e N_e C_e S_e}{\sum_e N_e C_e},\qquad C_{\mathrm{data}}=\frac{\sum_e N_e C_e}{\sum_e N_e}.
 $$
 
-也可以先跨轨迹按帧数和证据覆盖率汇总各维度，再按维度权重合并。单元测试核对了两种汇总顺序。
+Pooling each dimension across episodes before applying dimension weights gives the same result. The unit tests verify both orders.
 
-简单例子中，100 帧的轨迹得 90、覆盖 100%，300 帧的轨迹得 60、覆盖 50%。综合分为 (100×90 + 150×60)/250 = 72，覆盖率 62.5%。这是对实际已测分数的加权。每条轨迹先经过有界映射，因此它与先汇总所有超限次数再打一次分可能不同。
+Consider 100 frames scoring 90 at full coverage and 300 frames scoring 60 at half coverage. The effective counts are 100 and 150. The score is (100×90 + 150×60)/250 = 72 and coverage is 62.5%. Each episode's score is bounded before pooling, so scoring a single pooled violation rate can produce a different answer.
 
-报告保留阻断轨迹，并用 `summary.counts` 单列三种初筛状态的数量。如果训练时每个任务或每条轨迹有相同的抽样机会，可用相应的抽样权重另算一次，比较两种采样方式下训练数据的质量。
+Blocked episodes remain visible. `summary.counts` reports the three screening counts separately. If the training sampler gives each task or episode equal probability, recompute the summary using those weights to estimate the quality of examples the model actually sees.
 
-## 3. 默认评分表
+## 3. Default scoring parameters
 
-下表给出前述公式的默认参数。风险按比例配置，0.1 表示 10%。同步指标先取绝对时间误差的第 95 百分位数（P95），再除以相机半帧的时长。这样可以比较不同帧率的相机。
+The profile expresses risk rates as fractions. A value of 0.1 denotes 10%. To compare cameras at different frame rates, the synchronization metric divides the 95th percentile (P95) of absolute time error by half the camera frame period.
 
-| 维度 | 名义权重 | 风险指标 | 维度内权重 | 满分至零分的风险端点 |
+| Dimension | Weight | Risk metrics | Internal weights | Risk at full and zero credit |
 |---|---:|---|---|---|
-| 数据完整性 | 20 | 无效帧位、采样间隔异常 | 75、25 | 0–5%、0–10% |
-| 运动平滑性 | 15 | 速度、加速度、加加速度超限 | 20、35、45 | 各 0–10% |
-| 动作连续性 | 10 | 单步指令突跳 | 100 | 0–10% |
-| 视频质量 | 15 | 极端亮度、低锐度、疑似冻结 | 35、35、30 | 0–10%、1–25%、2–30% |
-| 多模态同步 | 15 | 未匹配、归一化 P95 | 60、40 | 0–5%、0.10–1.00 个半帧 |
-| 数据冗余度 | 10 | 静止时长、同组冗余份额 | 70、30 | 15–65%、0–100% |
-| 人工审核 | 15 | 确认异常帧的并集占比 | 100 | 0–10% |
+| Data integrity | 20 | Invalid slots, irregular intervals | 75, 25 | 0–5%, 0–10% |
+| Motion smoothness | 15 | Excess speed, acceleration, jerk | 20, 35, 45 | 0–10% each |
+| Action continuity | 10 | Single-step command jumps | 100 | 0–10% |
+| Video quality | 15 | Extreme exposure, low sharpness, suspected freezes | 35, 35, 30 | 0–10%, 1–25%, 2–30% |
+| Synchronization | 15 | Unmatched frames, normalized P95 | 60, 40 | 0–5%, 0.10–1.00 half-frame periods |
+| Redundancy | 10 | Stationary time, duplicate share | 70, 30 | 15–65%, 0–100% |
+| Human review | 15 | Fraction of frames covered by confirmed anomalies | 100 | 0–10% |
 
-`profile.weights` 和 `profile.anchors` 分别设置维度权重和评分端点。[评分实现](robodatakit/quality_score.py)中的 `SPECS` 保存维度内权重。评分配置标识 `profile_id` 由版本常量、指标定义和解析后的配置共同决定。比较不同数据批次时，应同时记录输入数据版本和审核快照。
+`profile.weights` and `profile.anchors` control dimension weights and scoring thresholds. [`SPECS`](robodatakit/quality_score.py) defines within-dimension weights. The version constant, metric definitions and resolved configuration determine `profile_id`. Record the dataset revision and review snapshots alongside the profile for comparisons across batches.
 
-## 4. 七个维度如何计算
+## 4. Measure each dimension
 
-### 4.1 数据完整性
+### Data integrity
 
-每个风险比例都需要明确分母。首先要确定一条轨迹本应包含多少帧。[LeRobot v3.0](https://huggingface.co/docs/lerobot/lerobot-dataset-v3) 允许多条轨迹共享一个文件。[读取模块](robodatakit/quality_data.py)中的 `manifest`、`read_shards` 和 `inspect_rows` 依次解析清单、读取分片并检查编号、长度和全局索引范围。
+Every rate requires a denominator. Start by establishing the expected frame count for an episode. In [LeRobot v3.0](https://huggingface.co/docs/lerobot/lerobot-dataset-v3) multiple episodes can share a file. The [data reader](robodatakit/quality_data.py) uses `manifest`, `read_shards` and `inspect_rows` to determine boundaries, read shards and check numbering, lengths and global ranges.
 
-按每条轨迹声明的 N 个帧位建立数组。检查原始帧号、全局索引、时间、任务编号范围以及状态和动作的维度与有限性。缺失或重复出现的帧位标记无效。同一帧既有 NaN 又有错误索引只计一次。越界和冗余行另计为 E。设无效帧位为 B，风险为 $(B+E)/(N+E)$。这样既能反映重复帧带来的歧义，又能计入多余行。
+Allocate $N$ slots for the declared frames. Check frame numbers, global indices, time, task bounds, vector dimensions and finite values. Missing or duplicated slots are invalid. A slot with both a bad index and a NaN counts once. Let $B$ denote invalid slots and $E$ extra or out-of-range rows. The risk is $(B+E)/(N+E)$, accounting for both ambiguity and surplus records.
 
-时间检查只使用相邻可用时间戳。沿用[基础检查](AUDIT.md)的间隔规则，默认允许实际间隔偏离采样周期 20%，另加 1 微秒的舍入余量。可比较的相邻时间对数除以 $N-1$，得到这项指标的覆盖率。时间倒退、重复或非法值使相关帧位无效。位置无效而时间仍合法时，视频时间仍可被验证。
+Adjacent usable timestamps follow the [basic audit](AUDIT.md) tolerance of 20% of a nominal period plus one microsecond. The number of comparable pairs divided by $N-1$ gives interval coverage. Repeated, decreasing or invalid timestamps invalidate affected slots. An invalid position can still have a usable timestamp for camera checks.
 
-程序需要有效的全局清单才能确定各轨迹的边界和长度。若问题可定位到某条轨迹，例如坏行或缺失分片，就阻断对应轨迹，并继续检查其他数据。
+A valid global manifest establishes episode boundaries. Local failures, such as a corrupt row or missing shard, block the affected episodes while the remaining checks continue.
 
-### 4.2 运动平滑性
+### Motion smoothness
 
-帧位完整后，可以比较连续采样点上的关节位置。[运动评分模块](robodatakit/quality_motion.py)复用 [v0.2 的轨迹检测器](TRAJECTORY.md)。设 $q_i$ 为关节位置，$t_i$ 为实际采样时间。相邻采样间隔可能不同，计算速度、加速度和加加速度时都要使用实测时间。
+The [motion scorer](robodatakit/quality_motion.py) reuses the [trajectory detector](TRAJECTORY.md). Let $q_i$ and $t_i$ denote position and actual sample time. The following expressions allow unequal intervals.
 
 ```python
 v_i = (q[i] - q[i-1]) / (t[i] - t[i-1])
@@ -131,23 +131,23 @@ a_prev = 2 * (v_i - v_prev) / (t[i] - t[i-2])
 jerk = 3 * (a_prev - a_prevprev) / (t[i] - t[i-3])
 ```
 
-第二行中的 `a_prev` 位于中间帧 $i-1$，第三行使用连续四个原始采样点。这是三阶差商乘 3!，等间隔时化为三阶位置差分除以 Δt³。测试用非均匀采样的 q(t)=t³，验证计算值为 6。高阶差分容易放大编码器噪声，阈值必须匹配单位、采样频率和传感器特性。
+`a_prev` belongs at frame $i-1$. Jerk uses four consecutive samples and equals six times the third divided difference. At constant spacing this reduces to the third position difference divided by $\Delta t^3$. A test using irregular samples of $q(t)=t^3$ recovers 6. Higher derivatives amplify sensor noise, so thresholds depend on units, sampling rate and sensor characteristics.
 
-速度、加速度、加加速度理论窗口上限依次为 N−1、N−2、N−3。实际只在连续有效窗口计算，不能跨无效位置、超容差间隔或轨迹边界。某窗口中任意启用轴超限就计一次，同一窗口五个关节超限仍计一次。风险为超限窗口数 / 有效窗口数，覆盖率为有效窗口数 / 理论上限。未配置阈值、没有有效窗口时不评分。每轴可单独设置阈值，列表中的 null 可屏蔽该轴。
+For $N$ frames, the maximum window counts are $N-1$, $N-2$ and $N-3$. Invalid positions, excessive time deviations and episode boundaries break continuity. Any enabled axis over the limit marks the window once, even if several axes exceed it. Divide violations by valid windows for risk and valid windows by possible windows for coverage. A missing threshold or no valid windows leaves a metric unscored. A per-axis `null` disables that axis.
 
-### 4.3 动作连续性
+### Action continuity
 
-控制向量 $u$ 和观测位置 $q$ 可能使用不同的单位。对每一轴，检测器比较相邻指令的绝对差 $\lvert u_i-u_{i-1}\rvert$ 与阈值 `max_action_step`。这里关心的是一步之内指令改变多少，因此直接使用差值。与速度一样按窗口计数，最多 N−1 个。EP 3 显示了一次指令脉冲如何导致进入与返回两个跳变，关节状态仍保持平滑。
+Commands $u$ can have different units from positions $q$. Compare each absolute step $\lvert u_i-u_{i-1}\rvert$ with `max_action_step`. At most $N-1$ windows contribute. In EP 3, one command pulse creates two jumps, entering and leaving the pulse, while measured position remains smooth.
 
-二值夹爪开关、控制模式切换和角度回绕都可能产生合法跳变。将离散轴标为 `null`、在上游按传感器单位展开周期角度，或为不同控制模式分别配置阈值，可让动作分更贴近实际控制含义。
+Binary gripper switches, control mode changes and angle wraparound can all produce legitimate jumps. Disable discrete axes with `null`, unwrap periodic angles upstream or calibrate separate limits for each control mode.
 
-### 4.4 视频质量
+### Video quality
 
-动作的数值记录本身无法揭示视频中的黑屏。以 EP 4 为例，运动平稳，侧视视频却有 8 帧全黑。[视频评分模块](robodatakit/quality_video.py)将每台相机的匹配画面按比例缩放为灰度图，默认宽 160 像素，再把灰度值转换为浮点数以防差分溢出。一次解码即可计算三种风险。
+Smooth motion cannot reveal the eight black side-camera frames in EP 4. The [video scorer](robodatakit/quality_video.py) preserves aspect ratio while resizing matched images to grayscale at a default width of 160 pixels. Floating-point conversion prevents overflow during differencing. A single decoding pass measures three risks.
 
-**极端亮度。** 灰度 ≤8 或 ≥247 的像素合计占比达到 95% 时命中。风险为命中帧数 / 匹配帧数。该指标也可能标记极端高对比图案。
+**Extreme exposure.** Flag an image when at least 95% of its pixels have intensity at most 8 or at least 247. Divide flagged images by matched images. Very high-contrast patterns can also meet this condition.
 
-**低锐度。** 参考 [OpenCV 的拉普拉斯算子说明](https://docs.opencv.org/4.x/d5/db5/tutorial_laplace_operator.html)，对图像内部像素使用四邻域二阶差分。方差小于 12 的图像为低锐度候选。
+**Low sharpness.** A four-neighbor [Laplacian](https://docs.opencv.org/4.x/d5/db5/tutorial_laplace_operator.html) measures spatial variation on interior pixels. Variance below 12 indicates low sharpness.
 
 ```python
 y = gray.astype("float32")
@@ -156,15 +156,15 @@ lap = (y[1:-1, :-2] + y[1:-1, 2:] + y[:-2, 1:-1]
 sharpness = lap.var(dtype="float64")
 ```
 
-**疑似冻结。** 相邻匹配灰度图之间的平均绝对像素差不超过 0.3，且这种低变化持续至少 0.5 秒，则将这段内的低变化转移全部计入。8 帧完全相同产生 7 个转移。缺失画面或 PTS 间隔超过 1.5 / min(机器人频率, 相机频率) + 1 微秒时断开。短到无法测量冻结的孤立片段不产生满分证据。
+**Suspected freezes.** Count transitions with mean absolute grayscale difference at most 0.3 when this persists for at least 0.5 seconds. Eight identical images yield seven transitions. A missing image or PTS gap exceeding 1.5 times the slower sampling period plus one microsecond breaks the sequence. Short isolated runs cannot establish the absence of freezing.
 
-每个指标取有证据的相机中风险最高的值，防止正常相机掩盖另一台相机的故障。亮度和锐度的覆盖率等于全部相机的匹配帧数除以预期帧数。冻结检测改用足够长的连续片段所含的相邻转移数除以理论转移总数。
+Each metric uses the highest measured camera risk. Exposure and sharpness coverage divide total matched frames by expected frames across cameras. Freeze coverage counts transitions in sufficiently long runs against all possible transitions.
 
-EP 4 中同样的 8 帧黑屏同时触发亮度和锐度检查，合计仍是 8 帧。低纹理场景和真实停顿也可能产生相似信号，复核时可对照另一视角和关节运动。
+The same eight black frames in EP 4 trigger both exposure and sharpness checks. Low-texture scenes and genuine pauses can produce similar readings. Compare the other camera and joint motion during review.
 
-### 4.5 多模态同步
+### Synchronization
 
-[PyAV 时间基准](https://pyav.org/docs/stable/api/time.html) 给出了 PTS 与秒数的关系。每台相机独立使用该轨迹在原视频分片内的起点。
+[PyAV's time base](https://pyav.org/docs/stable/api/time.html) converts video timestamps to seconds. Each camera supplies its own episode offset within its source shard.
 
 ```python
 target = camera_start + row_timestamp
@@ -172,76 +172,76 @@ observed = float(frame.pts * frame.time_base - stream_origin)
 error_ms = abs(observed - target) * 1000
 ```
 
-在对应半开视频区间内按时间顺序选择附近尚未使用的最近候选，默认误差限制为半个相机帧周期加 1 微秒。并列优先更早帧。无法匹配的帧计入未匹配率。误差 ≤1 微秒按数值噪声计零，剩余误差和这些零值一起参与 P95 计算。对每台相机各自求绝对时间差的第 95 百分位，再除以 500/fps_camera 毫秒，得到半帧单位的偏差。再分别选取最差的未匹配率和最差的归一化偏差。
+Within the half-open clip, select the nearest unused candidate in time order, preferring the earlier frame on ties. The default tolerance is half a camera period plus one microsecond. Unmatched observations contribute to the missing rate. Treat errors of at most one microsecond as zero and include those zeros in P95. For each camera, divide P95 by `500 / fps_camera` milliseconds. Take the worst unmatched rate and worst normalized skew independently.
 
-回到 EP 5。两台相机的未匹配率均为零，该项得 100 分。侧视相机的归一化偏差为 $40/50=0.8$，对应 $100(1-0.8)/(1-0.1)=22.22$ 分。按 60% 和 40% 合并，同步分为 68.89。其他五项自动检测各得 100 分，人工审核缺失，综合分为
+In EP 5, both cameras match every observation and earn 100 on the first metric. The side camera's normalized skew is $40/50=0.8$, worth $100(1-0.8)/(1-0.1)=22.22$. Combining the metrics at weights 60 and 40 yields 68.89. The other five automatic dimensions each score 100, with no human review.
 
 $$
 \frac{70\times100+15\times68.89}{85}\approx94.51.
 $$
 
-归一化偏差 0.8 超过复核线 0.75，即 $50\times0.75=37.5$ 毫秒。由此可以同时解释高分和复核状态。
+The normalized skew of 0.8 exceeds the review threshold of 0.75, equivalent to $50\times0.75=37.5$ milliseconds. This explains both the high score and the review decision.
 
-相机文件缺失时，该相机未匹配率为 100%，触发阻断。只有匹配成功的帧才能提供时间偏差证据。没有声明相机时，视频与同步两个维度都缺少证据。若要检查视频重编码前的实际曝光时刻与电机采样时刻，还需要共同的硬件时钟、触发信号或两侧都能观察到的事件。
+A missing camera file yields a 100% unmatched rate for that camera and blocks the episode. Only matched frames supply skew evidence. If the dataset declares no cameras, video and synchronization remain unmeasured. Testing actual exposure time against motor sampling requires a shared hardware clock, a trigger or an independently observable event.
 
-### 4.6 数据冗余度
+### Redundancy
 
-静止检测要求启用关节的低速度和窗口内位置范围都符合设置，且持续时间达到 `idle_seconds`。风险为静止区间的总秒数 / 足够长的有效连续运动段秒数。持续时间不足以判定的短链条不计入分母。静止占比不超过 15% 先给满分，达到 65% 时为零。校准阈值时，分别测量正常抓握、等待和任务结束后的停留时间。
+A pause must satisfy the enabled joints' speed and range limits for at least `idle_seconds`. Divide stationary duration by the duration of valid continuous runs long enough to evaluate. Fractions up to 15% earn full credit and 65% or more earns zero. Measure normal grasps, waits and post-task pauses separately when setting limits.
 
-跨轨迹重复检测使用本次选中范围内无结构错误、无间隔异常的数值数据。按顺序读取 `task_index`、`timestamp`、`observation.state` 和 `action`，计算数值序列的指纹，忽略全局索引和轨迹编号。m 条完全相同的轨迹共享冗余量，每条承担 (m−1)/m。两个副本各承担 50%，避免任意指定先读入者为高质量样本。若只有一条可比较轨迹，该项缺失。
+Exact duplication uses structurally valid episodes without interval faults in the selected cohort. A fingerprint covers the ordered values of `task_index`, `timestamp`, `observation.state` and `action`, ignoring global and episode indices. Each of $m$ identical episodes receives duplicate risk $(m-1)/m$. Two copies therefore share the risk equally at 50% each. One comparable episode supplies no evidence for duplication.
 
-重复检测比较完整数值序列。修改 `--episode` 的范围会改变参照集合，因而同一条轨迹的冗余分可能变化。比较两套配置时应固定参照集合。对动作相似但节奏不同的演示，[v0.8](CURATION.md) 使用进度对齐和距离阈值进一步筛选。
+Changing `--episode` can change the reference cohort and the result. Keep the cohort fixed when comparing profiles. [The selection chapter](CURATION.md) handles similar demonstrations performed at different speeds using progress alignment and distance thresholds.
 
-### 4.7 人工审核
+### Human review
 
-评分器调用 [v0.5 的审核校验模块](robodatakit/clean_review.py)中的 `read_reviews` 和 `verify_snapshot`，对原始数据复算检测批次、视频 PTS、事件清单和关节信息。审核 JSON 中的备注不会复制到报告。若批次不匹配或候选丢失，整个评分停止，避免错误关联。
+[`read_reviews` and `verify_snapshot`](robodatakit/clean_review.py) reconstruct the detection run, camera timestamps, events and joint information from the source. A different run or missing candidate stops scoring. Reviewer notes stay in the snapshot.
 
-审核快照中有 $M$ 个事件，已判定数 $D$ 等于确认数（`confirmed`）与误报数（`dismissed`）之和。程序合并所有确认区间，保留原始帧范围。确认异常帧去重后的数量除以 $N$ 得到风险比例，$D/M$ 则衡量判定进度。若没有快照、没有事件或没有判定结果，该维度为空。人工确认、待处理（`pending`）和存疑（`uncertain`）事件都会触发复核。
+For $M$ events, let $D$ count confirmed and dismissed decisions. Merge confirmed intervals on the original frame grid. Divide the number of distinct confirmed frames by $N$ for risk and use $D/M$ for decision coverage. No snapshot, no events or no decisions leaves this dimension empty. Confirmed, pending and uncertain events all trigger review.
 
-事件判定进度 $D/M$ 只描述已列出的候选。要估计漏报率，还需抽查检测器未标记的帧。自动检测和人工确认可能指向同一段异常，分配权重时需考虑这部分重叠。
+Decision coverage describes only listed candidates. Estimating missed detections requires sampling unflagged frames. Automatic and human evidence can refer to the same fault, so consider overlap when choosing weights.
 
-## 5. 逐步验算真实 SO-101 的 EP 1
+## 5. Reproduce the SO-101 score for episode 1
 
-在 [SO-101 机械臂的公开拾放数据](https://huggingface.co/datasets/lerobot/svla_so101_pickplace/tree/f641879e22172be7e8161d5e6c1503c2d2feb657)上，可以检验同一套计算如何处理多种同时出现的风险。全组包含 50 条轨迹、11,939 帧，采样率 30 Hz。仅 EP 1 使用脚本模拟的审核快照。示例将本批数据中各轴加加速度绝对值的第 99.5 百分位数取整作为阈值，适合演示计算过程。独立评估时应另选校准集。
+The [public SO-101 recording](https://huggingface.co/datasets/lerobot/svla_so101_pickplace/tree/f641879e22172be7e8161d5e6c1503c2d2feb657) contains 50 episodes and 11,939 frames at 30 Hz. Only episode 1 has a simulated review. The example uses rounded per-axis 99.5th percentiles of absolute jerk from this batch as illustrative limits. Use an independent calibration set for evaluation.
 
 ```bash
 sh examples/fetch_so101.sh so101-full --video
-robodatakit score so101-full --profile examples/quality_so101.json --review reference/so101-simulated-review.json --json so101.json --html so101.html --note "仅 EP 1 含模拟审核。演示阈值。"
+robodatakit score so101-full --profile examples/quality_so101.json --review reference/so101-simulated-review.json --json so101.json --html so101.html --note "Only episode 1 has a simulated review. Thresholds are illustrative."
 ```
 
-如果已有相同版本的完整数据集，请跳过下载。使用全量轨迹计算后再点击 EP 1，以保留跨轨迹重复比较证据。
+Skip the download if the full pinned dataset is available. Score the entire cohort before selecting EP 1 to retain duplicate evidence.
 
-| EP 1 的指标 | 测量依据 | 维度分 |
+| Dimension | Evidence for EP 1 | Score |
 |---|---|---:|
-| 完整性 | 266 个帧位、265 个间隔，未发现错误 | 100.00 |
-| 平滑性 | 速度 4/265、加速度 4/264、加加速度 7/263 | 79.70 |
-| 动作 | 4/265，位于 F42、122、196、201 | 84.91 |
-| 视频 | 两台相机均无三类缺陷命中 | 100.00 |
-| 同步 | 每台匹配 266/266，P95 约 0 ms | 100.00 |
-| 冗余 | 静止约 1.567/8.833 秒，未发现精确数值副本 | 96.17 |
-| 人工 | 14/14 条模拟判断，3 条确认只覆盖 F125 与 F126 | 92.48 |
+| Integrity | 266 slots and 265 intervals without errors | 100.00 |
+| Smoothness | Speed 4/265, acceleration 4/264, jerk 7/263 | 79.70 |
+| Action | 4/265 at F42, F122, F196 and F201 | 84.91 |
+| Video | No flagged images or freezes in either camera | 100.00 |
+| Synchronization | Both cameras match 266/266, P95 ≈0 ms | 100.00 |
+| Redundancy | Stationary for approximately 1.567 of 8.833 s, no exact duplicate | 96.17 |
+| Review | 14/14 simulated decisions, three confirmations at F125 and F126 | 92.48 |
 
-平滑性的三个分项依次为 84.9057、84.8485 和 73.3840，按 20%、35%、45% 得到 79.7009。审核事件并集是 [125,127)，两帧占 0.75188%，按 0 到 10% 的风险端点得到 92.4812 分。v0.5 清洗用 `--pad 1` 在两侧各加一帧，共排除 4 帧，评分依据仍是原始确认的 2 帧。
+The three motion scores are 84.9057, 84.8485 and 73.3840. Weights of 20%, 35% and 45% yield 79.7009. The union of confirmed frames is `[125, 127)`, or 0.75188% of the episode, giving 92.4812. Cleaning with `--pad 1` removes four frames. Scoring uses the original two confirmed frames.
 
-使用完整精度得到自动分 94.1914、综合分 93.9349、覆盖率 100%。虽然分数高，已确认异常使它进入复核队列。
+Full precision gives an automatic score of 94.1914, an overall score of 93.9349 and 100% coverage. The confirmed events still require review.
 
-全量报告自动分 89.36，综合分 89.37，覆盖率 85.33%。仅一条轨迹有审核快照，占 $266/11939\approx2.23\%$ 的帧权重，因此人工结论对全组分数的影响很小。22 条通过初筛，28 条需复核，阻断数为零。
+Across the dataset, the automatic score is 89.36, the overall score 89.37 and coverage 85.33%. The reviewed episode represents only $266/11939\approx2.23\%$ of the frames. Twenty-two episodes pass, 28 require review and none are blocked.
 
-如果只看维度分，动作连续性以 57.86 分排在末位。若看对综合分的影响，平滑性虽然有 70.26 分，但其名义权重为 15，高于动作项的 10。折算后，平滑性扣去 5.23 分，动作连续性扣去 4.94 分。选择优先排查的风险时，这两个排序回答的是不同的问题。
+Action continuity has the lowest dimension score at 57.86. Motion smoothness scores 70.26 but carries weight 15 against action's 10. Smoothness therefore costs 5.23 points overall and continuity costs 4.94. The largest raw risk and the largest contribution to the total can lead to different priorities.
 
-## 6. 如何解释初筛状态
+## 6. Interpret screening status
 
-状态优先于综合分。默认门槛属于项目策略，可在 profile.gates 查看。
+Screening takes precedence over the score. The following default rules are configurable through `profile.gates`.
 
-| 结果 | 默认条件 |
+| Status | Conditions |
 |---|---|
-| 阻断 blocked | 数值分片错误、无效或多余行、必要视频不可读、任一相机未匹配率超过 2% |
-| 需复核 review | 有异常采样间隔或少量未匹配、时间偏差 P95 超过 0.75 个半帧、存在完全重复数值轨迹、人工已确认或有未决项、总分低于 80、覆盖率低于 80%、启用维度低于 60 或启用指标零分 |
-| 通过初筛 ok | 无上述情形，可继续下游检查，允许缺少人工审核 |
+| Blocked (`blocked`) | Numeric shard fault, invalid or extra rows, unreadable required video, or more than 2% unmatched in any camera |
+| Review (`review`) | Irregular intervals, some unmatched images, P95 above 0.75 half-frame periods, exact duplicates, confirmed or unresolved events, score below 80, coverage below 80%, enabled dimension below 60 or enabled metric scoring zero |
+| Passed (`ok`) | None of the above. Human review may be absent |
 
-评分器只读取源数据。对阻断项优先核对分片与采集日志，对待复核项按报告中的帧号进入[人工审核](REVIEW.md)，再用[清洗工具](CLEAN.md)生成裁剪计划。裁剪后轨迹编号和帧号可能变化，应重新审核并保存新快照。
+The scorer reads the source without modifying it. Investigate shards and capture logs for blocked episodes. Open flagged frames in the [review interface](REVIEW.md) and generate a [cleaning plan](CLEAN.md). After trimming, frame and episode identifiers may change. Save new reviews against the new data.
 
-## 7. Python 调用、定制和测试
+## 7. Configure and test a scoring run
 
 ```python
 import json
@@ -251,7 +251,7 @@ from robodatakit import score_dataset, write_report
 profile = json.loads(Path("examples/quality_demo.json").read_text())
 r = score_dataset("exercise/raw", profile,
                   reviews=["exercise/simulated-review.json"],
-                  title="七维评分练习", note="合成数据与模拟审核")
+                  title="Seven dimensions of data quality", note="Synthetic data and simulated reviews")
 write_report(r, "exercise/raw", json_path="scores.json", html_path="scores.html")
 
 for ep in r["episodes"]:
@@ -260,7 +260,7 @@ for ep in r["episodes"]:
 print(r["episodes"][5]["evidence"]["cameras"])
 ```
 
-调参时先确定单位、相机缩放宽度、关节类型和任务。假设训练特别依赖动作连续性，可在调用前调整配置，重新生成正式报告。
+Establish sensor units, image width, joint types and task requirements before changing weights. To emphasize action continuity, apply the following changes before calling `score_dataset` and write a fresh report.
 
 ```python
 profile["weights"].update(action=20, video=10)
@@ -268,21 +268,21 @@ profile["anchors"]["action"] = [0.005, 0.08]
 profile["gates"]["min_dimension"] = 65
 ```
 
-权重允许不等于 100，内部会自动归一化。不要只比较改权重前后的总分。对同一批已人工标注的轨迹检查误报、漏报、前 K 条复核命中率和名单变化。浏览器试算只重算所选轨迹的综合分和覆盖率，正式初筛状态保持不变。
+The scorer normalizes weights automatically. On the same labeled episodes, compare false alarms, missed detections, precision among the first K review candidates and changes in queue membership. The interactive browser calculation affects the selected episode's score and coverage only. It preserves the official screening decision.
 
-复算审核记录时，用 `--review-camera`、`--review-tolerance`、`--review-max-skew-ms` 或 `--review-config` 指定当时的参数。`--review-config` 读取 v0.4 的轨迹检测配置，`--profile` 读取本次评分配置，其中可以包含 `max_jerk`。没有快照时省略 `--review`。一次可传入多份快照，每条轨迹最多一份。用 `--episode` 指定子集时，所有快照都应属于该子集。
+Use `--review-camera`, `--review-tolerance`, `--review-max-skew-ms` or `--review-config` to reconstruct review conditions. `--review-config` reads the v0.4 detector settings. `--profile` reads the scoring configuration, which can include `max_jerk`. Supply at most one `--review` per episode and omit it when no snapshot exists. Every supplied snapshot must belong to the cohort selected with `--episode`.
 
-| 源码位置 | 建议阅读的问题 |
+| Source | What to inspect |
 |---|---|
-| [`robodatakit/quality_score.py`](robodatakit/quality_score.py) | risk_score、combine、dimension、summarize 如何处理空值和不同长度 |
-| [`robodatakit/quality_data.py`](robodatakit/quality_data.py) | 如何识别错位的帧号和损坏的值 |
-| [`robodatakit/quality_motion.py`](robodatakit/quality_motion.py) | 如何复用 v0.2 检测器并计算非等间隔加加速度 |
-| [`robodatakit/quality_video.py`](robodatakit/quality_video.py) | 如何按相机 PTS 选帧、计算图像指标和时间偏差 |
-| [`robodatakit/quality.py`](robodatakit/quality.py) | 如何结合上述证据、核对审核快照、处理阻断条件和输出报告 |
-| robodatakit/score.html | 离线筛选、排序、展开证据与权重试算 |
-| examples/make_quality_demo.py | 如何构造有已知答案的端到端练习 |
+| [`quality_score.py`](robodatakit/quality_score.py) | Missing evidence and length weighting in `risk_score`, `combine`, `dimension` and `summarize` |
+| [`quality_data.py`](robodatakit/quality_data.py) | Misaligned frame numbers and corrupt values |
+| [`quality_motion.py`](robodatakit/quality_motion.py) | Detector reuse and irregularly sampled jerk |
+| [`quality_video.py`](robodatakit/quality_video.py) | PTS matching, image metrics and skew |
+| [`quality.py`](robodatakit/quality.py) | Review verification, screening gates and report generation |
+| [`score.html`](robodatakit/score.html) | Offline filtering, sorting, evidence inspection and weight changes |
+| [`make_quality_demo.py`](examples/make_quality_demo.py) | End-to-end examples with known results |
 
-运行完整单元与集成测试。浏览器测试为可选项。
+Run the unit and integration tests below. Browser checks are optional.
 
 ```bash
 python -m pip install ".[clean,score]"
@@ -292,20 +292,20 @@ python -m playwright install chromium
 python -m tests.browser_score lab.html
 ```
 
-## 8. 如何从演示配置过渡到训练项目
+## 8. Calibrate for a training project
 
-1. 按机器人型号、任务、帧率和控制模式分组。先检查各关节单位，区分夹爪、旋转关节和离散开关。
-2. 从独立校准集抽取正常、困难但正确、真实损坏三类轨迹。已知物理或采集约束优先。分位数可以给出初始排查上限，无法直接给出故障真值。
-3. 由审核人确定实际要排查的错误，再选择满分和零分端点。给接触、等待、低纹理场景单独做反例。抽查高分数据，以估计漏报。
-4. 冻结评分配置和软件版本。使用独立留出集检查复核命中率。对照训练时保持数据量、任务分布、随机种子、模型、训练预算和评估环境尽量一致。
-5. 比较清洗前后结果时，追踪同一条原始轨迹，记录保留时长、裁剪点、可用训练窗口数和任务成功率。裁剪会重置差分窗口并改变重复检测的参照范围，结合这些记录才能解释分数变化。
+1. Group data by robot, task, sample rate and control mode. Check the units and distinguish rotating joints, grippers and discrete switches.
+2. Collect routine, difficult but valid, and damaged episodes from an independent calibration set. Use known physical and recording constraints first. Percentiles suggest limits but cannot establish fault labels.
+3. Define the faults reviewers should find, then select scoring thresholds. Include valid contact, waiting and low-texture scenes as counterexamples. Sample high-scoring episodes to estimate missed detections.
+4. Freeze the profile and software revision. Measure review precision on a holdout. Match data volume, task distribution, seeds, model, training budget and evaluation environment across training comparisons.
+5. Track each original demonstration through cleaning. Record retained duration, cut points, available training windows and task success. Trimming resets differences and changes the duplicate reference cohort, both of which can affect scores.
 
-## 9. 从单条质量到整批覆盖
+## 9. From individual quality to dataset coverage
 
-评分器按分片读取本地 LeRobot v3.0 数值表，逐帧解码无音轨彩色视频，保留每条轨迹的统计量和少量异常样例。大分片的内存需求取决于其中选中的行数。
+The scorer reads local LeRobot v3.0 tables by shard, decodes silent color video frame by frame and retains episode statistics and a small sample of anomalies. Memory demand for a large shard depends on the selected row count.
 
-即使每条示教都通过初筛，机器人仍可能只反复练习同一条抓取路线。要知道下一批数据应补在哪些位置，需要把观察单位从单条轨迹换成整个数据集。[v0.7 数据分布与多样性](DISTRIBUTION.md)沿用这 50 条 SO-101 示教，分析同一任务内的运动差异，再用有标定信息的合成机械臂计算工作空间覆盖。
+Even if every demonstration passes, the robot may have practiced only one approach to the object. [The next chapter](DISTRIBUTION.md) uses the same 50 SO-101 demonstrations to measure variation within a task, then introduces a calibrated synthetic arm to measure workspace coverage.
 
 ---
 
-[返回 RoboDataKit 中文指南](GUIDE.zh-CN.md)
+[Return to the RoboDataKit guide](GUIDE.md)

@@ -1,6 +1,6 @@
 {
-  "title": "二维到达 · 数据预算",
-  "note": "固定 MLP 和 600 次更新。各方法按固定顺序取前 N 条示教，三次训练只更换训练种子。64 条时三种方法共用相同数据。",
+  "title": "Planar reaching · Training budget",
+  "note": "Each method takes the first N demonstrations in a fixed order. The same multilayer perceptron trains for 600 updates with three seeds. All methods use the same data at N = 64.",
   "common": {
     "steps": 600,
     "history": 4,

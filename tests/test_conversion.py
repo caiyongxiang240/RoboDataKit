@@ -79,7 +79,7 @@ class Conversion(unittest.TestCase):
                 self.assertEqual((camera["available"], camera["unused"]), (12, 6))
                 self.assertEqual(camera["future_frames"], 6 * offset)
                 self.assert_verified(verify_conversion(self.source, output, **opts), 1, 6)
-                self.assertEqual(source_tasks(output), {0: "抓取方块"})
+                self.assertEqual(source_tasks(output), {0: "Pick up the block"})
                 rows = pq.read_table(output / DATA)
                 np.testing.assert_allclose(rows["timestamp"], np.arange(6) / 10)
                 lineage = pq.read_table(output / MAP)

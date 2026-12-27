@@ -1,5 +1,5 @@
 {
-  "title": "抓取实验流程自检",
+  "title": "Grasp study pipeline check",
   "models": ["act", "diffusion"],
   "seeds": [101],
   "trials": 1,

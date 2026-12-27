@@ -1,4 +1,4 @@
-"""生成 80 条二维到达任务示教，固定留出 16 条，通过 v0.8 导出训练与验证集。"""
+"""Export 80 planar reaching demonstrations with a fixed validation set of 16 episodes."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def make_demo(root: Path) -> dict:
             config("curate"),
             analysis=config("analysis"),
             output=stage / "subsets",
-            title="二维到达任务 · 固定训练池与验证集",
+            title="Planar reaching · Fixed training and validation sets",
         )
         stage.rename(root)
     return report
@@ -126,7 +126,7 @@ def make_demo(root: Path) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", type=Path, help="尚不存在的输出目录")
+    parser.add_argument("out", type=Path, help="New output directory")
     args = parser.parse_args()
     try:
         report = make_demo(args.out)

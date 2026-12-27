@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 训练子集筛选</title>
+<title>RoboDataKit · Training subset selection</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f3f6f5;--ink:#15323b;--muted:#506770;--jade:#00796c;--line:#dce5e3;--soft:#eef4f3;--night:#123942;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 ::selection{background:#a7e3d8;color:#0a3135}
 [hidden]{display:none!important}
 h1,h2,h3,p,figure{margin:0}
@@ -104,7 +104,7 @@ nav button:hover,nav button[aria-pressed=true]{color:var(--jade);border-color:va
 #curveProgress b{font-weight:670;font-size:21px;letter-spacing:-.3px}
 #curveFoot,#countsNote,#auditNote,#strategyNote,#sourceNote,#compareNote,#groupNote{margin-top:9px}
 #counts{margin-top:14px;display:grid;gap:11px;max-height:158px;overflow:auto}
-.quota{display:grid;grid-template-columns:60px 1fr minmax(52px,auto);align-items:center;gap:10px;font-size:13px}
+.quota{display:grid;grid-template-columns:85px 1fr minmax(52px,auto);align-items:center;gap:10px;font-size:13px}
 .rail{height:8px;border-radius:5px;background:#e9efef;overflow:hidden}
 .rail i{display:block;background:var(--c);height:100%;border-radius:5px}
 .quota>span:last-child{text-align:right}
@@ -268,52 +268,52 @@ dialog .numbers b{font-size:18px}
 <body>
 <header><div class="top">
  <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
- <nav aria-label="报告视图">
-  <button id="overview" aria-pressed="true">筛选概览</button>
-  <button id="compare">策略对比</button>
-  <button id="decisions">轨迹明细</button>
-  <button id="audit">泄漏检查</button>
+ <nav aria-label="Report views">
+  <button id="overview" aria-pressed="true">Overview</button>
+  <button id="compare">Methods</button>
+  <button id="decisions">Episodes</button>
+  <button id="audit">Leakage</button>
  </nav>
- <div class="navright"><small>v0.8　/　离线报告</small><button class="outline" id="why">筛选规则</button></div>
+ <div class="navright"><small>v0.8 / Offline report</small><button class="outline" id="why">Selection rules</button></div>
 </div></header>
 <main>
  <div id="heading" class="row"><div><h1 id="title"></h1><p id="note"></p></div><div class="numbers" id="facts"></div></div>
  <p id="notice" hidden></p>
  <section id="home">
   <section id="breakdown" class="panel pad">
-   <div class="row"><div class="flex"><h2>轨迹去向</h2><span class="muted" id="sourceCount"></span></div><button class="badge" id="auditLink"></button></div>
+   <div class="row"><div class="flex"><h2>Episode allocation</h2><span class="muted" id="sourceCount"></span></div><button class="badge" id="auditLink"></button></div>
    <div id="rail" class="splitRail"></div><div id="statusLinks"></div>
   </section>
   <div class="grid">
    <section id="mapPanel" class="panel">
     <div class="pad">
-     <div class="row"><h2>训练候选分布</h2><label class="flex"><span class="muted" id="methodLabel">预览策略</span><select id="mode" aria-label="预览策略"></select></label></div>
+     <div class="row"><h2>Training candidates</h2><label class="flex"><span class="muted" id="methodLabel">Preview method</span><select id="mode" aria-label="Preview method"></select></label></div>
      <div class="muted" id="mapNote"></div>
-     <figure id="map" class="plot" aria-label="训练候选轨迹的 PCA 投影"></figure>
+     <figure id="map" class="plot" aria-label="PCA projection of training candidates"></figure>
      <div id="legend" class="legend"></div>
      <div class="slider">
-      <div id="stepLabel"></div><input type="range" id="step" min="1" max="1" value="1" aria-label="预览选入的前几条轨迹">
-      <div class="step"><button id="prev" aria-label="前一步">‹</button><button id="next" aria-label="后一步">›</button></div>
+      <div id="stepLabel"></div><input type="range" id="step" min="1" max="1" value="1" aria-label="Preview the first selected episodes">
+      <div class="step"><button id="prev" aria-label="Previous step">‹</button><button id="next" aria-label="Next step">›</button></div>
      </div>
     </div>
     <div class="row" id="current">
      <div class="mono" id="episode"></div>
      <div class="details"><div id="task"></div><div class="muted" id="attributes"></div></div>
-     <button id="openRecord">查看明细 ↗</button>
+     <button id="openRecord">View details ↗</button>
     </div>
    </section>
    <div class="stack">
     <section id="curvePanel" class="panel pad">
      <div class="row">
-      <h2>逐步选入效果</h2>
-      <div class="switch"><button id="radius">覆盖半径</button><button id="coverage">空间覆盖率</button></div>
+      <h2>Selection progress</h2>
+      <div class="switch"><button id="radius">Radius</button><button id="coverage">Coverage</button></div>
      </div>
      <div id="curveProgress"></div>
-     <figure id="curve" class="plot" aria-label="逐步增加子集大小时的筛选效果"></figure>
+     <figure id="curve" class="plot" aria-label="Selection performance as the subset grows"></figure>
      <div class="muted" id="curveFoot"></div>
     </section>
     <section class="panel pad">
-     <div class="row"><h2>各簇入选情况</h2><span class="muted">已选 / 簇内候选</span></div>
+     <div class="row"><h2>Selection by cluster</h2><span class="muted">Selected / eligible</span></div>
      <div id="counts"></div>
      <div class="muted" id="countsNote"></div>
     </section>
@@ -322,39 +322,39 @@ dialog .numbers b{font-size:18px}
  </section>
  <section id="comparisonPage" hidden>
   <section class="panel pad" id="strategyPanel">
-   <div class="row"><h2>相同预算下的策略表现</h2><div class="switch"><button id="radiusAll">覆盖半径</button><button id="coverageAll">空间覆盖率</button></div></div>
+   <div class="row"><h2>Methods at the same budget</h2><div class="switch"><button id="radiusAll">Radius</button><button id="coverageAll">Coverage</button></div></div>
    <p class="muted" id="strategyNote"></p>
-   <figure id="comparison" class="plot" aria-label="多种策略的效果曲线"></figure>
+   <figure id="comparison" class="plot" aria-label="Selection curves by method"></figure>
    <div class="legend" id="methodLegend"></div>
   </section>
   <section class="panel pad">
-   <div class="row"><h2>最终入选指标</h2><button class="link" id="viewMethod"></button></div>
+   <div class="row"><h2>Final selection metrics</h2><button class="link" id="viewMethod"></button></div>
    <div class="tableBox" tabindex="0">
-    <table id="methods"><thead><tr><th>策略</th><th>轨迹数</th><th>平均质量 ↑</th><th>覆盖半径 ↓</th><th>命中体素 ↑</th><th>空间覆盖率 ↑</th><th>各簇入选数</th></tr></thead><tbody></tbody></table>
+    <table id="methods"><thead><tr><th>Method</th><th>Episodes</th><th>Mean quality ↑</th><th>Radius ↓</th><th>Voxels ↑</th><th>Coverage ↑</th><th>Selections by cluster</th></tr></thead><tbody></tbody></table>
    </div>
    <div class="muted" id="compareNote"></div>
   </section>
  </section>
  <section id="decisionPage" hidden>
   <section class="panel pad">
-   <div class="row"><h2>逐条筛选结果</h2><span id="resultCount" class="muted"></span></div>
+   <div class="row"><h2>Episode decisions</h2><span id="resultCount" class="muted"></span></div>
    <div id="sourceNote" class="muted"></div>
    <div class="flex controls">
-    <input type="search" id="search" placeholder="搜索轨迹编号、任务或原因" aria-label="搜索轨迹编号、任务或原因">
-    <select id="status" aria-label="筛选轨迹去向"></select>
-    <select id="group" aria-label="筛选隔离组"></select>
-    <select id="sort" aria-label="排序"><option value="episode">轨迹编号</option><option value="rank">入选顺序</option><option value="high">质量从高到低</option><option value="low">质量从低到高</option></select>
-    <button id="clear" class="outline">重置</button>
+    <input type="search" id="search" placeholder="Search ID, task or reason" aria-label="Search ID, task or reason">
+    <select id="status" aria-label="Filter by destination"></select>
+    <select id="group" aria-label="Filter by split group"></select>
+    <select id="sort" aria-label="Sort by"><option value="episode">Episode ID</option><option value="rank">Selection order</option><option value="high">Highest score first</option><option value="low">Lowest score first</option></select>
+    <button id="clear" class="outline">Reset</button>
    </div>
    <div class="tableBox" tabindex="0">
     <table id="decisionTable">
-     <thead><tr><th>原轨迹</th><th class="left">去向</th><th>顺序</th><th>帧数</th><th>质量分</th><th>证据覆盖</th><th>隔离组</th><th>簇</th><th class="left">任务</th><th class="left">筛选依据</th></tr></thead>
+     <thead><tr><th>Source</th><th class="left">Status</th><th>Rank</th><th>Frames</th><th>Quality</th><th>Evidence</th><th>Group</th><th>Cluster</th><th class="left">Task</th><th class="left">Reason</th></tr></thead>
      <tbody></tbody>
     </table>
    </div>
-   <div class="row pager"><small id="range"></small><div class="flex"><button id="back" class="outline">上一页</button><button id="forward" class="outline">下一页</button></div></div>
+   <div class="row pager"><small id="range"></small><div class="flex"><button id="back" class="outline">Previous</button><button id="forward" class="outline">Next</button></div></div>
    <section id="record" hidden>
-    <div class="row"><h2 id="recordName"></h2><div class="flex"><button id="duplicateLink" class="link"></button><button id="groupLink" class="link">查看同组轨迹 ↗</button><button id="recordMap" class="link">在投影图中定位 ↗</button></div></div>
+    <div class="row"><h2 id="recordName"></h2><div class="flex"><button id="duplicateLink" class="link"></button><button id="groupLink" class="link">Inspect group ↗</button><button id="recordMap" class="link">Locate on projection ↗</button></div></div>
     <p id="recordText"></p>
     <div class="muted" id="recordNote"></div>
    </section>
@@ -362,34 +362,34 @@ dialog .numbers b{font-size:18px}
  </section>
  <section id="auditPage" hidden>
   <section id="auditFacts" class="panel pad">
-   <div class="row"><h2>训练集与验证集的交叉检查</h2><span class="badge" id="verdict"></span></div>
+   <div class="row"><h2>Training and validation overlap</h2><span class="badge" id="verdict"></span></div>
    <div class="auditGrid" id="checks"></div>
    <p class="muted" id="auditNote"></p><p id="poolAudit" class="muted" hidden></p>
   </section>
   <section class="panel pad">
-   <div class="row"><div class="flex"><h2>隔离组分配</h2><small id="groupCount"></small></div><select id="groupFilter" aria-label="筛选隔离组类型"><option value="all">全部分组</option><option value="multi">多条轨迹的组</option><option value="validation">验证组</option><option value="cross">跨分区冲突</option></select></div>
+   <div class="row"><div class="flex"><h2>Split assignments</h2><small id="groupCount"></small></div><select id="groupFilter" aria-label="Filter by group type"><option value="all">All groups</option><option value="multi">Multi-episode groups</option><option value="validation">Validation groups</option><option value="cross">Split conflicts</option></select></div>
    <div class="tableBox" tabindex="0">
-    <table id="groups"><thead><tr><th>隔离组</th><th>训练</th><th>验证</th><th>备选</th><th>重复</th><th class="left">原轨迹编号</th><th>分配</th></tr></thead><tbody></tbody></table>
+    <table id="groups"><thead><tr><th>Group</th><th>Training</th><th>Validation</th><th>Reserve</th><th>Duplicates</th><th class="left">Source episode IDs</th><th>Split</th></tr></thead><tbody></tbody></table>
    </div>
    <p class="muted" id="groupNote"></p>
   </section>
  </section>
- <footer class="row muted"><span id="footerNote"></span><span>RoboDataKit　/　训练子集构建</span></footer>
+ <footer class="row muted"><span id="footerNote"></span><span>RoboDataKit / Training subset selection</span></footer>
 </main>
 <dialog id="rules" aria-labelledby="ruleTitle">
- <div class="row"><h2 id="ruleTitle">筛选规则与指标</h2><button class="outline" id="close">关闭</button></div>
+ <div class="row"><h2 id="ruleTitle">Selection rules and metrics</h2><button class="outline" id="close">Close</button></div>
  <div id="thresholds"></div>
- <h3>质量筛选</h3>
- <p>筛选时从 v0.6 评分中移除依赖整批轨迹的重复项，按单条轨迹的证据重算。自动复核提示保留在轨迹明细中，提示本身不等于人工确认。有已确认异常或审核未完成的样本会被排除。</p>
- <h3>划分优先于训练子集选择</h3>
+ <h3>Quality screening</h3>
+ <p>Recompute the v0.6 score from the evidence in each episode, excluding the duplicate metric that depends on the entire cohort. Episode details retain automated review flags. Human confirmation of an anomaly or an incomplete review excludes an episode.</p>
+ <h3>Split before selecting</h3>
  <p id="definition"></p>
- <h3>策略与预算</h3>
+ <h3>Method and budget</h3>
  <p id="selection"></p>
- <h3>两种覆盖指标</h3>
- <p>覆盖半径取训练候选池中每条轨迹到最近入选轨迹的距离，再取最大值。距离使用聚类所保留的特征维度，半径越小，最远的候选也越接近所选集合。二维投影只用于浏览。</p>
+ <h3>Two measures of coverage</h3>
+ <p>The covering radius is the largest distance from any training candidate to its nearest selected episode. Distances use the features retained for clustering. A smaller radius brings even the most distant candidate closer to the selected set. The 2D projection is for inspection.</p>
  <p id="workspaceDefinition"></p>
- <h3>检查范围</h3>
- <p>跨分区检查使用原轨迹编号、隔离组和轨迹距离。结果受元数据、相似度定义和阈值影响。同一操作者、物体或环境造成的隐藏关联仍需结合采集记录核实。</p>
+ <h3>Audit scope</h3>
+ <p>Cross-split checks compare source episode IDs, split groups and trajectory distances. Results depend on metadata, similarity measures and thresholds. Consult collection records to identify shared operators, objects or environments.</p>
 </dialog>
 <script type="application/json" id="payload">___CURATION_JSON___</script>
 <script>
@@ -413,9 +413,9 @@ function dot(parent,color,kind=''){
 const num=Number.isFinite, fmt=(x,d=0)=>num(x)?x.toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const pct=(x,d=1)=>num(x)?fmt(x*100,d)+'%':'—';
 const epName=i=>'EP '+String(i).padStart(3,'0');
-const stat={train:'训练',validation:'验证',reserve:'备选',duplicate:'去重移除',rejected:'排除'};
+const stat={train:'Training',validation:'Validation',reserve:'Reserve',duplicate:'Duplicate',rejected:'Rejected'};
 const tones={train:'#008d79',validation:'#5275d5',reserve:'#9fb4bc',duplicate:'#d88a34',rejected:'#c26561'};
-const names={quality:'质量优先',balanced:'簇均衡',kcenter:'K-Center',fps:'最远点采样',workspace:'体素增量',hybrid:'混合策略'};
+const names={quality:'Quality',balanced:'Balanced',kcenter:'K-Center',fps:'Farthest point',workspace:'Voxel gain',hybrid:'Hybrid'};
 const namesColor={quality:'#8d68b2',balanced:'#5383cb',kcenter:'#c76527',fps:'#1986a0',workspace:'#c7547b',hybrid:'#007965'};
 const palette=['#008d7b','#d17130','#5378d7','#a06bc3','#bd506a','#228ea4','#827620','#936344'];
 const color=k=>palette[k%palette.length]||'#729292';
@@ -437,28 +437,28 @@ const passed=leak.passed===true;
 let strategy=base,step=base.ids.length,selected=entries.get(base.ids[step-1]);
 let metric=ws?'coverage':'radius',page='overview';
 const seriesName=m=>names[m.method]||m.method;
-const flag=passed?'泄漏检查通过':'泄漏检查未通过';
+const flag=passed?'Leakage check passed':'Leakage check failed';
 function fact(id,value,label){
  const cell=add($(id),'div');add(cell,'b',value);add(cell,'small',label);
 }
-put('title',data.title||'智能筛选与训练子集');
+put('title',data.title||'Training subset selection');
 put('note',data.note||'');
 $('note').hidden=!data.note;
 document.title=$('title').textContent+' · RoboDataKit';
-fact('facts',fmt(s.train),'训练轨迹');
-fact('facts',fmt(s.validation),'验证轨迹');
-fact('facts',fmt(s.train_frames),'训练帧');
-fact('facts',fmt(s.validation_frames),'验证帧');
-put('sourceCount','原始 '+fmt(s.source)+' 条　/　训练预算 '+fmt(c.budget)+' 条　/　'+seriesName(base));
-put('notice','训练集与验证集未通过交叉检查，请在泄漏检查页核对冲突。');
+fact('facts',fmt(s.train),'training episodes');
+fact('facts',fmt(s.validation),'validation episodes');
+fact('facts',fmt(s.train_frames),'training frames');
+fact('facts',fmt(s.validation_frames),'validation frames');
+put('sourceCount','Source · '+fmt(s.source)+' episodes / training budget '+fmt(c.budget)+' episodes / '+seriesName(base));
+put('notice','Training and validation overlap. Inspect the conflicts on the Leakage tab.');
 $('notice').hidden=passed;
 for(const id of ['auditLink','verdict']){
- put(id,(passed?'✓　':'!　')+flag+(id==='auditLink'?'　↗':''));
+ put(id,(passed?'✓ ':'! ')+flag+(id==='auditLink'?' ↗':''));
  $(id).classList.toggle('bad',!passed);
 }
 for(const key of Object.keys(stat)){
  const cnt=eps.filter(e=>e.status===key).length;
- const title=stat[key]+' '+fmt(cnt)+' 条，查看明细';
+ const title=stat[key]+' '+fmt(cnt)+' episodes · view details';
  const fn=()=>showRecords(key);
  if(cnt){
   const seg=button($('rail'),null,fn,'');
@@ -469,12 +469,12 @@ for(const key of Object.keys(stat)){
  dot(item,tones[key],'square');add(item,'span',stat[key]);add(item,'b',fmt(cnt));
  add(item,'span',pct(cnt/s.source),'muted');item.title=title;
 }
-for(const m of methods)opt('mode',m.method,seriesName(m)+(m===base?' · 本次':''));
+for(const m of methods)opt('mode',m.method,seriesName(m)+(m===base?' · applied':''));
 $('mode').value=base.method;
 for(const id of ['coverage','coverageAll']){
- $(id).disabled=!ws;$(id).title=ws?'':'本次未配置工作空间';
+ $(id).disabled=!ws;$(id).title=ws?'':'Workspace unavailable';
 }
-put('mapNote',f.pca_dims?'仅展示去重后的 '+fmt(s.candidates)+' 条候选，前两主成分解释方差 '+pct((f.pca_ratio||[]).slice(0,2).reduce((a,b)=>a+b,0))+'。点击散点查看轨迹。':'训练候选无可分辨差异，按单簇处理。');
+put('mapNote',f.pca_dims?'Showing '+fmt(s.candidates)+' candidates after deduplication. Variance explained by the first two components '+pct((f.pca_ratio||[]).slice(0,2).reduce((a,b)=>a+b,0))+'. Select a point to view its episode.':'The training candidates have identical features and form a single cluster.');
 const views={overview:'home',compare:'comparisonPage',decisions:'decisionPage',audit:'auditPage'};
 function go(name){
  page=name;
@@ -485,7 +485,7 @@ function go(name){
  if(name==='compare')renderCompare();
  if(name==='decisions')renderTable();
  if(name==='audit')renderGroups();
- put('footerNote',name==='overview'?'切换预览策略或步数不会改动本次筛选结果。':'轨迹编号沿用原始数据集，表中横线表示无可用数据。');
+ put('footerNote',name==='overview'?'Previewing a different method or step leaves the saved selection unchanged.':'Episode IDs match the source dataset. Dashes indicate missing values.');
  window.scrollTo(0,0);
 }
 for(const name in views)$(name).onclick=()=>go(name);
@@ -496,12 +496,12 @@ $('rules').onclick=e=>{if(e.target===$('rules')){
  const r=$('rules').getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('rules').close();
 }};
-for(const [key,val] of [['最低质量分',fmt(c.min_score,2)],['最低证据覆盖',pct(c.min_coverage)],['近重复距离阈值',fmt(c.near_threshold,7)],['目标验证比例',pct(c.validation_fraction)],['训练预算',fmt(c.budget)+' 条'],['随机种子',fmt(c.seed)]]){
+for(const [key,val] of [['Minimum quality',fmt(c.min_score,2)],['Minimum coverage',pct(c.min_coverage)],['Near-duplicate threshold',fmt(c.near_threshold,7)],['Target validation share',pct(c.validation_fraction)],['Training budget',fmt(c.budget)+' episodes'],['Random seed',fmt(c.seed)]]){
  add(add($('thresholds'),'div',key),'b',val);
 }
-put('definition',(s.held_out_test?'另有 '+fmt(s.held_out_test)+' 条原始测试轨迹未参与筛选。':'')+'本次通过初筛 '+fmt(s.eligible)+' 条。将同源或满足相似条件的轨迹置于同一隔离组，按组划出 '+fmt(s.validation)+' 条验证样本。训练池 '+fmt(s.train_pool)+' 条，去重移除 '+fmt(s.deduplicated)+' 条，剩余 '+fmt(s.candidates)+' 条参与标准化、PCA 和聚类。');
-put('selection','本次采用'+seriesName(base)+'。质量优先按得分选取，簇均衡优先补足入选较少的簇。K-Center 从高分轨迹出发，最远点采样从离均值最远的轨迹出发，两者后续都选择离已选集合最远的候选。混合策略优先补齐任务并平衡簇，再综合质量、距离'+(ws?'与新增体素':'')+'筛选。');
-put('workspaceDefinition',ws?'空间覆盖率为已选轨迹命中体素的并集大小除以 '+fmt(f.workspace_eligible)+' 个参考体素。体素增量策略每步优先选择带来最多新体素的轨迹。':'本次未计算工作空间覆盖率，策略对比中省略体素增量法。');
+put('definition',(s.held_out_test?'Excluded '+fmt(s.held_out_test)+' episodes from the original test set. ':'')+'Episodes passing the first screen · '+fmt(s.eligible)+'. Episodes with a common source or similar traces stay together. Holding out complete groups assigns '+fmt(s.validation)+' episodes to validation. Of the '+fmt(s.train_pool)+' training episodes, deduplication removed '+fmt(s.deduplicated)+', leaving '+fmt(s.candidates)+' for standardization, principal component analysis (PCA) and clustering.');
+put('selection','Applied method · '+seriesName(base)+'. Quality ranks episodes by score. Balanced prioritizes underrepresented clusters. K-Center starts with the highest score. Farthest point starts with the episode farthest from the mean. Both then maximize distance to the selected set. Hybrid prioritizes task coverage and cluster balance before combining quality and distance'+(ws?' with voxel gain':'')+'.');
+put('workspaceDefinition',ws?'Spatial coverage divides the number of distinct visited voxels by '+fmt(f.workspace_eligible)+' reference voxels. Voxel gain selects the episode that adds the most new voxels at each step.':'Workspace coverage is unavailable, so the comparison omits voxel gain.');
 // Responsive plots. No dynamic markup is injected from the input.
 function plot(id){
  const el=$(id);el.replaceChildren();const w=el.clientWidth,h=el.clientHeight;
@@ -524,7 +524,7 @@ function plot(id){
   if(pick)canvas.onclick=e=>{const t=locate(e);if(t)pick(t)};
  }
  function text(value,x,y,align='left',color='#526d76',bold=false){
-  ctx.font=(bold?'600 ':'')+'11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+  ctx.font=(bold?'600 ':'')+'11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
   ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(String(value),x,y);
  }
  function line(x,y,X,Y,color='#e3eceb',width=1){
@@ -552,7 +552,7 @@ function ticks(lo,hi,count){
 function drawMap(){
  const selectedIds=new Set(strategy.ids.slice(0,step));
  const points=pool.filter(e=>num(e.pca?.[0])&&num(e.pca?.[1]));
- if(!f.pca_dims||!points.length){put('map','无可用的二维投影');return}
+ if(!f.pca_dims||!points.length){put('map','No 2D projection available');return}
  const {ctx,w,h,text,line,circle,hit}=plot('map');
  const [lx,hx]=extent(points.map(e=>e.pca[0])),[ly,hy]=extent(points.map(e=>e.pca[1]));
  const left=w<350?32:43,top=21,right=w-12,bottom=h-27;
@@ -587,7 +587,7 @@ function drawMap(){
   for(const p of marks){const t=Math.hypot(p.x-x,p.y-y);if(t<=d){d=t;best=p}}
   if(!best)return null;
   const {e,active}=best;
-  return {e,text:epName(e.episode)+'　簇 '+e.cluster+'　'+(active?'已选':'未选')+'\n'+e.task+'\n质量 '+fmt(e.score,2)+'　'+fmt(e.frames)+' 帧'};
+  return {e,text:epName(e.episode)+' · cluster '+e.cluster+' '+(active?'selected':'unselected')+'\n'+e.task+'\nQuality '+fmt(e.score,2)+' '+fmt(e.frames)+' frames'};
  },p=>{selected=p.e;drawMap();renderCurrent()});
 }
 function metricText(key,x){return key==='coverage'?pct(x,2):fmt(x,4)}
@@ -605,7 +605,7 @@ function drawCurve(all){
  const span=Math.max(1,Math.ceil(maxStep/Math.max(2,(w-80)/48)));
  const first=maxStep===1?[]:[1];
  for(let i=1+span;i<maxStep-.65*span;i+=span)first.push(i);
- for(const i of [...first,maxStep])text(i===maxStep?fmt(i)+' 条':fmt(i),X(i),ymax+16,i===maxStep&&i>1?'right':'center');
+ for(const i of [...first,maxStep])text(i===maxStep?fmt(i)+' EP':fmt(i),X(i),ymax+16,i===maxStep&&i>1?'right':'center');
  line(xmin,ymax,xmax,ymax,'#b8d0cb');line(xmin,ymax,xmin,ymin,'#b8d0cb');
  const ordered=list.slice().sort((a,b)=>Number(a===strategy)-Number(b===strategy));
  for(const m of ordered){
@@ -634,51 +634,51 @@ function drawCurve(all){
  hit((x,y)=>{
   if(x<xmin-15||y>ymax+12)return null;
   const i=Math.max(1,Math.min(maxStep,Math.round(1+(x-xmin)/(xmax-xmin)*(maxStep-1))));
-  const text=['选入 '+i+' 条',...list.map(m=>seriesName(m)+'　'+metricText(key,m.curve[i-1]?.[key]))];
+  const text=['Selected '+i+' episodes',...list.map(m=>seriesName(m)+' '+metricText(key,m.curve[i-1]?.[key]))];
   return {i,text:text.join('\n')};
  },all?null:p=>setStep(p.i));
 }
 function renderCurrent(){
  const e=selected,r=strategy.ids.indexOf(e.episode);
  put('episode',epName(e.episode));
- put('task',e.task||'未命名任务');
- put('attributes',[(r<0||r>=step)?'预览未选':'第 '+(r+1)+' 步选入','簇 '+fmt(e.cluster),'质量 '+fmt(e.score,2),fmt(e.frames)+' 帧'].join('　·　'));
+ put('task',e.task||'Unnamed task');
+ put('attributes',[(r<0||r>=step)?'Outside preview':'Step '+(r+1),'Cluster '+fmt(e.cluster),'Quality '+fmt(e.score,2),fmt(e.frames)+' frames'].join(' · '));
  $('openRecord').onclick=()=>showRecords('',null,e.episode);
 }
 function renderPreview(){
  $('mode').value=strategy.method;
  const ids=new Set(strategy.ids.slice(0,step)),mark=strategy.curve[step-1];
  $('step').max=strategy.ids.length;$('step').value=step;
- put('stepLabel','已选 ');add($('stepLabel'),'b',step);add($('stepLabel'),'span',' / '+strategy.ids.length+' 条');
+ put('stepLabel','Selected ');add($('stepLabel'),'b',step);add($('stepLabel'),'span',' / '+strategy.ids.length);
  $('prev').disabled=step<=1;$('next').disabled=step>=strategy.ids.length;
  $('legend').replaceChildren();$('counts').replaceChildren();
  const legend=(tone,label,ring='')=>{
   const key=add($('legend'),'span',null,'dotline');dot(key,tone,ring);add(key,'span',label);
  };
- legend('#fff','尚未选入 '+fmt(pool.length-step),'ring');
+ legend('#fff','Remaining '+fmt(pool.length-step),'ring');
  let covered=0;
  for(const k of clusterIds){
   const count=pool.filter(e=>ids.has(e.episode)&&e.cluster===k).length,total=sizes.get(k);
   if(count)covered++;
-  legend(color(k),'簇 '+k+'　'+count);
+  legend(color(k),'Cluster '+k+' · '+count);
   const row=add($('counts'),'div',null,'quota');
-  const label=add(row,'span',null,'dotline');dot(label,color(k));add(label,'span','簇 '+k);
+  const label=add(row,'span',null,'dotline');dot(label,color(k));add(label,'span','Cluster '+k);
   const bar=add(add(row,'div',null,'rail'),'i');
   bar.style.setProperty('--c',color(k));bar.style.width=pct(count/total);
-  add(row,'span',count+' / '+total);row.title='簇内选中 '+pct(count/total);
+  add(row,'span',count+' / '+total);row.title='Cluster share selected '+pct(count/total);
  }
- put('countsNote','已选样本来自 '+covered+' / '+clusterIds.length+' 个簇。'+(strategy===base?'本次采用'+seriesName(base)+'。':'当前为对比预览。'));
+ put('countsNote','Selections span '+covered+' / '+clusterIds.length+' clusters. '+(strategy===base?'Applied method · '+seriesName(base)+'.':'Viewing a comparison.'));
  press($('radius'),metric==='radius');press($('coverage'),metric==='coverage');
  const box=$('curveProgress');box.replaceChildren();
  add(box,'b',metricText(metric,mark[metric]));
  if(metric==='coverage'){
-  add(box,'small',fmt(mark.occupied)+' / '+fmt(f.workspace_eligible)+' 体素');
-  add(box,'small','本步新增 '+fmt(mark.gain));
+  add(box,'small',fmt(mark.occupied)+' / '+fmt(f.workspace_eligible)+' voxels');
+  add(box,'small','Added this step · '+fmt(mark.gain));
  }else{
-  add(box,'small','保留 '+fmt(f.pca_dims)+' 个主成分');
-  add(box,'small','越小越好');
+  add(box,'small','Retained '+fmt(f.pca_dims)+' components');
+  add(box,'small','Lower is better');
  }
- put('curveFoot',metric==='coverage'?'累计命中体素占参考网格的比例，重复访问只计一次。':'每条候选到最近入选样本的距离中，取最大的一个。');
+ put('curveFoot',metric==='coverage'?'Share of reference voxels visited so far. Repeated visits count once.':'Largest distance from a candidate to its nearest selection.');
  drawMap();renderCurrent();drawCurve(false);
 }
 function setStep(i){
@@ -701,8 +701,8 @@ function td(row,t,cls){return add(row,'td',t,cls)}
 function none(body,n,text){td(add(body,'tr'),text,'empty').colSpan=n}
 function renderCompare(){
  press($('radiusAll'),metric==='radius');press($('coverageAll'),metric==='coverage');
- put('strategyNote',metric==='coverage'?'曲线越高，选入相同数量轨迹时覆盖的三维体素越多。':'曲线越低，入选轨迹对训练候选池的最差覆盖距离越小。');
- put('viewMethod','在概览中预览'+seriesName(strategy)+' ↗');
+ put('strategyNote',metric==='coverage'?'A higher curve indicates more distinct 3D voxels visited for the same number of episodes.':'A lower curve indicates a smaller worst-case distance between candidates and the selected set.');
+ put('viewMethod','Preview in overview · '+seriesName(strategy)+' ↗');
  $('viewMethod').onclick=()=>go('overview');
  $('methodLegend').replaceChildren();
  const body=tbody('methods');
@@ -713,45 +713,45 @@ function renderCompare(){
   tr.onclick=()=>pickMethod(m);
   const method=add(td(tr),'div',null,'dotline');dot(method,namesColor[m.method]);
   button(method,seriesName(m),ev=>{ev.stopPropagation();pickMethod(m)},'');
-  if(m===base)add(method,'span','本次','tag');
+  if(m===base)add(method,'span','Applied','tag');
   for(const v of [fmt(m.ids.length),fmt(m.mean_quality,2),fmt(m.radius,4),fmt(m.occupied),pct(m.coverage,2)])td(tr,v);
   const cell=td(tr),bar=add(cell,'div',null,'mini');
   for(const g of m.clusters)if(g.size){
-   const i=add(bar,'i');i.style.flexGrow=g.size;i.style.background=color(g.id);i.title='簇 '+g.id+'　'+g.size+' 条';
+   const i=add(bar,'i');i.style.flexGrow=g.size;i.style.background=color(g.id);i.title='Cluster '+g.id+' · '+g.size+' episodes';
   }
   add(cell,'div',m.clusters.map(g=>fmt(g.size)).join(' / '),'miniText');
  }
- put('compareNote','各簇入选数按簇编号从小到大排列。'+(ws?'':'未配置工作空间，本次没有体素覆盖指标。')+'点击策略名突出相应曲线，表中“本次”标注实际方案。');
+ put('compareNote','Counts follow cluster IDs in ascending order. '+(ws?'':'Voxel coverage requires a workspace. ')+'Select a method to highlight its curve. The Applied tag marks the method used for this selection.');
  drawCurve(true);
 }
-opt('status','','全部去向');
+opt('status','','All statuses');
 for(const key in stat)opt('status',key,stat[key]+' · '+eps.filter(e=>e.status===key).length);
-opt('group','','全部隔离组');
-for(const [g,items] of groups)opt('group',g,'组 '+g+' · '+items.length+' 条');
-put('sourceNote','点击轨迹行查看筛选依据。v0.6 的自动复核提示不代表人工确认异常。');
+opt('group','','All split groups');
+for(const [g,items] of groups)opt('group',g,'Group '+g+' · '+items.length);
+put('sourceNote','Select an episode to inspect its decision. Automated flags require human review. ');
 const warnings=eps.filter(e=>e.status==='train'&&e.quality_status==='review');
 if(warnings.length){
- opt('status','flagged','已入选且需复核 · '+warnings.length);
- button($('sourceNote'),'训练集有 '+warnings.length+' 条复核提示 ↗',()=>showRecords('flagged'),'outline').id='reviewFilter';
+ opt('status','flagged','Selected with flags · '+warnings.length);
+ button($('sourceNote'),'Training episodes with flags · '+warnings.length+' ↗',()=>showRecords('flagged'),'outline').id='reviewFilter';
 }
 let pageNo=0,recordId=null;
 const pageSize=12;
 function renderRecord(){
  const e=entries.get(recordId);
  $('record').hidden=!e;if(!e)return;
- put('recordName',epName(e.episode)+'　'+stat[e.status]+'　'+(e.task||''));
- put('recordText',e.reason||'未记录原因');
- const labels=['筛选分 '+fmt(e.score,2),'原始分 '+fmt(e.original_score,2),'证据覆盖 '+pct(e.coverage)];
- if(e.origin!=null)labels.push('来源轨迹 '+fmt(e.origin));
- if(e.session!=null)labels.push('采集组 '+e.session);
- if(e.quality_status==='review')labels.push('自动复核提示');
+ put('recordName',epName(e.episode)+' '+stat[e.status]+' '+(e.task||''));
+ put('recordText',e.reason||'No reason recorded');
+ const labels=['Selection score '+fmt(e.score,2),'Original score '+fmt(e.original_score,2),'Evidence coverage '+pct(e.coverage)];
+ if(e.origin!=null)labels.push('Source episode '+fmt(e.origin));
+ if(e.session!=null)labels.push('Recording group '+e.session);
+ if(e.quality_status==='review')labels.push('Review flag');
  if(e.flags?.length)labels.push(...e.flags);
- if(e.review)labels.push('人工确认异常 '+fmt(e.review.confirmed_frames)+' 帧');
- else if(e.quality_status)labels.push('未提供人工审核快照');
- put('recordNote',labels.join('　·　'));
+ if(e.review)labels.push('Confirmed anomalies · '+fmt(e.review.confirmed_frames)+' frames');
+ else if(e.quality_status)labels.push('No review snapshot');
+ put('recordNote',labels.join(' · '));
  $('duplicateLink').hidden=e.duplicate_of==null;
  $('duplicateLink').onclick=()=>showRecords('',null,e.duplicate_of);
- if(e.duplicate_of!=null)put('duplicateLink','保留样本 '+epName(e.duplicate_of)+' ↗');
+ if(e.duplicate_of!=null)put('duplicateLink','Retained episode '+epName(e.duplicate_of)+' ↗');
  $('groupLink').hidden=e.group==null;$('groupLink').onclick=()=>showRecords('',e.group);
  $('recordMap').hidden=!e.pca;
  $('recordMap').onclick=()=>{strategy=base;step=base.ids.length;selected=e;go('overview')};
@@ -769,7 +769,7 @@ function renderTable(){
  rows.sort((a,b)=>cmp[$('sort').value]?.(a,b)||a.episode-b.episode);
  const start=pageNo*pageSize,last=Math.min(start+pageSize,rows.length);
  const body=tbody('decisionTable');
- if(!rows.length)none(body,10,'没有符合条件的轨迹。');
+ if(!rows.length)none(body,10,'No episodes match these filters.');
  for(const e of rows.slice(start,last)){
   const tr=add(body,'tr');tr.classList.toggle('selected',e.episode===recordId);
   tr.onclick=()=>{
@@ -781,11 +781,11 @@ function renderTable(){
   const status=add(td(tr,null,'left'),'div',null,'dotline');dot(status,tones[e.status],'square');add(status,'span',stat[e.status]);
   for(const v of [fmt(e.rank),fmt(e.frames),fmt(e.score,2),pct(e.coverage),fmt(e.group),fmt(e.cluster)])td(tr,v);
   td(tr,e.task||'—','left wrap');const reason=td(tr,e.reason||'—','left wrap reason');
-  if(e.quality_status==='review')add(reason,'span','自动复核提示','tag warn').title=(e.flags||[]).join('、');
+  if(e.quality_status==='review')add(reason,'span','Review flag','tag warn').title=(e.flags||[]).join(', ');
  }
  $('decisionTable').parentElement.scrollTop=0;
- put('range',rows.length?'第 '+fmt(start+1)+'–'+fmt(last)+' 条，共 '+fmt(rows.length)+' 条':'0 条');
- put('resultCount','匹配 '+fmt(rows.length)+' / '+fmt(eps.length)+' 条');
+ put('range',rows.length?fmt(start+1)+'–'+fmt(last)+' of '+fmt(rows.length)+' episodes':'0 episodes');
+ put('resultCount','Matched '+fmt(rows.length)+' / '+fmt(eps.length)+' episodes');
  $('back').disabled=pageNo===0;$('forward').disabled=last>=rows.length;
  renderRecord();
 }
@@ -798,22 +798,22 @@ $('clear').onclick=()=>showRecords();
 $('back').onclick=()=>{pageNo--;recordId=null;renderTable()};
 $('forward').onclick=()=>{pageNo++;recordId=null;renderTable()};
 const checkItems=[
- ['重合轨迹编号',fmt(leak.overlap_ids?.length),'同一原轨迹出现在两个分区',!!leak.overlap_ids?.length],
- ['跨分区隔离组',fmt(leak.overlap_groups?.length),'同组样本同时进入训练与验证',!!leak.overlap_groups?.length],
- ['近重复轨迹对',fmt(leak.near_count),'固定尺度下的距离 ≤ '+fmt(c.near_threshold,7),leak.near_count>0],
- ['最小跨分区距离',fmt(leak.min_distance,7),leak.closest_pair?epName(leak.closest_pair.train)+' ↔ '+epName(leak.closest_pair.validation):'训练与验证之间的最近样本',num(leak.min_distance)&&leak.min_distance<=c.near_threshold]
+ ['Shared episode IDs',fmt(leak.overlap_ids?.length),'Source episodes in both splits',!!leak.overlap_ids?.length],
+ ['Shared split groups',fmt(leak.overlap_groups?.length),'Groups in training and validation',!!leak.overlap_groups?.length],
+ ['Near-duplicate pairs',fmt(leak.near_count),'Fixed-scale distance ≤ '+fmt(c.near_threshold,7),leak.near_count>0],
+ ['Minimum split distance',fmt(leak.min_distance,7),leak.closest_pair?epName(leak.closest_pair.train)+' ↔ '+epName(leak.closest_pair.validation):'Closest training and validation episodes',num(leak.min_distance)&&leak.min_distance<=c.near_threshold]
 ];
 for(const [name,value,desc,fail] of checkItems){
  const cell=add($('checks'),'div',null,fail?'bad':'');
  add(cell,'span',name);add(cell,'b',value);add(cell,'small',desc);
 }
-put('auditNote','核对训练 '+fmt(s.train)+' 条与验证 '+fmt(s.validation)+' 条，共 '+fmt(leak.pairs_checked??s.train*s.validation)+' 对。完全相同 '+fmt(leak.exact_count)+' 对，重合来源 '+fmt(leak.overlap_origins?.length)+' 个。'+(groups.some(([,rows])=>rows.some(e=>e.session!=null))?'重合采集组 '+fmt(leak.overlap_sessions?.length)+' 个。':'未提供采集组信息。')+'检查范围限于已知字段和设定阈值。');
+put('auditNote','Compared '+fmt(s.train)+' training episodes with '+fmt(s.validation)+' validation episodes across '+fmt(leak.pairs_checked??s.train*s.validation)+' pairs. Exact matches · '+fmt(leak.exact_count)+' pairs. Shared source IDs · '+fmt(leak.overlap_origins?.length)+'. '+(groups.some(([,rows])=>rows.some(e=>e.session!=null))?'Shared recording groups · '+fmt(leak.overlap_sessions?.length)+'. ':'No recording groups supplied. ')+'Checks cover the available fields and configured thresholds.');
 const fullAudit=data.partition?.audit;
 if(fullAudit){
  $('poolAudit').hidden=false;
- put('poolAudit','去重前的完整训练池与验证集也已检查，共核对 '+fmt(fullAudit.pairs_checked)+' 对，最小距离 '+fmt(fullAudit.min_distance,7)+'，发现 '+fmt(fullAudit.near_count)+' 对近重复。'+(fullAudit.passed?'检查通过。':'请核对分区冲突。'));
+ put('poolAudit','The complete training pool was also compared with validation before deduplication across '+fmt(fullAudit.pairs_checked)+' pairs. The minimum distance was '+fmt(fullAudit.min_distance,7)+', with '+fmt(fullAudit.near_count)+' near-duplicate pairs. '+(fullAudit.passed?'Check passed.':'Inspect split conflicts.'));
 }
-put('groupNote','隔离组限制哪些轨迹必须留在同一分区，聚类只用于训练候选。点击组编号查看该组全部明细。');
+put('groupNote','Split groups keep related episodes together. Clusters describe training candidates only. Select a group ID to inspect its episodes.');
 function renderGroups(){
  const body=tbody('groups'),filter=$('groupFilter').value;
  let count=0;
@@ -823,13 +823,13 @@ function renderGroups(){
   if(filter==='multi'&&items.length===1||filter==='validation'&&!val||filter==='cross'&&!conflict)continue;
   count++;
   const tr=add(body,'tr');tr.onclick=()=>showRecords('',key);
-  button(td(tr),'组 '+key,null);
+  button(td(tr),'Group '+key,null);
   for(const n of counts)td(tr,fmt(n));
-  td(tr,items.map(e=>e.episode).join('、'),'left wrap');
-  td(tr,conflict?'分区冲突':val?'验证组':'训练池').style.color=conflict?'#a03a23':val?'#4565b6':'#007965';
+  td(tr,items.map(e=>e.episode).join(', '),'left wrap');
+  td(tr,conflict?'Split conflict':val?'Validation group':'Training pool').style.color=conflict?'#a03a23':val?'#4565b6':'#007965';
  }
- if(!count)none(body,7,filter==='cross'?'未发现跨分区冲突。':'没有符合条件的隔离组。');
- put('groupCount',count+' / '+groups.length+' 组');
+ if(!count)none(body,7,filter==='cross'?'No split conflicts detected.':'No matching groups.');
+ put('groupCount',count+' / '+groups.length+' groups');
  $('groups').parentElement.scrollTop=0;
 }
 $('groupFilter').onchange=renderGroups;

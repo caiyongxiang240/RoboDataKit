@@ -1,6 +1,6 @@
 {
-  "title": "二维到达 · 策略对照",
-  "note": "64 条示教，16 条离线验证。每个种子使用相同的 64 组常规目标和 64 组外移目标。成功须在最后三步都进入 6 cm 且速度不超过 0.12 m/s。",
+  "title": "Planar reaching · Policy comparison",
+  "note": "64 training and 16 validation demonstrations. Each seed uses the same 64 standard and 64 shifted goals. Success requires distance at most 6 cm and speed at most 0.12 m/s for the final three steps.",
   "common": {
     "steps": 600,
     "history": 4,

@@ -112,9 +112,11 @@ def _clusters(Z, ids, cfg):
 def _umap(Z, X, cfg):
     default = dict(available=False, neighbors=None, trustworthiness=None)
     if not cfg["umap"]:
-        return dict(default, reason="已关闭 UMAP"), None
+        return dict(default, reason="UMAP is disabled"), None
     if len(X) < 5 or len(np.unique(Z.round(12), axis=0)) < 3:
-        return dict(default, reason="至少需要 5 条轨迹和 3 个不同的 PCA 特征向量"), None
+        return dict(
+            default, reason="Requires at least five episodes and three distinct PCA feature vectors"
+        ), None
     from scipy.spatial.distance import cdist
     from sklearn.manifold import trustworthiness
     from umap import UMAP
@@ -130,7 +132,7 @@ def _umap(Z, X, cfg):
         metric="euclidean",
     ).fit_transform(Z)
     if not np.isfinite(U).all():
-        return dict(default, reason="投影含无效坐标"), None
+        return dict(default, reason="The projection contains invalid coordinates"), None
     idx = _subset(len(X), cfg["seed"])
     h = min(5, (len(idx) - 1) // 2)
     # An explicit distance matrix also avoids cancellation when two rows almost coincide.
@@ -144,7 +146,11 @@ def analyze_diversity(episodes, records, cfg):
     X, scaling = trajectory_matrix(episodes, cfg["length_steps"])
     base = dict(features=X.shape[1], scaling=scaling)
     if len(X) < 2 or not X.shape[1] or np.max(np.ptp(X, axis=0)) < 1e-10:
-        return dict(base, available=False, reason="有效轨迹不足两条，或对齐后的轨迹无可分辨差异")
+        return dict(
+            base,
+            available=False,
+            reason="Fewer than two valid episodes or no variation among aligned trajectories",
+        )
     from sklearn.decomposition import PCA
 
     pca = PCA(svd_solver="full")

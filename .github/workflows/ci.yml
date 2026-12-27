@@ -79,6 +79,24 @@ jobs:
           robodatakit check lab11/robot
           robodatakit convert lab11/robot --to hdf5 --output lab11/aligned.h5
           robodatakit verify-conversion lab11/source.h5 lab11/aligned.h5 --mapping lab11/mapping.json
+      - name: Resume a two-camera batch and verify its dataset version
+        run: |
+          python examples/make_batch_demo.py lab15/input --recordings 4 --frames 6
+          robodatakit batch lab15/input/plan.json --store lab15/store --shard-size 2 --max-shards 1 > lab15/partial.json
+          test ! -e lab15/store/CURRENT
+          robodatakit batch lab15/input/plan.json --store lab15/store --workers 2 --shard-size 1 > lab15/complete.json
+          robodatakit batch-verify lab15/store
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("lab15")
+          partial = json.loads((root / "partial.json").read_text())
+          completed = json.loads((root / "complete.json").read_text())
+          assert partial["status"] == "paused" and partial["version"] is None
+          assert completed["status"] == "published" and completed["metrics"]["cache_hits"] == 2
+          assert completed["metrics"]["frames"] == 24
+          assert completed["version"] == json.loads((root / "store/CURRENT").read_text())
+          PY
       - name: Read ROS 2 messages and check acquisition and recording times
         run: |
           python examples/make_interop_demo.py lab12

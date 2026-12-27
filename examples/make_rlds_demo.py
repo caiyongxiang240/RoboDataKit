@@ -81,7 +81,7 @@ def make_rlds_demo(path):
     builder.download_and_prepare(download_config=tfds.download.DownloadConfig(try_download_gcs=False))
     mapping = {
         "fps": 10,
-        "task": "抓取方块",
+        "task": "Pick up the block",
         "robot_type": "demo-arm",
         "control_mode": "position",
         "state": "observation/joints",

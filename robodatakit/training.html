@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 策略训练评估</title>
+<title>RoboDataKit · Policy training and evaluation</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f3f6f5;--ink:#15323b;--muted:#506770;--jade:#00796c;--line:#dce5e3;--soft:#eef4f3;--night:#123942;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -187,13 +187,13 @@ dialog p{font-size:13px;line-height:1.8;color:var(--muted)}
 <body>
 <header><div class="top">
  <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
- <nav aria-label="报告视图">
-  <button id="overview" aria-pressed="true">训练对比</button>
-  <button id="budget">多种子汇总</button>
-  <button id="detail">单次分析</button>
-  <button id="runs">实验记录</button>
+ <nav aria-label="Report views">
+  <button id="overview" aria-pressed="true">Comparison</button>
+  <button id="budget">Across seeds</button>
+  <button id="detail">Run details</button>
+  <button id="runs">Run log</button>
  </nav>
- <div class="navright"><small>v0.9　/　离线报告</small><button class="outline" id="why">指标说明</button></div>
+ <div class="navright"><small>v0.9 / Offline report</small><button class="outline" id="why">Metric definitions</button></div>
 </div></header>
 <main>
  <div id="heading" class="row"><div><h1 id="title"></h1><p id="note"></p></div><div class="numbers" id="facts"></div></div>
@@ -202,88 +202,88 @@ dialog p{font-size:13px;line-height:1.8;color:var(--muted)}
   <div class="grid">
    <section class="panel" id="curves">
     <div class="pad">
-     <div class="row"><h2>验证误差曲线</h2><div class="switch" aria-label="验证指标">
-      <button id="first" aria-pressed="true">首步 nMAE</button><button id="chunk" aria-pressed="false">动作块 nMAE</button>
+     <div class="row"><h2>Validation error</h2><div class="switch" aria-label="Validation metric">
+      <button id="first" aria-pressed="true">First nMAE</button><button id="chunk" aria-pressed="false">Chunk nMAE</button>
      </div></div>
      <div class="legend" id="legend"></div>
-     <div class="chart" id="trace" role="img" aria-label="各次实验的验证误差随训练步数变化"></div>
+     <div class="chart" id="trace" role="img" aria-label="Validation error by training step for each run"></div>
     </div>
-    <div class="strip"><b id="chosen"></b><span id="last"></span><button id="inspect">查看单次分析 →</button></div>
+    <div class="strip"><b id="chosen"></b><span id="last"></span><button id="inspect">Inspect run →</button></div>
    </section>
    <section class="panel pad" id="rolloutPanel">
-    <div class="row"><h2>仿真闭环成功率</h2><span class="pill" id="activeRollout"></span></div>
+    <div class="row"><h2>Closed-loop success in simulation</h2><span class="pill" id="activeRollout"></span></div>
     <div id="rollout"></div>
-    <div id="key" class="flex"><span><i></i>起点</span><span><i></i>终点</span><span><i></i>目标</span></div>
-    <p class="caption">各展示一条 XY 轨迹，方形区域为 ±1 m。距离为全部试验的平均终点距离。</p>
+    <div id="key" class="flex"><span><i></i>Start</span><span><i></i>End</span><span><i></i>Target</span></div>
+    <p class="caption">One trajectory per panel. Both axes span ±1 m. Distance is the mean final distance across all trials.</p>
    </section>
    <section class="panel pad" id="offline">
-    <div class="row"><h2>分步预测误差</h2><span class="pill" id="activeOffline"></span></div>
-    <p class="caption">末次验证 · 按动作块内的位置计算 nMAE</p>
-    <div class="chart" id="preview" role="img" aria-label="分步预测误差"></div>
-    <p class="caption">只统计每个位置的有效目标。当前实验仅含离线指标，无法据此推断实机成功率。</p>
+    <div class="row"><h2>Error by action step</h2><span class="pill" id="activeOffline"></span></div>
+    <p class="caption">Final validation · nMAE by step within the chunk</p>
+    <div class="chart" id="preview" role="img" aria-label="Error by action step"></div>
+    <p class="caption">Only valid targets contribute. Offline errors alone cannot establish physical success rates.</p>
    </section>
   </div>
   <section class="panel">
-   <div class="row pad"><h2>末次验证结果</h2><small>选择实验可切换上方图表</small></div>
+   <div class="row pad"><h2>Final validation results</h2><small>Select a run to update the charts</small></div>
    <div class="scroll"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
   </section>
  </section>
  <section class="stack" id="budgetView" hidden>
   <section class="panel pad">
-   <div class="row"><h2 id="summaryTitle"></h2><select id="aggregateMetric" aria-label="汇总指标"></select></div>
+   <div class="row"><h2 id="summaryTitle"></h2><select id="aggregateMetric" aria-label="Summary metric"></select></div>
    <div class="legend" id="aggregateLegend"></div>
-   <div class="chart" id="summaryChart" role="img" aria-label="各组均值及种子间标准差"></div>
+   <div class="chart" id="summaryChart" role="img" aria-label="Group means and standard deviations across seeds"></div>
    <p class="caption" id="summaryNote"></p>
   </section>
   <section class="panel">
-   <div class="row pad"><h2>分组结果</h2><small>均值 ± 样本标准差 · 选择分组可打开组内首个种子</small></div>
+   <div class="row pad"><h2>Grouped results</h2><small>Mean ± sample standard deviation · Select a group to inspect its first seed</small></div>
    <div class="scroll"><table><thead id="summaryHead"></thead><tbody id="summaryRows"></tbody></table></div>
   </section>
  </section>
  <section class="stack" id="detailView" hidden>
   <section class="panel pad">
-   <div class="row"><h2>单次实验</h2><select id="runPicker" aria-label="选择实验"></select></div>
+   <div class="row"><h2>Run</h2><select id="runPicker" aria-label="Select a run"></select></div>
    <p id="runName"></p>
    <div id="properties"></div>
   </section>
   <div class="grid">
    <section class="panel pad">
-    <div class="row"><h2>训练损失</h2><span id="lossLabel" class="pill"></span></div>
-    <div class="chart" id="loss" role="img" aria-label="训练损失随训练步数变化"></div>
-    <p class="caption">各模型的目标函数或尺度可能不同，训练损失只用于观察本次训练的变化。</p>
+    <div class="row"><h2>Training loss</h2><span id="lossLabel" class="pill"></span></div>
+    <div class="chart" id="loss" role="img" aria-label="Training loss by update"></div>
+    <p class="caption">Objectives and scales vary across models. Interpret each loss curve within its own run.</p>
    </section>
    <section class="panel pad">
-    <div class="row"><h2>分步预测误差</h2><span class="pill">nMAE</span></div>
-    <div class="chart" id="offset" role="img" aria-label="动作块各步的归一化误差"></div>
-    <p class="caption">第 1 步对应首步预测。后续位置只统计有效目标。</p>
+    <div class="row"><h2>Error by action step</h2><span class="pill">nMAE</span></div>
+    <div class="chart" id="offset" role="img" aria-label="Normalized error by step"></div>
+    <p class="caption">Step 1 is the first prediction. Subsequent steps include valid targets only.</p>
    </section>
   </div>
   <section class="panel">
-   <div class="row pad"><h2>首步分轴误差</h2><small>按固定尺度归一化 · 条长相对于本次最大值</small></div>
-   <div class="scroll"><table><thead><tr><th>动作轴</th><th>MAE</th><th>归一化尺度</th><th>nMAE</th><th></th></tr></thead><tbody id="axes"></tbody></table></div>
+   <div class="row pad"><h2>First action error by axis</h2><small>Normalized by fixed scales · Bars use the largest error in this run</small></div>
+   <div class="scroll"><table><thead><tr><th>Action axis</th><th>MAE</th><th>Scale</th><th>nMAE</th><th></th></tr></thead><tbody id="axes"></tbody></table></div>
   </section>
   <section class="panel pad" id="ids"></section>
  </section>
  <section class="stack" id="runsView" hidden>
   <section class="panel">
-   <div class="row pad"><div class="flex"><h2>全部实验</h2><span id="count" class="muted"></span></div><input id="search" type="search" placeholder="搜索实验名、模型、策略、种子" aria-label="搜索实验记录"></div>
+   <div class="row pad"><div class="flex"><h2>All runs</h2><span id="count" class="muted"></span></div><input id="search" type="search" placeholder="Search runs, models, methods or seeds" aria-label="Search the run log"></div>
    <div class="scroll"><table><thead id="allHead"></thead><tbody id="allRows"></tbody></table></div>
-   <p class="pad muted" id="empty" hidden>没有匹配的实验，请尝试其他关键词。</p>
+   <p class="pad muted" id="empty" hidden>No runs match. Try another search term.</p>
   </section>
  </section>
 </main>
 <dialog id="help" aria-labelledby="helpTitle">
- <div class="row"><h2 id="helpTitle">指标说明</h2><button id="close" class="outline">关闭</button></div>
- <h3>如何读图</h3>
- <p>横轴为优化器的更新步数，折线连接各次验证记录。选择图例或曲线可查看对应实验。结果表取最后一步，未按验证误差挑选检查点。轨迹预算按训练集中的轨迹条数计算，帧数可能不同。</p>
- <h3>首步 MAE 与 nMAE</h3>
- <p>先计算每个动作轴上首步预测的平均绝对误差。对这些误差直接取均值得到 MAE，逐轴除以固定尺度后再取均值得到 nMAE。两者均为越小越好。不同数据集的尺度可能不同。</p>
- <h3>动作块 nMAE</h3>
- <p>统计整个预测动作块中所有有效目标的归一化误差。轨迹尾部补齐的位置不计分。各位置的有效样本数可能不同，分步误差的简单平均未必等于动作块误差。比较时请核对历史长度和预测步数。</p>
- <h3>跨种子的波动</h3>
- <p>按轨迹预算和实验配置分组，组内仅改变训练种子。样本标准差描述本组已测种子的离散程度，单个种子仅显示均值。</p>
- <div id="simulationGuide"><h3>仿真闭环评估</h3>
- <p>控制器根据新观测反复预测动作。同分布与分布偏移分别统计成功次数和试验次数。最后连续 3 步与目标距离在 0.06 m 内且速度不超过 0.12 m/s 才算成功。不同训练种子可能重复使用相同的起始条件，汇总时只对每个种子的成功率取均值。</p></div>
+ <div class="row"><h2 id="helpTitle">Metric definitions</h2><button id="close" class="outline">Close</button></div>
+ <h3>Reading the plots</h3>
+ <p>The horizontal axis counts optimizer updates. Lines connect validation measurements. Select a legend entry or curve to inspect a run. Tables report the last update. The budget counts episodes, so frame counts may vary.</p>
+ <h3>First action MAE and nMAE</h3>
+ <p>Average the absolute first action errors on each axis. MAE averages those values. Normalized MAE (nMAE) first divides each value by its fixed scale. Lower values indicate better predictions. Scales vary by dataset.</p>
+ <h3>Chunk nMAE</h3>
+ <p>Chunk nMAE averages normalized errors across valid targets and excludes padding. Each step can have a different sample count, so averaging the individual step errors can give a different answer. Compare runs with the same history and horizon.</p>
+ <h3>Variation across seeds</h3>
+ <p>Runs share a budget and configuration within each group. Only the training seed varies. The sample standard deviation measures variability across seeds. A single seed provides a mean only.</p>
+ <div id="simulationGuide"><h3>Closed-loop evaluation</h3>
+ <p>The controller updates its prediction after each observation. Each region has a separate trial count. Success requires distance at most 0.06 m and speed at most 0.12 m/s during the last three steps. Initial conditions can repeat across seeds. Group values average success rates across training seeds.</p></div>
 </dialog>
 <script type="application/json" id="payload">___TRAINING_JSON___</script>
 <script>
@@ -292,13 +292,13 @@ const $ = id => document.getElementById(id);
 const data = JSON.parse($('payload').textContent);
 const runs = data.runs;
 const distinct = array => [...new Set(array)];
-const number = n => Number.isFinite(n) ? n.toLocaleString('zh-CN') : '—';
+const number = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
 const fmt = (n,digits=4) => !Number.isFinite(n) ? '—' :
   n !== 0 && Math.abs(n) < 10 ** (-digits) ? n.toExponential(2) : n.toFixed(digits);
 const pct = n => Number.isFinite(n) ? fmt(100*n,1) + '%' : '—';
 const models = {mlp:'MLP',transformer:'Transformer',act:'ACT',diffusion:'Diffusion'};
-const methods = {full:'全量',random:'随机',hybrid:'混合',quality:'质量优先',balanced:'均衡',
-  kcenter:'K-Center',k_center:'K-Center',fps:'最远点',coverage:'覆盖优先'};
+const methods = {full:'All',random:'Random',hybrid:'Hybrid',quality:'Quality',balanced:'Balanced',
+  kcenter:'K-Center',k_center:'K-Center',fps:'Farthest point',coverage:'Coverage'};
 const model = r => Object.hasOwn(models,r.model) ? models[r.model] : r.model;
 const method = r => Object.hasOwn(methods,r.method) ? methods[r.method] : r.method;
 const palette = ['#00796c','#416dcd','#c36515','#8754bf','#b0416b','#508327','#1d8da8'];
@@ -311,7 +311,7 @@ const configValue=(r,k)=>r.config?.[k]??r[k];
 const variedSettings=settings.filter(k=>distinct(runs.map(r=>configValue(r,k))).length>1);
 const settingKey=r=>JSON.stringify([r.model,r.method,...settings.map(k=>configValue(r,k))]);
 const keys=variedSettings.length?['setting','budget','seed']:baseKeys;
-const labels = {setting:'实验配置',model:'模型',method:'筛选策略',budget:'轨迹预算',seed:'种子'};
+const labels = {setting:'Configuration',model:'Model',method:'Selection',budget:'Budget',seed:'Seed'};
 const values = key => distinct(runs.map(r=>r[key])).sort((a,b)=>typeof a==='number'?a-b:0);
 function settingLabel(r){
   const parts=[model(r)];
@@ -321,7 +321,7 @@ function settingLabel(r){
 }
 const entries = runs.map((r,i)=>Object.assign(r,{index:i,setting:settingKey(r)}));
 const label = (r,k) => k==='setting' ? settingLabel(r) : k==='model' ? model(r) : k==='method' ? method(r) :
-  k==='budget' ? r[k]+' 条' : '种子 '+r[k];
+  k==='budget' ? r[k]+' episodes' : 'Seed '+r[k];
 const varied = keys.filter(k=>values(k).length>1);
 const seriesKey = varied[0] || 'model';
 const hasRollout = runs.some(r=>r.rollout);
@@ -330,7 +330,7 @@ const colors = values(seriesKey);
 const color = r => palette[colors.indexOf(r[seriesKey]) % palette.length];
 const name = r => label(r,seriesKey);
 const fields = keys.filter(k=>k!==seriesKey);
-const runLabel = r => [model(r), method(r), r.budget+' 条','种子 '+r.seed].join(' · ');
+const runLabel = r => [model(r), method(r), r.budget+(r.budget===1?' episode':' episodes'),'Seed '+r.seed].join(' · ');
 const isMatch = (a,b) => fields.every(key=>a[key]===b[key]);
 const peers = r => entries.filter(x=>isMatch(x,r));
 const richest = entries.map(r=>({r,n:peers(r).length})).sort((a,b)=>
@@ -363,11 +363,11 @@ function setup(){
   $('title').textContent = data.title;
   $('note').textContent = data.note;
   $('simulationGuide').hidden = !hasRollout;
-  $('budget').textContent = budgets.length>1 ? '预算对比' : values('seed').length>1 ? '多种子汇总' : '指标汇总';
-  for(const [count,text] of [[runs.length,'次实验'],[values('model').length,'种模型'],
-      [values('seed').length,'个种子'],[data.validation_ids.length,'条验证轨迹']]){
+  $('budget').textContent = budgets.length>1 ? 'Budget comparison' : values('seed').length>1 ? 'Across seeds' : 'Summary';
+  for(const [count,text] of [[runs.length,' runs'],[values('model').length,' models'],
+      [values('seed').length,' seeds'],[data.validation_ids.length,' validation episodes']]){
     const item = node($('facts'),'div');
-    node(item,'b',number(count)); node(item,'small',text);
+    node(item,'b',number(count)); node(item,'small',count===1?text.slice(0,-1):text);
   }
   entries.forEach(r=>$('runPicker').add(new Option(runLabel(r)+'  /  '+r.name,r.index)));
   $('runPicker').onchange = e=>{active=entries[+e.target.value];renderDetail()};
@@ -417,7 +417,7 @@ function chart(id,series,options={}){
   const width=box.clientWidth, height=box.clientHeight;
   const all=series.flatMap(s=>s.points);
   const valid=all.filter(p=>Number.isFinite(p.y));
-  if(!valid.length){node(box,'p','无有效记录','caption');return}
+  if(!valid.length){node(box,'p','No valid records','caption');return}
   const xs=distinct(all.map(p=>p.x)).sort((a,b)=>a-b);
   const bars=options.bars, percent=options.percent;
   const convert=percent?pct:fmt;
@@ -453,7 +453,7 @@ function chart(id,series,options={}){
     text(X(v),bottom+18,v);
     prev=X(v);
   });
-  text((x0+right)/2,height-1,options.xlabel||'训练步数');
+  text((x0+right)/2,height-1,options.xlabel||'Training steps');
   const focus=line(0,y0,0,bottom,'#829f9d',{'stroke-dasharray':'3 3',visibility:'hidden'});
   const tip=node(box,'div',null,'tip');
   tip.hidden=true;
@@ -462,13 +462,13 @@ function chart(id,series,options={}){
     focus.setAttribute('visibility','visible');
     focus.setAttribute('x1',X(x)); focus.setAttribute('x2',X(x));
     tip.replaceChildren();
-    node(tip,'small',(options.tooltip||options.xlabel||'训练步数')+'  '+(options.xtip?.(x)??x));
+    node(tip,'small',(options.tooltip||options.xlabel||'Training steps')+'  '+(options.xtip?.(x)??x));
     for(const [group,p] of here){
       const row=node(tip,'div',null,'flex');
       dot(row,p.color||group.color);
       node(row,'span',p.name||group.name);
       node(row,'b',convert(p.y)+(Number.isFinite(p.sd)?' ± '+convert(p.sd):''));
-      if(p.count!=null) node(tip,'small',number(p.count)+' 个有效目标');
+      if(p.count!=null) node(tip,'small',number(p.count)+' valid targets');
     }
     tip.hidden=false;
     tip.style.top='10px';
@@ -515,7 +515,7 @@ function chart(id,series,options={}){
 }
 function offsets(id,r){
   const points=r.metrics.nmae_by_offset.map((y,i)=>({x:i+1,y,count:r.metrics.valid_by_offset?.[i]}));
-  chart(id,[{name:'nMAE',color:color(r),points}],{bars:true,xlabel:'动作块中的步次'});
+  chart(id,[{name:'nMAE',color:color(r),points}],{bars:true,xlabel:'Step within chunk'});
 }
 
 // Overview fixes all but one comparison dimension.
@@ -543,12 +543,12 @@ function controls(){
       $(select.id).focus({preventScroll:true});
     };
   }
-  $('scope').textContent=number(active.val_frames)+' 帧验证数据  ·  误差越低越好';
+  $('scope').textContent=number(active.val_frames)+' validation frames · Lower error is better';
 }
 function pathPlot(parent,example,c){
   const size=180, project=([x,y])=>[90+81*x,90-81*y];
   const box=node(parent,'div',null,'path');
-  const s=svg(box,'svg',{viewBox:'0 0 '+size+' '+size,role:'img','aria-label':'一次试验的 XY 平面运动轨迹'});
+  const s=svg(box,'svg',{viewBox:'0 0 '+size+' '+size,role:'img','aria-label':'Planar motion for a single trial'});
   for(let i=0;i<5;i++){
     const v=9+i*40.5, stroke=i===2?'#bfcecd':'#e1e9e7';
     svg(s,'line',{x1:v,y1:9,x2:v,y2:171,stroke});
@@ -563,7 +563,7 @@ function pathPlot(parent,example,c){
   svg(s,'circle',{cx:sx,cy:sy,r:4,fill:'white',stroke:'#123942','stroke-width':2.4});
   svg(s,'circle',{cx:ex,cy:ey,r:4.6,fill:'#123942',stroke:'white','stroke-width':1.3});
 }
-const splits={in_domain:'同分布',shifted:'分布偏移'};
+const splits={in_domain:'Standard',shifted:'Shifted'};
 function evaluation(r){
   $('rolloutPanel').hidden = !r.rollout;
   $('offline').hidden = !!r.rollout;
@@ -580,14 +580,14 @@ function evaluation(r){
     node(col,'h3',text);
     const rate=node(col,'div',null,'rate');
     node(rate,'b',pct(stats.rate));
-    node(rate,'small',stats.successes+' / '+stats.trials+' 次');
+    node(rate,'small',stats.successes+' / '+stats.trials+(stats.trials===1?' trial':' trials'));
     progress(col,stats.rate,color(r));
     pathPlot(col,stats.example,color(r));
-    node(col,'small','平均距离 '+fmt(stats.mean_final_distance,3)+' m');
+    node(col,'small','Mean distance '+fmt(stats.mean_final_distance,3)+' m');
   }
 }
-const metricNames={nmae:'首步 nMAE',chunk_nmae:'动作块 nMAE',mae:'首步 MAE',
-                   in_domain:'同分布成功率',shifted:'偏移成功率'};
+const metricNames={nmae:'First nMAE',chunk_nmae:'Chunk nMAE',mae:'First MAE',
+                   in_domain:'Standard success',shifted:'Shifted success'};
 const metricKeys=['nmae','chunk_nmae','mae',...(hasRollout?Object.keys(splits):[])];
 function result(r,key){return r.metrics[key]??r.rollout?.[key]?.rate}
 function header(id,names){
@@ -608,7 +608,7 @@ function resultCells(row,r){
   for(const key of metricKeys){
     const stats=r.rollout?.[key];
     const cell=node(row,'td',stats?pct(stats.rate):fmt(result(r,key)),metric===key?'strong':'');
-    if(stats) node(cell,'em',stats.successes+'/'+stats.trials);
+    if(stats) node(cell,'em',' '+stats.successes+'/'+stats.trials);
   }
 }
 function renderOverview(){
@@ -616,7 +616,7 @@ function renderOverview(){
   const subset=peers(active);
   $('legend').replaceChildren();
   $('chosen').textContent=name(active);
-  $('last').textContent='第 '+number(active.steps)+' 步  ·  '+metricNames[metric]+'  '+fmt(active.metrics[metric]);
+  $('last').textContent='Step '+number(active.steps)+' · '+metricNames[metric]+'  '+fmt(active.metrics[metric]);
   const series=subset.map(r=>{
     const button=node($('legend'),'button');
     dot(button,color(r)); node(button,'span',name(r));
@@ -627,7 +627,7 @@ function renderOverview(){
   });
   evaluation(active);
   chart('trace',series,{click:r=>choose(r,'overview')});
-  header('compareHead',[labels[seriesKey],...metricKeys.map(k=>metricNames[k]),'训练帧数','参数量','更新步数','历史 / 预测']);
+  header('compareHead',[labels[seriesKey],...metricKeys.map(k=>metricNames[k]),'Training frames','Parameters','Updates','History / horizon']);
   $('compareRows').replaceChildren();
   for(const r of subset){
     const row=runRow($('compareRows'),r,name(r),'overview');
@@ -652,12 +652,12 @@ function aggregate(members,key){
 function renderSummary(){
   const key=$('aggregateMetric').value, percent=key in splits;
   const multiple=budgets.length>1;
-  $('summaryTitle').textContent=multiple?'训练轨迹预算与模型表现':values('seed').length>1?'跨种子实验对比':'实验指标汇总';
-  $('summaryNote').textContent='误差线表示各训练种子之间的样本标准差，超出指标范围的部分只在表中显示。'+
-    (percent?'相同初始条件可能跨种子复用。成功率按训练种子平均，未合并试验次数。':'误差越低越好。')+
-    (multiple?' 点击数据点查看该组实验。':' 点击柱形查看该组实验。');
+  $('summaryTitle').textContent=multiple?'Performance by training budget':values('seed').length>1?'Performance across seeds':'Metric summary';
+  $('summaryNote').textContent='Error bars show the sample standard deviation across seeds. The table retains values outside the plotted range. '+
+    (percent?'Initial conditions can repeat across seeds. The summary averages per-seed success rates.':'Lower error is better.')+
+    (multiple?' Select a point to inspect the group.':' Select a bar to inspect the group.');
   $('aggregateLegend').replaceChildren();
-  header('summaryHead',['实验配置','预算','种子数',...metricKeys.map(k=>metricNames[k])]);
+  header('summaryHead',['Configuration','Budget','Seeds',...metricKeys.map(k=>metricNames[k])]);
   $('summaryRows').replaceChildren();
   const series=groupKeys.map((group,i)=>{
     const subset=runs.filter(r=>settingKey(r)===group);
@@ -670,34 +670,34 @@ function renderSummary(){
       if(!members.length) continue;
       const seeds=distinct(members.map(r=>r.seed));
       const row=runRow($('summaryRows'),members[0],title,'detail',c);
-      node(row,'td',budget+' 条');
+      node(row,'td',budget+(budget===1?' episode':' episodes'));
       node(row,'td',seeds.length);
       for(const k of metricKeys){
         const agg=aggregate(members,k);
         const transform=k in splits?pct:fmt;
         const cell=node(row,'td',transform(agg.y),k===key?'strong':'');
         if(agg.sd!=null) node(cell,'em','± '+transform(agg.sd));
-        if(agg.n && agg.n<seeds.length) node(cell,'small',agg.n+' 个种子');
+        if(agg.n && agg.n<seeds.length) node(cell,'small',agg.n+' seeds');
         if(k===key) points.push({...agg,x:multiple?budget:i+1,name:title,color:c,index:members[0].index});
       }
     }
     return {name:title,color:c,points};
   });
-  chart('summaryChart',series,{percent,bars:!multiple,xlabel:multiple?'训练轨迹数':'实验配置编号',click:r=>choose(r,'detail')});
+  chart('summaryChart',series,{percent,bars:!multiple,xlabel:multiple?'Training episodes':'Configuration ID',click:r=>choose(r,'detail')});
 }
 function renderDetail(){
   const r=active;
   $('runPicker').value=String(r.index);
   $('runName').textContent=r.name;
   $('properties').replaceChildren();
-  for(const [text,value] of [['训练帧数',number(r.frames)],['验证帧数',number(r.val_frames)],
-      ['参数量',number(r.params)],['更新步数',number(r.steps)],['历史 / 预测',r.history+' / '+r.horizon],
-      ['首步 MAE',fmt(r.metrics.mae)],['首步 nMAE',fmt(r.metrics.nmae)],['动作块 nMAE',fmt(r.metrics.chunk_nmae)]]){
+  for(const [text,value] of [['Training frames',number(r.frames)],['Validation frames',number(r.val_frames)],
+      ['Parameters',number(r.params)],['Updates',number(r.steps)],['History / horizon',r.history+' / '+r.horizon],
+      ['First MAE',fmt(r.metrics.mae)],['First nMAE',fmt(r.metrics.nmae)],['Chunk nMAE',fmt(r.metrics.chunk_nmae)]]){
     const el=node($('properties'),'div');
     node(el,'small',text); node(el,'b',value);
   }
-  $('lossLabel').textContent=r.model==='act'?'L1 + 加权 KL':r.model==='diffusion'?'扩散速度目标 MSE':'MSE';
-  chart('loss',[{name:'损失',color:color(r),points:r.trace.map(t=>({x:t.step,y:t.loss}))}]);
+  $('lossLabel').textContent=r.model==='act'?'L1 + weighted KL':r.model==='diffusion'?'Diffusion velocity MSE':'MSE';
+  chart('loss',[{name:'Loss',color:color(r),points:r.trace.map(t=>({x:t.step,y:t.loss}))}]);
   offsets('offset',r);
   $('axes').replaceChildren();
   const normalized=r.metrics.mae_by_axis.map((v,i)=>v/data.scale[i]);
@@ -708,20 +708,20 @@ function renderDetail(){
     progress(node(row,'td'),normalized[i]/max,color(r));
   });
   $('ids').replaceChildren();
-  for(const [text,ids] of [['训练轨迹',r.train_ids],['验证轨迹',data.validation_ids]]){
+  for(const [text,ids] of [['Training episodes',r.train_ids],['Validation episodes',data.validation_ids]]){
     const fold=node($('ids'),'details');
-    node(fold,'summary',text+' ID（'+number(ids.length)+' 条）');
+    node(fold,'summary',text+' ('+number(ids.length)+')');
     node(fold,'p',ids.join(', '));
   }
   if(r.config){
     const fold=node($('ids'),'details');
-    node(fold,'summary','本次实验的配置参数');
+    node(fold,'summary','Configuration for the selected run');
     node(fold,'p',Object.entries(r.config).map(([k,v])=>k+'='+v).join(', '));
   }
 }
 let sortKey='name', order=1;
-const columns=[['name','实验名'],['model','模型'],['method','策略'],['budget','预算'],['seed','种子'],
-  ['frames','训练帧数'],['steps','更新步数'],...metricKeys.map(k=>[k,metricNames[k]])];
+const columns=[['name','Run name'],['model','Model'],['method','Selection'],['budget','Budget'],['seed','Seed'],
+  ['frames','Training frames'],['steps','Updates'],...metricKeys.map(k=>[k,metricNames[k]])];
 function renderAll(){
   $('allHead').replaceChildren();
   const header=node($('allHead'),'tr');
@@ -743,10 +743,10 @@ function renderAll(){
   }).sort((a,b)=>{
     const x=value(a),y=value(b);
     if(x==null||y==null) return Number(x==null)-Number(y==null);
-    return order*(typeof x==='string'?x.localeCompare(y,'zh-CN',{numeric:true}):x-y);
+    return order*(typeof x==='string'?x.localeCompare(y,'en-US',{numeric:true}):x-y);
   });
   $('allRows').replaceChildren();
-  $('count').textContent=filtered.length+' / '+runs.length+' 次';
+  $('count').textContent=filtered.length+' / '+runs.length+(runs.length===1?' run':' runs');
   $('empty').hidden=filtered.length>0;
   for(const r of filtered){
     const row=runRow($('allRows'),r,r.name,'detail');

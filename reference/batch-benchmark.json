@@ -1,0 +1,274 @@
+{
+  "python": "3.12.16",
+  "system": "Darwin",
+  "cpu": "arm64",
+  "logical_cpus": 10,
+  "memory_gib": 16.0,
+  "psutil": "7.2.2",
+  "workers": 4,
+  "shard_size": 4,
+  "recordings": 256,
+  "repeats": 3,
+  "prefix_shards": 32,
+  "median": {
+    "serial": {
+      "seconds": 10.14673237502575,
+      "episodes_per_second": 25.22979719363598,
+      "frames_per_second": 1211.030265294527,
+      "peak_rss_mib": 149.203125,
+      "cache_hits": 0
+    },
+    "parallel": {
+      "seconds": 4.259879207937047,
+      "episodes_per_second": 60.09560072102946,
+      "frames_per_second": 2884.588834609414,
+      "peak_rss_mib": 658.875,
+      "cache_hits": 0
+    },
+    "prefix": {
+      "seconds": 2.048833374865353,
+      "episodes_per_second": 62.47457776228973,
+      "frames_per_second": 2998.779732589907,
+      "peak_rss_mib": 658.015625,
+      "cache_hits": 0
+    },
+    "resume": {
+      "seconds": 2.628188082948327,
+      "episodes_per_second": 97.40550977341648,
+      "frames_per_second": 4675.464469123991,
+      "peak_rss_mib": 658.515625,
+      "cache_hits": 128
+    },
+    "cached": {
+      "seconds": 0.9580324999988079,
+      "episodes_per_second": 267.21431684240207,
+      "frames_per_second": 12826.287208435298,
+      "peak_rss_mib": 310.296875,
+      "cache_hits": 256
+    }
+  },
+  "runs": [
+    {
+      "serial": {
+        "workers": 1,
+        "seconds": 10.14673237502575,
+        "peak_rss_mib": 150.09375,
+        "episodes_per_second": 25.22979719363598,
+        "frames_per_second": 1211.030265294527,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "parallel": {
+        "workers": 4,
+        "seconds": 4.259879207937047,
+        "peak_rss_mib": 658.875,
+        "episodes_per_second": 60.09560072102946,
+        "frames_per_second": 2884.588834609414,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "prefix": {
+        "workers": 4,
+        "seconds": 1.9614995839074254,
+        "peak_rss_mib": 656.671875,
+        "episodes_per_second": 65.25619533653752,
+        "frames_per_second": 3132.2973761538005,
+        "cache_hits": 0,
+        "published": false,
+        "version": null,
+        "episodes": 128,
+        "frames": 6144,
+        "input_bytes": 227377152
+      },
+      "resume": {
+        "workers": 4,
+        "seconds": 2.5282995409797877,
+        "peak_rss_mib": 658.375,
+        "episodes_per_second": 101.25382528875228,
+        "frames_per_second": 4860.183613860109,
+        "cache_hits": 128,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "cached": {
+        "workers": 4,
+        "seconds": 0.8599279168993235,
+        "peak_rss_mib": 306.8125,
+        "episodes_per_second": 297.6993710392255,
+        "frames_per_second": 14289.569809882825,
+        "cache_hits": 256,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      }
+    },
+    {
+      "parallel": {
+        "workers": 4,
+        "seconds": 3.8397730418946594,
+        "peak_rss_mib": 659.421875,
+        "episodes_per_second": 66.67060714444776,
+        "frames_per_second": 3200.189142933493,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "serial": {
+        "workers": 1,
+        "seconds": 9.318263875087723,
+        "peak_rss_mib": 148.65625,
+        "episodes_per_second": 27.472928802157366,
+        "frames_per_second": 1318.7005825035535,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "prefix": {
+        "workers": 4,
+        "seconds": 2.6401693751104176,
+        "peak_rss_mib": 659.078125,
+        "episodes_per_second": 48.48173803040449,
+        "frames_per_second": 2327.1234254594156,
+        "cache_hits": 0,
+        "published": false,
+        "version": null,
+        "episodes": 128,
+        "frames": 6144,
+        "input_bytes": 227377152
+      },
+      "resume": {
+        "workers": 4,
+        "seconds": 2.628188082948327,
+        "peak_rss_mib": 658.515625,
+        "episodes_per_second": 97.40550977341648,
+        "frames_per_second": 4675.464469123991,
+        "cache_hits": 128,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "cached": {
+        "workers": 4,
+        "seconds": 1.0664659158792347,
+        "peak_rss_mib": 310.296875,
+        "episodes_per_second": 240.045177429739,
+        "frames_per_second": 11522.168516627473,
+        "cache_hits": 256,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      }
+    },
+    {
+      "serial": {
+        "workers": 1,
+        "seconds": 10.34382945788093,
+        "peak_rss_mib": 149.203125,
+        "episodes_per_second": 24.74905459746868,
+        "frames_per_second": 1187.9546206784967,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "parallel": {
+        "workers": 4,
+        "seconds": 4.55516333389096,
+        "peak_rss_mib": 656.6875,
+        "episodes_per_second": 56.199960623876954,
+        "frames_per_second": 2697.5981099460937,
+        "cache_hits": 0,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "prefix": {
+        "workers": 4,
+        "seconds": 2.048833374865353,
+        "peak_rss_mib": 658.015625,
+        "episodes_per_second": 62.47457776228973,
+        "frames_per_second": 2998.779732589907,
+        "cache_hits": 0,
+        "published": false,
+        "version": null,
+        "episodes": 128,
+        "frames": 6144,
+        "input_bytes": 227377152
+      },
+      "resume": {
+        "workers": 4,
+        "seconds": 2.9463688330724835,
+        "peak_rss_mib": 660.0625,
+        "episodes_per_second": 86.88661009661928,
+        "frames_per_second": 4170.557284637725,
+        "cache_hits": 128,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      },
+      "cached": {
+        "workers": 4,
+        "seconds": 0.9580324999988079,
+        "peak_rss_mib": 310.953125,
+        "episodes_per_second": 267.21431684240207,
+        "frames_per_second": 12826.287208435298,
+        "cache_hits": 256,
+        "published": true,
+        "version": "14190608ece229e36a451996db9d2209fe5284fb758077230c64d95c86135598",
+        "episodes": 256,
+        "frames": 12288,
+        "input_bytes": 454754304
+      }
+    }
+  ],
+  "recipe": {
+    "implementation": "a80428ba4eae39ace8743fc15298fa438bed9437696982713404473ed4bb6524",
+    "options": {
+      "alignment": "causal",
+      "max_skew_ms": null,
+      "to": "lerobot"
+    },
+    "runtime": {
+      "av": "19.1.0",
+      "cpu": "arm64",
+      "h5py": "3.16.0",
+      "numpy": "2.2.6",
+      "pandas": "3.1.2",
+      "pyarrow": "27.0.0",
+      "python": "3.12.16",
+      "rosbags": "0.11.11",
+      "system": "Darwin",
+      "tensorflow": "2.20.0",
+      "tensorflow-datasets": "4.9.10"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "title": "SO-101 · 动作预测",
-  "note": "10 条训练、10 条验证，使用关节状态预测同帧起的六路指令。各轴参考尺度为 100 个记录单位。无图像输入，未做真机测试。",
+  "title": "SO-101 · Action prediction",
+  "note": "Ten training and ten validation episodes. Joint readings predict six commands starting at the current step. Each axis spans 100 reference units. Evaluation uses recorded states only.",
   "common": {
     "steps": 600,
     "history": 4,

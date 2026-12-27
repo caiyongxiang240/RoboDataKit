@@ -68,7 +68,7 @@ def fit_pool(data, cfg):
             retained=None,
             k=1,
             silhouette=None,
-            note="训练候选没有可分辨的变化，按单簇处理",
+            note="Training candidates have identical features and form a single cluster.",
         )
     else:
         from sklearn.decomposition import PCA

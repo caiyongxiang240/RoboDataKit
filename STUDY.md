@@ -1,60 +1,60 @@
-# RoboDataKit v1.4 · 把训练画面对准指令，夹爪能多抓稳几次？
+# RoboDataKit v1.4 · Does aligning training images with commands improve grasp success?
 
-同一块方块，同一个起点。第一只夹爪把方块抬高了 **11.8 厘米**，第二只抬高了 **12.1 厘米**。第一只通过了抓取测试，第二只却失败了。
+The same cube starts at the same position in two trials. The first gripper raises it **11.8 cm** and the second raises it **12.1 cm**. The first grasp passes the test. The second fails.
 
-[上一章](ANNOTATION.md)用两台相机追踪方块，发现只看夹爪的位置很容易漏掉一次滑落。这次我们在物理模拟器 MuJoCo 里直接检查两根手指的接触记录。第二只夹爪曾经同时碰到方块的两侧，随后至少有一侧失去了接触。它后来又夹稳了。最后一帧看不出这段中断。
+The [previous chapter](ANNOTATION.md) used two cameras to track a cube after it slipped from a raised gripper. Here we can inspect both finger contacts directly in the MuJoCo physics simulator. The second gripper touched both sides of the cube, lost contact on at least one side and recovered. The final image conceals that interruption.
 
-两次抓取使用同一种控制模型。模型根据观测决定下一步动作，称为**策略**。我们用相同的初始参数、示教和训练步数分别训练两份策略。唯一的改动发生在训练时。第一份看到发出指令前刚拍的画面，第二份看到早了 0.2 秒的画面。
+Both trials use the same kind of **policy**, a model that selects the next command from observations. We train two policies with identical initial parameters, demonstrations and update counts. Only the timing of the training images differs. The first policy sees the image captured just before the command. The second sees an image captured 0.2 seconds earlier.
 
-**这一次的差异，换个方块位置还会出现吗？换一组初始参数重新训练呢？** 回答第一个问题，要把两份策略放回相同的位置逐次比较。回答第二个问题，要把整组训练独立重复多次。
+**Does the difference persist when the cube moves? What if we train the models again from a different initialization?** The first question requires testing both policies at the same positions. The second requires repeating the entire training comparison independently.
 
-## 1. 从一对抓取读懂整张表
+## 1. Read the experiment one pair at a time
 
-先看已经完成的实验。在仓库根目录用 Python 3.12 运行下面两条命令。[逐场景记录](reference/study-grasp.json)保留了每次训练和抓取的结果。`study-report` 核对记录的数字指纹，重新计算统计量，在新目录里生成一份可以离线打开的报告。复算只需要基础安装。
+Start with the completed experiment. Run these commands from the repository root with Python 3.12. The [scene records](reference/study-grasp.json) contain the results of every training run and grasp. The `study-report` command checks their fingerprint, recomputes the statistics and writes a standalone report to a new directory. This step requires only the base installation.
 
 ```bash
 python -m pip install .
 robodatakit study-report reference/study-grasp.json --output lab14/reference
 ```
 
-打开 `lab14/reference/report.html`。第一种策略一次预测连续几步动作，称为动作分块 Transformer（ACT）。保留 **ACT** 和 **常规位置**，点击 **相机滞后 2 帧**，再点左下表第一行的第一个格子，就能找到开头的两次抓取。
+Open `lab14/reference/report.html`. The first policy predicts a sequence of consecutive commands and is called an Action Chunking Transformer (ACT). Keep **ACT** and **Standard** selected. Choose **Camera lag of 2 frames** and select the first cell in the first row of the scene table to inspect the opening pair.
 
-![ACT 在同一批常规位置上逐次配对。选中相机滞后两帧后，报告显示每次训练的成功率、逐场景结果和首个场景的接触中断。](docs/study-grasp.png)
+![Matched ACT trials at standard positions. Selecting the two-frame camera delay reveals success rates by training seed, individual outcomes and the contact interruption in the first scene.](docs/study-grasp.png)
 
-- **横着读一行**。训练种子决定初始化和抽样时使用的随机数。种子 101 对应两份训练好的策略。12 个位置中，3 个只有对齐组成功，2 个只有滞后组成功，另 7 个结果相同。对齐组多成功 1 次，成功率高出 $1/12$，约 8.3 个百分点。
-- **竖着读一列**。固定方块位置，沿列向下看 12 次重新训练的结果。绿色的加号表示只有完整方案成功，橙色的减号表示只有对照组成功。同一个位置也会出现两种颜色。
-- **合起来看**。144 对抓取中，69 对只有对齐组成功，15 对只有滞后组成功，38 对都成功，22 对都失败。两组分别成功 107 次和 53 次，成功率相差 **37.5 个百分点**。
+- **Read across a row.** A training seed determines the random numbers used for initialization and sampling. Seed 101 identifies a pair of trained policies. Of 12 positions, three yield success only with aligned images, two only with delayed images and seven yield the same outcome. The aligned policy gains one success, a difference of $1/12$ or about 8.3 percentage points.
+- **Read down a column.** Hold the cube position fixed and compare 12 independent training repetitions. A green plus means only the full pipeline succeeds. An orange minus means only the control succeeds. Both colors can occur at the same position.
+- **Combine the rows.** Of 144 pairs, 69 favor alignment, 15 favor delayed images, 38 succeed under both conditions and 22 fail under both. The policies achieve 107 and 53 successes respectively, a gap of **37.5 percentage points**.
 
-点击「导出配对数据」可以逐格核算。表格里的 144 对结果只涉及 12 对训练好的策略。这个区别决定了我们应该怎样估计结果的波动。
+Choose **Export paired data** to check each cell. The 144 pairs of outcomes come from just 12 pairs of trained policies. That distinction determines how we estimate uncertainty.
 
-## 2. 怎样让两组只差一个因素？
+## 2. Isolate one change at a time
 
-如果同时修好状态读数、调整相机时间、改正阶段标签，再挑出一批覆盖更广的示教，成功率即使上升，也很难判断哪一步起了作用。我们先固定一套完整方案，每次只撤掉其中一步，重新训练。这种比较叫作**消融实验**。它估计的是其余三步都启用时，第四步带来的变化。
+Correcting state readings, adjusting clocks, revising phase labels and widening position coverage all at once would leave the source of any improvement unclear. An **ablation experiment** starts with the full pipeline, removes one operation and retrains. Each comparison estimates the contribution of one operation when the other three remain active.
 
-沿用 [v1.0 的双相机抓取任务](VISION.md)。专家为每次抓取提供 24 条指令，每条指令包含三个方向的目标位置和夹爪开度。每秒发出 10 条指令。编号从 0 开始，用 F10 表示编号为 10 的时刻。F10、F11 和 F12 的指令连续收紧夹爪。
+We reuse the [two-camera grasping task from v1.0](VISION.md). The expert issues 24 commands per grasp at 10 Hz. Each command sets three position targets and a jaw opening. Indices start at zero, so F10 denotes decision index 10. Commands F10, F11 and F12 progressively close the gripper.
 
-| 数据组 | 相对于完整方案改变了什么 | 可以在记录里核对什么 |
+| Condition | Change relative to the full pipeline | Evidence in the records |
 |---|---|---|
-| `full` 完整方案 | 修复单帧突跳，校正相机时钟，优先抽取闭合阶段，按位置覆盖选样 | 四项处理的共同参照 |
-| `unclean` 保留突跳 | 训练时保留横向位置的一次错误读数 | 状态指纹变化，动作和图像指纹相同 |
-| `lagged` 保留延迟 | 两路图像都按记录时刻配给指令 | 图像来源帧号变化，状态和指令相同 |
-| `noisy` 错标阶段 | 把闭合标签统一推迟四帧 | 优先抽样的起点变化，图像、状态和指令相同 |
-| `random` 随机选样 | 从同一个候选池等量随机抽取完整示教 | 来源编号与位置覆盖半径变化 |
-| `raw` 联合对照 | 同时保留三种偏差，并改用随机选样 | 与同一种子的 `random` 共享来源编号 |
+| `full` | Repair isolated spikes, correct camera clocks, favor windows starting at closure and select for position coverage | Common reference for all four operations |
+| `unclean` | Keep one erroneous lateral position reading per episode | State fingerprint changes while actions and images match |
+| `lagged` | Match both cameras to commands by recording time | Image indices change while states and commands match |
+| `noisy` | Shift all closure labels four frames later | Preferred starts change while images, states and commands match |
+| `random` | Sample the same number of whole demonstrations at random | Source identifiers and coverage radius change |
+| `raw` | Retain all three perturbations and sample at random | Same source identifiers as `random` within a seed |
 
-所有组从相同的 96 条训练示教中选 48 条。另留 16 条完整示教验证动作预测。测试时再生成两组各 12 个全新的方块位置。常规位置的横纵坐标都在 ±7 厘米内。边缘位置的两个坐标都在 ±10 厘米内，其中至少一个的绝对值达到 8 厘米。
+Every condition selects 48 of the same 96 training demonstrations. Another 16 intact episodes validate the command predictions. For evaluation, generate two sets of 12 new cube positions. Both coordinates lie within ±7 cm in the standard set. At the edge, both coordinates lie within ±10 cm and at least one has magnitude 8 cm or greater.
 
-[实验计划](examples/study_grasp.json)固定了 12 个训练种子、每组的预算和测试场景。除 ACT 外，还训练一种从噪声中逐步还原动作的策略，称为扩散策略（Diffusion Policy）。两种策略分别运行六组实验，共训练 $12 \times 2 \times 6 = 144$ 次。每次都在 24 个位置独立重置夹爪和方块，共完成 **3,456 次闭环抓取**。这里的“闭环”指策略每走一步，下一次看到的就是自己刚刚造成的结果。
+The [experiment plan](examples/study_grasp.json) fixes 12 training seeds, the budget and the evaluation scenes. We also train Diffusion Policy, which generates commands by progressively removing noise. Two policies and six conditions give $12 \times 2 \times 6 = 144$ training runs. Resetting the gripper and cube at all 24 positions per run gives **3,456 closed-loop grasps**. In a closed loop each command determines the observation that follows.
 
-## 3. 四项数据处理分别怎样进入训练？
+## 3. Trace each data intervention into training
 
-[`treatment`](robodatakit/study_data.py)在训练副本上构造可控偏差，返回处理后的数据和一份核对记录。验证示教、测试场景和执行时的相机都保持原样。这样，训练时学到的偏差和测试时传感器本身的故障就能分开研究。
+[`treatment`](robodatakit/study_data.py) introduces controlled perturbations into copies of the training demonstrations and returns the modified inputs and an audit record. The validation demonstrations, test scenes and cameras at execution remain unchanged. This separates exposure to faulty training data from sensor failures at execution.
 
-### 状态清洗保留了哪条指令？
+### Which command survives state correction?
 
-假设横向位置在三帧中依次为 20、95、20 毫米。中间的读数先上跳 75 毫米，随即回落。删除中间一帧还会改变图像与指令的对应关系。这里保留这条指令，只用相邻测量值估计中间位置。
+Suppose three consecutive lateral measurements are 20, 95 and 20 mm. The middle reading jumps by 75 mm and immediately returns. Deleting the entire frame would also change the relationship between images and commands. Instead, preserve the command and estimate the middle position from its neighbors.
 
-每条示教根据来源编号固定一个 F6 到 F17 之间的位置，向横向状态注入正或负 75 毫米的突跳。检测器只读带噪声的序列。如果前后两次变化方向相反，且幅度都超过 50 毫米，就用两侧读数的平均值替换。下面的例子可直接运行。
+For each demonstration, the source identifier determines a frame from F6 through F17 and a spike of +75 or −75 mm in the measured lateral position. The detector reads only the perturbed sequence. When the two successive changes have opposite signs and both exceed 50 mm in magnitude, it replaces the middle reading with the mean of its neighbors.
 
 ```python
 import numpy as np
@@ -66,11 +66,11 @@ assert hits == [1]
 np.testing.assert_allclose(fixed[:, 0], [0.020, 0.020, 0.020])
 ```
 
-实际实现把中间值分别减去左邻和右邻，两项同号就表示中间值是局部峰或谷。已知的注入位置仅用于事后核对。这个任务在水平方向到位后才开始下探，所以两侧插值很准。遇到持续故障或真实折返，可以回到[人工审核与区间裁剪](CLEAN.md)，另设实验检验裁剪后的训练预算。
+The implementation subtracts each neighbor from the middle value. Equal signs identify a local peak or trough. The known location of the injected spike serves only for verification afterward. Interpolation is accurate here because the robot finishes moving horizontally before it descends. For persistent faults or genuine reversals, consider [review and interval trimming](CLEAN.md) and a separate experiment controlling for the amount of data left after trimming.
 
-### 时间戳对齐让 F10 看到哪一帧？
+### Which image accompanies F10?
 
-[跨格式转换](INTEROP.md)区分了采集时刻与写入时刻。这里把一个控制周期当作一个时钟刻度。相机在第 $i$ 个刻度曝光，记录器在 $i+2$ 才写入。直接按写入时刻找不晚于 F10 的最近画面，会拿到 F8。扣掉已知的两帧延迟，才能配回 F10。
+[Cross-format conversion](INTEROP.md) distinguishes acquisition time from recording time. Here one tick equals one control cycle. The camera captures an image at tick $i$ and the recorder writes it at $i+2$. Selecting the latest recording at or before F10 retrieves F8. Subtracting the known two-frame delay restores F10.
 
 ```python
 from robodatakit.study_data import camera_rows
@@ -81,13 +81,13 @@ assert late[:5].tolist() == [0, 0, 0, 1, 2]
 assert (late[10], aligned[10]) == (8, 10)
 ```
 
-`camera_rows` 用 `searchsorted(..., side="right") - 1` 找到最后一个不晚于指令的索引。轨迹开头没有更早的帧时，重复本条轨迹的首帧。两台相机共用这组索引。校正值来自实验设定，真实录包需要先用采集时钟或同步信号测量延迟。
+`camera_rows` uses `searchsorted(..., side="right") - 1` to select the last index at or before a command. If the episode has no earlier image, the sampler repeats its first frame. Both views use the same indices. The experimental delay is known. On physical recordings, estimate it with acquisition clocks or a synchronization signal first.
 
-### 标签没有输入模型，为什么还能影响策略？
+### How can labels influence a model that never reads them?
 
-阶段标签决定模型多练习哪段动作。脚本的开度指令在 F10 至 F12 逐步减小，我们用这个可核对的边界代表正确标注。错标组把优先起点推迟到 F14 至 F16，此时夹爪已经开始上升。
+Phase labels determine which movements the policy practices most often. In the script, the commanded opening narrows from F10 through F12. These verified indices define the correct closure labels. The shifted condition moves preferred starts to F14 through F16, when the gripper is already rising.
 
-[`PhaseReplay.draw`](robodatakit/study_train.py)先均匀选示教，再为每批 64 个窗口选择起点。32 个从全部 24 帧均匀抽取，另外 32 个从三个优先起点等概率抽取。对同一批随机数，把优先起点换成另一组三帧就能实现对照。
+[`PhaseReplay.draw`](robodatakit/study_train.py) samples episodes uniformly and assigns starts to 64 windows per batch. It draws 32 starts uniformly from all 24 frames and 32 uniformly from the three preferred indices. The comparison uses the same random draws with a different list of three preferred indices.
 
 ```python
 import numpy as np
@@ -101,49 +101,49 @@ assert start_mass(close) == 0.5625
 assert start_mass(close + 4) == 0.0625
 ```
 
-正确标注时，每批平均有 36 个窗口从闭合阶段开始。推迟四帧后只剩 4 个。这里数的是**窗口起点**，更早开始的窗口也可能覆盖闭合动作。评测时策略只知道已用时间占整段任务的比例，无法读取审核标签或未来的动作。这个实验度量阶段边界通过抽样产生的影响。要评估[上一章的模型初稿和人工改稿](ANNOTATION.md)，可以把两个版本各自的边界映射到同一条示教的时间轴，再替换这两组优先起点。
+With correct labels, an average of 36 windows per batch begin during closure. A four-frame shift reduces that number to four. These counts refer to **window starts**. Windows starting earlier can also contain closure commands. During evaluation the only timing input is the elapsed fraction of the task. The policy cannot see review labels or future actions. To assess the [model drafts and human revisions from the previous chapter](ANNOTATION.md), map their respective boundaries to the same demonstration timeline and substitute the resulting sets of preferred starts.
 
-### 覆盖更多位置，会多抓稳几个方块？
+### Does broader position coverage help the gripper?
 
-用每条训练示教在 F10 的平面目标坐标表示抓取位置。先选来源编号最小的一条，再反复选出离当前集合最远的位置，直到集齐 48 条。这就是 [v0.8 的 K-Center 贪心选样](CURATION.md)。所有候选的质量分都设为相同，避免选样过程又引入一套质量偏好。
+Represent each training demonstration by its planar target coordinates at F10. Start with the smallest source identifier and repeatedly select the position farthest from the current set until it contains 48 demonstrations. This is [greedy K-Center selection from v0.8](CURATION.md). Equal quality scores prevent another preference from influencing the comparison.
 
-设候选池为 $P$，已选位置为集合 $S$。每个候选位置 $x$ 到最近已选位置的距离是 $d(x,S)$。取所有候选中最大的距离，得到**覆盖半径**。半径越小，候选池中最难覆盖的位置离最近示教也越近。
+Let $P$ be the candidate pool and $S$ the set of selected positions. The distance from a position $x$ to the closest selected position is $d(x,S)$. The maximum of these distances is the **coverage radius**. A smaller radius places even the least represented candidate closer to a selected demonstration.
 
 $$
 R(S)=\max_{x\in P}\min_{s\in S}\lVert x-s\rVert_2
 $$
 
-上式中的 $P$ 只含 96 条训练示教。按覆盖选样得到的半径是 12.18 毫米。无放回随机选样的半径在 12 次训练中平均为 29.72 毫米。两组都训练 48 条，所以已经知道覆盖变好了。接下来需要观察策略能否利用这些额外的位置差异。
+Only the 96 training candidates enter $P$. Greedy selection gives a radius of 12.18 mm. Sampling without replacement gives an average of 29.72 mm over 12 runs. Both methods use 48 demonstrations. Coverage improves measurably, but can the policy use that extra variation?
 
-## 4. 两种策略怎样学同一批示教？
+## 4. Train two policies on the same demonstrations
 
-模型每次读取当前和前两次观测，预测从当前开始的四条指令。轨迹开头缺少历史时重复首帧，结尾不够四步时用掩码把缺失目标排除在损失之外。执行时只发出第一条指令，等新的观测到达再预测。这样，两种策略都要承担上一步动作造成的偏差。
+The model uses the current and two preceding observations to predict four commands starting now. A short history repeats the first frame. A validity mask excludes missing targets near the end of an episode. At execution the controller issues the first command and waits for a new observation before predicting again. Both policies must therefore handle deviations caused by their own actions.
 
-### 先固定视觉输入
+### Control what the image encoder learns
 
-[视觉编码器](robodatakit/vision_features.py)把两路 64 × 64 彩色图像分别送进共享的小型残差网络，保留网络特征和一张 8 × 8 缩略图的颜色值。先随机抽取训练图像，练习从单张画面预测专家指令。经过 160 次更新后固定编码器。再把俯视和斜视特征按相同顺序拼接，投影到 32 维，与夹爪状态合并。
+The [visual encoder](robodatakit/vision_features.py) processes both 64 × 64 color images with a shared compact residual network. Each representation includes the network features and color values from an 8 × 8 thumbnail. The encoder first practices predicting the expert command from a randomly sampled training image. Freeze its weights after 160 updates. Concatenate overhead and oblique features in a fixed order, project them to 32 dimensions and append the gripper state.
 
-图像特征、状态和动作的均值与标准差都只从本组入选的训练示教估计。同一种子下，图像和动作的数字指纹都一致时，程序复用预热结果。状态读数和阶段标签没有参与这一步，所以这两个对照可以共享编码器。相机错位或入选示教改变时，必须重新预热。
+Only the selected training demonstrations contribute to means and standard deviations for features, states and actions. Within a seed, identical image and action fingerprints allow reuse of the pretrained encoder. State measurements and phase labels play no role in this stage, so the corresponding controls can share it. A change in image timing or episode selection requires a new fit.
 
-### 再改变学习动作序列的方法
+### Vary how the model learns action sequences
 
-[ACT](https://arxiv.org/abs/2304.13705) 用一组可学习的查询向量表示未来四个动作位置。训练时，模型从历史观测和专家动作中提取一个随机的隐变量，让解码器结合它重建动作。损失包含有效位置上的平均绝对误差，以及权重为 0.01 的分布约束项，使隐变量的分布接近标准正态。执行时看不到未来的专家动作，就把隐变量设为零。
+[ACT](https://arxiv.org/abs/2304.13705) assigns a learned query vector to each of the four forecast positions. During training, it infers a random latent variable from past observations and expert commands. The decoder uses that variable to reconstruct the actions. The objective combines mean absolute error on valid entries with a penalty of weight 0.01 that encourages a standard normal latent distribution. With future commands unavailable at execution, ACT sets the latent variable to zero.
 
-[Diffusion Policy](https://arxiv.org/abs/2303.04137) 把预测改成逐步去噪。训练时对标准化动作块 $u$ 加入随机噪声 $\epsilon$。两个系数随噪声等级变化，满足 $\alpha^2+\sigma^2=1$。模型看到带噪动作 $x$、噪声等级和历史观测，学习预测辅助量 $v$。
+[Diffusion Policy](https://arxiv.org/abs/2303.04137) learns to remove noise. Training adds random noise $\epsilon$ to a standardized action chunk $u$. Two coefficients depend on the noise level and satisfy $\alpha^2+\sigma^2=1$. Given noisy actions $x$, the noise level and the observation history, the model learns to predict the auxiliary quantity $v$.
 
 $$
 x=\alpha u+\sigma\epsilon,\qquad v=\alpha\epsilon-\sigma u
 $$
 
-用 $\alpha x-\sigma v$ 就能还原动作。推理从随机噪声出发，按八个等级逐步减小噪声。每个场景开始前都重置推理随机数流，保证配对策略拿到相同的初始噪声。这里用轻量网络实现两种方法，具体损失和采样循环见 [`ACTChunk` 与 `DiffusionChunk`](robodatakit/bc_models.py)。
+The expression $\alpha x-\sigma v$ recovers the action. Inference starts from random noise and progressively removes it over eight levels. Resetting the inference stream before each trial gives paired policies the same initial noise. See [`ACTChunk` and `DiffusionChunk`](robodatakit/bc_models.py) for the compact implementations of both losses and the sampling loop.
 
-两种损失的含义不同。训练曲线可以判断同一种策略有没有学到东西。要比较数据处理的效果，还需要一把两种策略都能用的尺子。
+The two training curves track different objectives. Comparing the impact of a data change requires a common measure of policy behavior.
 
-### 每个种子都从头训练
+### Start each policy from the same initialization within a seed
 
-[`run_seed`](robodatakit/study_train.py) 将一个训练种子分别派生为策略、视觉编码器和窗口抽样的随机种子。每次换组都重建策略和优化器，把随机数流重置到相同起点。每个策略用 AdamW 优化器更新 800 次，学习率为 0.001。这样，前一个实验学到的参数不会流到下一个对照组。
+[`run_seed`](robodatakit/study_train.py) derives separate seeds for the policy, visual encoder and window sampler. Each condition starts with a new policy and optimizer and resets its random streams. The AdamW optimizer performs 800 updates at a learning rate of 0.001. No policy parameters carry over from the preceding condition.
 
-下面的代码从公开记录里检查一个容易忽略的问题。错标组和完整组的训练输入文件完全相同，只有抽样偏好不同。若两组的训练轨迹也完全相同，就要检查抽样器是否真正接入了优化循环。
+The following check uses the published records to test whether the sampling change reaches the optimizer. The full and shifted-label conditions have identical training arrays and different sampling preferences. If their training traces also matched exactly, the sampler connection would warrant inspection.
 
 ```python
 import json
@@ -160,11 +160,11 @@ assert runs["full"]["warmup_trace"] == runs["noisy"]["warmup_trace"]
 assert runs["full"]["trace"] != runs["noisy"]["trace"]
 ```
 
-## 5. 预测误差和抓取成功率各自回答什么问题？
+## 5. Compare prediction error with grasp success
 
-**离线预测**让策略沿着专家走过的路径做决定。16 条验证示教一共有 384 个起点。对每个起点，取第一条预测指令与专家指令的绝对差，再除以对应轴的指令量程。横向、纵向、高度和开度的量程依次为 290、290、150 和 70 毫米。对四个轴和全部起点求均值，就得到[归一化平均绝对误差](robodatakit/training_eval.py)，记录为 `nmae`。下表的误差用量程百分比表示，越小越好。
+**Offline prediction** follows the expert path. The 16 validation demonstrations provide 384 decision points. At each point, divide the absolute error of the first predicted command by the corresponding axis range. The x, y, height and opening ranges are 290, 290, 150 and 70 mm. Averaging across all four axes and all starts gives the [normalized mean absolute error](robodatakit/training_eval.py), stored as `nmae`. The table reports it as a percentage of range. Lower is better.
 
-**闭环抓取**让策略走自己的路径。每个 0.1 秒的控制周期包含 50 个物理仿真步。[接触判据](robodatakit/grasp.py)逐步检查两侧接触和方块相对于静置位置的高度。首次双侧接触后，任何一侧中断都会留下 `lost` 标记。最后四个控制周期内，每个物理步都必须保持双侧接触且升高至少 8 厘米。
+**Closed-loop grasping** lets the policy choose its path. Each 0.1-second control interval contains 50 physics steps. The [contact test](robodatakit/grasp.py) checks both fingers and the cube height relative to its settled position at each step. After the first bilateral contact, any interruption sets `lost`. Every physics step in the last four control intervals must maintain bilateral contact and at least 8 cm of lift.
 
 ```python
 import json
@@ -177,34 +177,34 @@ assert all(t["success"] == (t["held"] >= 4 and not t["lost"]) for t in trials)
 print(sum(t["held"] >= 4 and t["lost"] for t in trials))  # 420
 ```
 
-有 420 次抓取在最后 0.4 秒已经稳定抬升，此前却发生过接触中断。开头的第二次抓取就在其中。这个判据衡量连续抓持，短暂失去接触也会失败。接触中断的记录本身不能说明方块一定掉回桌面。用知道方块初始坐标的专家脚本检查，两个区域共 24 次全部通过。让手指一直张开，24 次全部失败。这 48 次检查单独保存在 `controls` 中。
+In 420 trials the cube remained elevated throughout the final 0.4 seconds despite an earlier loss of contact. The second grasp in the opening example belongs to this group. The criterion requires continuous contact, so even a brief interruption fails the trial. Loss of contact alone cannot establish that the cube reached the table. An expert script with access to the initial coordinates succeeds in all 24 scenes. A script that leaves the jaws open fails all 24. The `controls` field stores these 48 checks separately.
 
-### 常规位置的实测结果
+### Results at standard positions
 
-| 训练条件 | ACT 预测误差 | ACT 抓稳 | Diffusion Policy 预测误差 | Diffusion Policy 抓稳 |
+| Training condition | ACT error | ACT success | Diffusion Policy error | Diffusion Policy success |
 |---|---:|---:|---:|---:|
-| 完整方案 | 1.92% | 74.3% | 3.30% | 10.4% |
-| 保留读数突跳 | 2.10% | 67.4% | 3.41% | 9.7% |
-| 相机滞后两帧 | 4.45% | 36.8% | 5.12% | 0.0% |
-| 错标闭合阶段 | 2.49% | 79.2% | 3.07% | 7.6% |
-| 随机选样 | 2.13% | 65.3% | 3.38% | 10.4% |
-| 同时关闭四项 | 5.71% | 24.3% | 5.31% | 0.0% |
+| Full pipeline | 1.92% | 74.3% | 3.30% | 10.4% |
+| Keep spikes | 2.10% | 67.4% | 3.41% | 9.7% |
+| Camera lag of 2 frames | 4.45% | 36.8% | 5.12% | 0.0% |
+| Shift phase labels | 2.49% | 79.2% | 3.07% | 7.6% |
+| Random sampling | 2.13% | 65.3% | 3.38% | 10.4% |
+| Disable all four | 5.71% | 24.3% | 5.31% | 0.0% |
 
-相机对齐给两种策略带来的平均成功率差都最大。阶段标注却给出了一个值得追问的结果。对 ACT，改正标签使预测误差从 2.49% 降到 1.92%，抓取成功率却从 79.2% 降到 74.3%。再看选样，覆盖半径明显缩小，Diffusion Policy 的平均成功率仍是 10.4%。在逐场景表中有 11 对只有按覆盖选样成功，另有 11 对只有随机选样成功。平均值相同也可能掩盖具体场景上的分歧。
+Camera alignment gives the largest mean success difference for both policies. Phase labels yield a more complicated result. Correcting them reduces ACT prediction error from 2.49% to 1.92% while success falls from 79.2% to 74.3%. Improving position coverage leaves mean Diffusion Policy success unchanged at 10.4%. In the underlying trials, 11 pairs favor coverage and 11 favor random selection. Identical means can mask disagreement on individual scenes.
 
-边缘位置检验策略离开训练区域后的表现。完整方案下，ACT 和 Diffusion Policy 分别成功 27.8% 和 2.1%。相机滞后时分别为 6.9% 和 0.0%。这些数据适合用来发现下一轮实验要关注的位置。下节把正式检验限定在常规位置的四项单因素比较上，每种策略四项，共八项。
+The edge positions test behavior outside the training region. The full pipeline achieves 27.8% for ACT and 2.1% for Diffusion Policy. With camera lag, these rates fall to 6.9% and 0.0%. These results suggest positions to study in a subsequent experiment. The primary tests below cover the four single-factor comparisons at standard positions for each policy, eight comparisons in total.
 
-## 6. 37.5 个百分点的差距，有多稳定？
+## 6. How stable is a gap of 37.5 percentage points?
 
-训练种子 102 下，对齐组比滞后组多成功 11 次。种子 110 下，对齐组反而少成功 2 次。要知道重新训练后差异能否保持，先保留这种波动，再计算平均值。
+With seed 102 the aligned ACT policy succeeds in 11 more trials than the delayed policy. With seed 110 it succeeds in two fewer trials. To assess stability across retraining, preserve these differences before averaging.
 
-令 $w_s$ 为种子 $s$ 下仅完整组成功的场景数，$l_s$ 为仅对照组成功的场景数。每组有 $m$ 个相同的测试场景，共有 $n$ 对训练结果。两组都成功或都失败的场景在分子里相互抵消，仍然计入分母。
+Let $w_s$ be the number of scenes in which only the full pipeline succeeds for seed $s$, and $l_s$ the number in which only the control succeeds. Each pair shares $m$ scenes, and there are $n$ training pairs. Shared successes and failures cancel in the numerator but remain in the denominator.
 
 $$
 d_s=\frac{w_s-l_s}{m},\qquad \Delta=\frac{1}{n}\sum_{s=1}^n d_s
 $$
 
-先按策略、数据组和训练种子找到一对模型，再按区域与场景编号配对。[`summarize`](robodatakit/study_stats.py)检查每个计划内的组合恰好出现一次。下面直接从记录还原 ACT 的 12 个净胜场数。后面两段代码沿用这里的变量。
+Match models by policy, condition and training seed, then match scenes by region and identifier. [`summarize`](robodatakit/study_stats.py) checks that each planned combination occurs exactly once. The code below reconstructs the 12 net success counts for ACT. The next two examples reuse these variables.
 
 ```python
 import json
@@ -230,9 +230,9 @@ print(gaps.tolist())  # [1, 11, 1, 7, 10, 7, 0, 6, -1, -2, 8, 6]
 print(100 * gaps.mean() / plan["trials"])  # 37.5
 ```
 
-### 重复抽取整对训练结果，估计波动
+### Estimate variation by resampling entire training pairs
 
-同一个模型参加的 12 场抓取共享参数。把它们当作 12 次独立训练，会夸大样本量。这里把整行当作一个单位，从 12 行中有放回地抽取 12 行，计算平均差。重复 10,000 次，取这些均值的第 2.5 和 97.5 百分位数，得到[配对自助法置信区间](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)。
+The 12 trials for one model share parameters. Treating each trial as an independent training run would inflate the sample size. Sample 12 rows with replacement from the 12 observed rows and compute the mean difference. Repeat 10,000 times and take the 2.5th and 97.5th percentiles to obtain a [paired bootstrap confidence interval](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html).
 
 ```python
 rng = np.random.default_rng(1400)
@@ -241,11 +241,11 @@ means = 100 * resampled.mean(axis=1) / plan["trials"]
 print(np.quantile(means, [0.025, 0.975]).round(1))  # [17.4 56.9]
 ```
 
-这个区间描述固定候选池、验证集、测试位置和推理噪声下，重新训练产生的波动。随机选样组还包含重新抽取示教的波动。若要推断另一批采集任务或新位置上的表现，需要独立更换数据来源或测试场景，并把这些变化纳入抽样设计。
+This interval measures training variation conditional on the candidate pool, validation set, test positions and inference noise. The random sampling condition also includes variation in the selected demonstrations. Inference about new collections or new test positions would require independent variation of those sources and a sampling design that accounts for them.
 
-### 交换组别，计算双侧检验的 p 值
+### Exchange conditions to compute a two-sided p-value
 
-假设在没有处理效应时，每个种子内两组结果可以交换，各对之间独立。交换一次相当于把这一行的差值乘以 −1。12 行共有 $2^{12}=4096$ 种符号组合。计算其中绝对差至少和实测一样大的比例，就得到[双侧配对置换检验](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html)的 p 值。
+Assume that under the null hypothesis the two outcomes within each seed pair are exchangeable and the pairs are independent. Exchanging a pair multiplies its difference by −1. Twelve rows admit $2^{12}=4096$ sign combinations. The fraction with an absolute difference at least as large as the observed one is the p-value for the [two-sided paired permutation test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html).
 
 ```python
 sums = np.array([0])
@@ -255,32 +255,32 @@ extreme = np.abs(sums) >= abs(gaps.sum())
 print(extreme.sum(), len(sums), extreme.mean())  # 48 4096 0.01171875
 ```
 
-用整数净胜场数计算，可以准确保留相等的情况。超过 16 个训练种子时，程序改为随机抽取 100,000 种符号组合，将极端次数和总次数分别加一再相除。只训练一个种子时，报告保留描述性差值，区间和检验留空。
+Integer net success counts preserve exact ties. For more than 16 training seeds, the implementation samples 100,000 random sign combinations and adds one to both the extreme count and the total before dividing. A single seed yields only descriptive differences, with no interval or test.
 
-### 同时检查八项，怎样控制误报？
+### Control false positives across eight comparisons
 
-同时检查多项时，偶然遇到一个小 p 值的机会也会增加。我们用 [Holm 方法](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html)把八项作为一组，控制至少出现一次误报的概率。把原始 p 值从小到大排列，依次乘 8、7、6 直到 1。对每一步取截至该步的最大值，上限为 1，再还原原顺序。
+With more comparisons, even a collection of ineffective treatments can produce a small p-value. The [Holm procedure](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html) treats the eight primary tests as one family and controls the probability of at least one false rejection. Sort the raw p-values from smallest to largest. Multiply them by 8, 7, 6 and so on down to 1. Take the running maximum, cap it at 1 and restore the original order.
 
-| 策略 | 恢复的处理 | 成功率差，百分点 | 单项 95% 区间，百分点 | 原始 p | Holm 校正后 p |
+| Policy | Operation restored | Success difference in percentage points | Individual 95% interval in percentage points | Raw p | Holm-adjusted p |
 |---|---|---:|---:|---:|---:|
-| ACT | 状态清洗 | +6.9 | [−4.2, 18.1] | 0.3242 | 1.0000 |
-| ACT | 相机对齐 | **+37.5** | [17.4, 56.9] | 0.0117 | 0.0820 |
-| ACT | 校正闭合标签 | −4.9 | [−14.6, 4.9] | 0.4316 | 1.0000 |
-| ACT | 按覆盖选样 | +9.0 | [−3.5, 21.5] | 0.2324 | 1.0000 |
-| Diffusion Policy | 状态清洗 | +0.7 | [−2.1, 3.5] | 1.0000 | 1.0000 |
-| Diffusion Policy | 相机对齐 | **+10.4** | [4.9, 16.7] | 0.0078 | 0.0625 |
-| Diffusion Policy | 校正闭合标签 | +2.8 | [−1.4, 8.3] | 0.5000 | 1.0000 |
-| Diffusion Policy | 按覆盖选样 | 0.0 | [−5.6, 6.3] | 1.0000 | 1.0000 |
+| ACT | State correction | +6.9 | [−4.2, 18.1] | 0.3242 | 1.0000 |
+| ACT | Camera alignment | **+37.5** | [17.4, 56.9] | 0.0117 | 0.0820 |
+| ACT | Correct closure labels | −4.9 | [−14.6, 4.9] | 0.4316 | 1.0000 |
+| ACT | Coverage selection | +9.0 | [−3.5, 21.5] | 0.2324 | 1.0000 |
+| Diffusion Policy | State correction | +0.7 | [−2.1, 3.5] | 1.0000 | 1.0000 |
+| Diffusion Policy | Camera alignment | **+10.4** | [4.9, 16.7] | 0.0078 | 0.0625 |
+| Diffusion Policy | Correct closure labels | +2.8 | [−1.4, 8.3] | 0.5000 | 1.0000 |
+| Diffusion Policy | Coverage selection | 0.0 | [−5.6, 6.3] | 1.0000 | 1.0000 |
 
-最小的原始 p 来自 Diffusion Policy 的相机对齐。12 对训练中有 4 对打平，另外 8 对都支持对齐。有效符号组合只有 $2^8$ 种，最极端的正负两种都要计入，所以双侧 p 最小只能达到 $2/256$。第一项乘 8 后得到 0.0625。ACT 的结果排第二，乘 7 后得到 0.0820。
+The smallest raw p-value comes from camera alignment for Diffusion Policy. Four of the 12 training pairs tie and all eight remaining pairs favor alignment. There are only $2^8$ effective sign combinations. Both extreme signs count, giving a minimum two-sided p-value of $2/256$. Multiplying by 8 gives 0.0625. ACT ranks second and its raw p-value multiplied by 7 gives 0.0820.
 
-**八项比较在 0.05 水平下均未通过校正后的检验。** 表中的区间逐项估计，检验则同时控制八项误报，两者回答的问题不同。现有数据支持把相机对齐作为下一轮独立复验的首选。它们也没有证明另外三项可以省掉。
+**None of the eight comparisons meets the adjusted 0.05 significance threshold.** The intervals estimate uncertainty for individual comparisons. The tests control false positives across all eight. The observations make camera alignment a priority for independent replication. They leave the value of the other three operations unresolved.
 
-联合对照只回答整套处理改了多少。ACT 从 24.3% 到 74.3%，相差 50.0 个百分点。四个单项差值各自以其他三项已启用为条件，直接相加会忽略处理之间的相互影响。要研究相机对齐是否改变了准确标注的收益，可以固定清洗和选样，再补做一组同时保留相机延迟和标签偏移的训练。分别算出对齐前后修正标签的收益，再逐种子求两项收益之差。
+The combined control measures the difference for the entire pipeline. ACT increases from 24.3% to 74.3%, a gain of 50.0 percentage points. Each single-factor effect assumes that the other three operations remain active, so adding those effects would ignore interactions. To test whether alignment changes the benefit of accurate labels, hold cleaning and selection fixed and add one condition with both delayed images and shifted labels. Estimate the benefit of label correction with and without alignment and subtract those two gains within each seed.
 
-## 7. 在自己的机器上重新训练
+## 7. Repeat the training experiment
 
-使用 Python 3.12 和新输出目录。沿用 [v1.0 的离屏渲染设置](VISION.md)。无显示器的 Linux 主机可以先安装 OSMesa 与 GLFW，再设置 `MUJOCO_GL=osmesa` 和 `PYOPENGL_PLATFORM=osmesa`。下面的命令在处理器上训练，无需下载预训练权重。
+Use Python 3.12, new output directories and the [offscreen rendering setup from v1.0](VISION.md). On headless Linux, install OSMesa and GLFW and set `MUJOCO_GL=osmesa` and `PYOPENGL_PLATFORM=osmesa`. These commands train on the CPU without downloading pretrained weights.
 
 ```bash
 python -m pip install -c reference/study-py312.txt ".[vision,sim]"
@@ -289,19 +289,19 @@ robodatakit study lab14/grasp --plan examples/study_grasp.json --workers 4 --out
 robodatakit study-report lab14/full/report.json --output lab14/recheck
 ```
 
-[`run_study`](robodatakit/study.py) 在训练开始前保存 `protocol.json`，包括计划、数据指纹、训练和验证来源、软件版本及两个脚本的检查结果。`--workers 4` 让四个进程分别处理不同的训练种子。内存紧张时可用默认的单进程。每个进程独立读取并核对同一份数据，最终按计划中的种子顺序汇总。
+Before training, [`run_study`](robodatakit/study.py) writes `protocol.json` with the plan, dataset fingerprint, training and validation sources, software versions and results of the scripted controls. The option `--workers 4` assigns different training seeds to four processes. Use the default single process when memory is limited. Each process reads and verifies the same snapshot independently. The final report uses the seed order in the plan.
 
-要先检查环境，可以用 [小样本计划](examples/study_smoke.json) 在同一份输入上运行 `robodatakit study lab14/grasp --plan examples/study_smoke.json --output lab14/smoke`。它只用一个种子，每个策略更新两次，适合确认训练、渲染、统计和报告能接起来。
+To check the environment first, run `robodatakit study lab14/grasp --plan examples/study_smoke.json --output lab14/smoke`. The [small plan](examples/study_smoke.json) uses one seed and two updates per policy to exercise training, rendering, analysis and reporting together.
 
-| 想核对的问题 | 在 `report.json` 中查找 |
+| Question | Fields in `report.json` |
 |---|---|
-| 用了哪些示教，图像是否错位？ | `audits` 中各组的 `train_ids`、`camera_rows`、`spikes` 和 `priority` |
-| 学习过程中何时发生分歧？ | `runs` 中的 `warmup_trace`、`trace` 和 `metrics` |
-| 第一次夹住后有没有失去接触？ | `runs` 中按区域和场景编号保存的 `rollout`，包括 `lost`、`held` 和 `final_height` |
-| 如何从逐场景结论得到表格？ | `stats.comparisons` 中每项的 `per_seed`、`delta`、`ci95`、`p` 和 `p_holm` |
+| Which demonstrations and images entered training? | `train_ids`, `camera_rows`, `spikes` and `priority` for each condition in `audits` |
+| When did training diverge? | `warmup_trace`, `trace` and `metrics` in `runs` |
+| Did the fingers lose contact after grasping? | `lost`, `held` and `final_height` in each `rollout` by region and scene |
+| How do individual outcomes yield the table? | `per_seed`, `delta`, `ci95`, `p` and `p_holm` in `stats.comparisons` |
 
-同一环境下，参考实验用安装后的命令再次训练，全部训练曲线和逐场景记录一致。更换渲染后端时，可以先比较图像指纹，再解释策略差异。若要从仿真走到真实机械臂，先固定采集批次和任务，再用独立的实机抓取记录复验。这里的成功率只对应这批模拟任务。
+Repeating the reference experiment with the installed command in the same environment reproduced all training traces and scene records. When changing renderers, compare image fingerprints first. The success rates here apply to these simulated tasks. To study physical performance, fix the acquisition batch and task and repeat the comparison on independent hardware trials.
 
-再看开头的两次抓取。一次抓取的明细告诉我们接触是否中断，一行告诉我们换个位置会怎样，十二行才让我们看到重新训练带来的变化。下一次决定优先改进哪一步时，可以先写下预期改变的观测，再指定能够验证它的抓取结果。
+The opening pair reveals a contact interruption. One row shows how the result changes with position. Twelve rows expose the variation across training runs. Each comparison rests on a record of the exact inputs used. If preparation stops midway through a larger collection, which results can safely be reused when the job resumes? [The next chapter](INFRASTRUCTURE.md) follows that question from individual shards to a complete dataset version.
 
-[中文指南](GUIDE.zh-CN.md) · [上一章的视觉标注](ANNOTATION.md) · [下一步计划](ROADMAP.md)
+[Guide](GUIDE.md) · [Visual annotation](ANNOTATION.md) · [Roadmap](ROADMAP.md)

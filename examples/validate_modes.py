@@ -1,4 +1,4 @@
-"""聚类结束后，按 episode 编号与合成路线真值对齐，计算两个调整兰德指数。"""
+"""Match synthetic route labels by episode ID and compute two adjusted Rand indices."""
 
 import argparse
 import json
@@ -30,7 +30,7 @@ def evaluate(root: Path, report: Path):
     if len(clusters) < 2:
         raise ValueError("need at least two clustered episodes")
 
-    # 簇编号是任意的。两次比较都取同一组有聚类结果的轨迹。
+    # Cluster IDs are arbitrary. Compare both labels on the same set of clustered episodes.
     order = sorted(set(clusters))
     counts = [[0] * len(order) for _ in truth["mode_names"]]
     for mode, cluster in zip(reference, clusters):
@@ -47,8 +47,8 @@ def evaluate(root: Path, report: Path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="合成数据集根目录")
-    parser.add_argument("report", type=Path, help="分析完成后生成的 JSON 报告")
+    parser.add_argument("root", type=Path, help="Synthetic dataset root")
+    parser.add_argument("report", type=Path, help="JSON report from the analysis")
     args = parser.parse_args()
     try:
         print(json.dumps(evaluate(args.root, args.report), ensure_ascii=False, allow_nan=False))

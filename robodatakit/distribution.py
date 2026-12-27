@@ -82,7 +82,10 @@ def _read(root, selected, cfg):
             excluded.append(
                 dict(
                     episode=i,
-                    reason=error or ("少于两帧" if len(times) < 2 else "帧或时间轴不完整"),
+                    reason=error
+                    or (
+                        "Fewer than two frames" if len(times) < 2 else "Incomplete frames or timestamps"
+                    ),
                     audit=audit,
                 )
             )
@@ -106,7 +109,7 @@ def _read(root, selected, cfg):
     if not catalog:
         observed = {t for ep in episodes for t in ep["counts"]}
         keys = range(total) if total else sorted(observed)
-        catalog = {t: f"任务 {t}" for t in keys}
+        catalog = {t: f"Task {t}" for t in keys}
         if len(catalog) == 1:
             labels = {
                 t
@@ -149,7 +152,7 @@ def analyze_dataset(root, config=None, *, episodes=None, title=None, note=""):
     )
     return dict(
         version="0.7.0",
-        title=title or "数据分布与多样性",
+        title=title or "Distributions and diversity",
         note=note,
         fps=info["fps"],
         summary=summary,

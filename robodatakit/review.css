@@ -41,7 +41,7 @@ nav{padding:9px 14px;gap:13px}
 #measure .axisHit b{font:550 12px/1.5 ui-monospace,monospace;color:#ffe2b5}
 #resetChoice,#remove{background:none;border:0;color:var(--sub)}
 #remove{color:#ffad9e}
-#verdict{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+#verdict{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
 #verdict button{color:var(--choice);padding:7px 0}
 #verdict button[aria-pressed=true]{border-color:var(--choice);background:color-mix(in srgb,var(--choice) 15%,#121922);font-weight:650}
 #note{font-size:13px;font-family:inherit;line-height:1.6;border:1px solid #364351;background:#0e151e;resize:vertical;min-height:56px;border-radius:6px;padding:7px 9px;color:var(--ink);width:100%;outline-color:var(--mint)}
@@ -52,7 +52,7 @@ nav{padding:9px 14px;gap:13px}
 #saveState,#empty{font-size:12px;color:var(--sub)}
 #saveState.problem{color:#ffbc8a}#empty{padding:14px}
 #lanes{margin-top:6px;display:grid;gap:2px}
-.lane{display:grid;grid-template-columns:69px 1fr;align-items:center;padding-right:8px;min-height:16px;gap:6px}
+.lane{display:grid;grid-template-columns:108px 1fr;align-items:center;padding-right:8px;min-height:16px;gap:6px}
 .lane .label{font-size:11px;font-weight:550;color:var(--type)}
 .rail{position:relative;height:100%;min-height:16px;background:linear-gradient(transparent 46%,#35414e 46%,#35414e 54%,transparent 54%);cursor:crosshair;touch-action:none}
 #lanes button{height:12px;min-width:10px;position:absolute;top:50%;padding:0;transform:translateY(-50%);border:0;border-radius:3px;background:var(--type);opacity:.85}
@@ -90,7 +90,7 @@ nav{padding:9px 14px;gap:13px}
  #eventTrack{padding:8px}
  #eventTrack button{padding:5px 6px}
  .graph .line small{display:none}
- .lane{grid-template-columns:55px 1fr}
+ .lane{grid-template-columns:102px 1fr}
  #axis{max-width:65%}
  .line{gap:5px}
  nav{gap:7px}

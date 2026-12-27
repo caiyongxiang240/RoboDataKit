@@ -104,14 +104,18 @@ def _result(rows, times, hints, flags):
         return verdict("unknown", why)
 
     if anchor["box"] is None or anchor["object"] != "supported":
-        return unknown("需要固定侧视图中物体起初在支撑面上的证据。")
+        return unknown(
+            "The fixed side view must show the object resting on the support surface at the start."
+        )
     # Dense sampling must not shorten the required observation interval.
     start = next(
         (i for i in range(len(rows) - 2, 0, -1) if times[frames[-1]] - times[frames[i]] >= 0.2 - 1e-6),
         None,
     )
     if start is None or any(r["box"] is None or r["object"] == "obscured" for r in rows[start:]):
-        return unknown("末段缺少跨度至少 0.2 秒的清晰目标定位。")
+        return unknown(
+            "The final observations do not locate the object clearly over at least 0.2 seconds."
+        )
 
     # A gripper may open and reclose between two keyframes.
     def opened_since(i):
@@ -128,7 +132,9 @@ def _result(rows, times, hints, flags):
         and not opened_since(start)
     ):
         return verdict(
-            "success", "末段连续采样显示目标离开支撑面并留在指间，末帧处于保持阶段。", frames[start]
+            "success",
+            "Consecutive observations show the object above the surface between the fingers. The final phase is a hold.",
+            frames[start],
         )
     if all(abs(y) <= 60 for y in rise[start:]):
         if high:
@@ -141,13 +147,19 @@ def _result(rows, times, hints, flags):
             ):
                 fall = next(i for i in range(j + 1, len(rows)) if abs(rise[i]) <= 60)
                 a, b = frames[j], frames[fall]
-                why = "夹爪仍在提起或保持，目标框下沿已回到初始高度附近。请核对是否滑落。"
+                why = "The lower edge of the box returns near its initial height during a lift or hold. Check for a slip."
                 if not any(x["kind"] == "slip" and a <= x["end"] and b >= x["start"] for x in flags):
                     flags.append(dict(kind="slip", start=a, end=b, reason=why))
                 return verdict("failure", why, a, b, frames[start])
         elif last["anomaly"] == "miss" and last["object"] == "supported" and not opened_since(start):
-            return verdict("failure", "末帧提示空抓，目标仍在支撑面附近。", frames[start])
-    return unknown("目标位置与夹持状态不足以确认抓稳或失手，需回看原帧。")
+            return verdict(
+                "failure",
+                "The final frame suggests an empty grasp. The object remains near the surface.",
+                frames[start],
+            )
+    return unknown(
+        "Review the original frames. The observations do not establish whether the gripper retained the object."
+    )
 
 
 def propose(task, rows, times, hints):

@@ -211,7 +211,7 @@ def run_visual(root, output, plan, *, weights=None):
         _check_domain(data, trials, trial_seed)
         common = plan.get("common", {})
         cases = plan.get("cases")
-        title = plan.get("title", "视觉策略评估")
+        title = plan.get("title", "Visual policy evaluation")
         if (
             not isinstance(title, str)
             or not isinstance(common, dict)
@@ -332,4 +332,4 @@ def evaluate_visual(root, output, checkpoint, *, trials=None, trial_seed=None):
             trials,
             trial_seed,
         )
-        return _report(data, [result], "视觉策略复评", root, dest, trials, trial_seed)
+        return _report(data, [result], "Visual policy reevaluation", root, dest, trials, trial_seed)

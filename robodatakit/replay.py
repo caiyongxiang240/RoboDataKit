@@ -283,7 +283,7 @@ def write_replay(root, output, episode=1, **options):
         for asset in ("review.css", "review.html", "review_store.js", "review.js"):
             source = files("robodatakit").joinpath(asset).read_text(encoding="utf-8")
             template = template.replace("/*" + asset + "*/", source)
-        template = template.replace("同步回放", "异常审核")
+        template = template.replace("Synchronized replay", "Anomaly review")
     else:
         template = template.replace("/*review.html*/", "")
     payload = json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))

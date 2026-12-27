@@ -1,15 +1,20 @@
-## 变更目的
+## Purpose
 
-<!-- 关联 Issue，说明原有行为、触发条件和本次要改变的行为。 -->
+<!-- Describe the user-visible outcome. Link the issue or reproducible example that motivates the change. -->
 
-## 验证结果
+## Implementation
 
-<!-- 给出可运行的复现命令和实际输出。修复缺陷时注明哪个测试在修复前失败、修复后通过。 -->
+<!-- Explain the design and link the relevant documentation. Include screenshots for changes to reports. -->
 
-- [ ] 已为行为变更添加或更新测试，覆盖默认配置与相关的自定义配置
-- [ ] 已运行 `python -m unittest discover -s tests`
-- [ ] 已运行 `python -m ruff check .` 和 `python -m ruff format --check .`
+## Verification
 
-## 兼容性和数据影响
+<!-- Provide reproducible commands and observed results. For a fix, identify the regression test that failed before the change. -->
 
-<!-- 标明 CLI、配置、报告结构、导出格式或训练与验证边界的变化。无影响时写“无”。不适用或未完成的检查请说明原因。 -->
+- [ ] Tests cover the default behavior and relevant configuration changes.
+- [ ] I ran `python -m unittest discover -s tests`.
+- [ ] I ran `python -m ruff check .` and `python -m ruff format --check .`.
+- [ ] I updated the examples and documentation affected by the change.
+
+## Compatibility and data impact
+
+<!-- Describe changes to commands, configuration, stored reports, dataset versions and split boundaries. Explain any migration and any checks that could not run. -->

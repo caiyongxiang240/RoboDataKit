@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 数据分布与多样性</title>
+<title>RoboDataKit · Distributions and diversity</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f3f6f5;--ink:#15323b;--quiet:#506770;--accent:#00796c;--border:#dce5e3;--soft:#f0f5f4;--muted:#72878e;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Segoe UI",sans-serif;margin:0;font-variant-numeric:tabular-nums}
 *::selection{background:#a7e3d8;color:#0a3135}
 h1,h2,h3,p,figure{margin:0}
 h1{font-size:clamp(21px,2vw,26px);letter-spacing:-.4px;font-weight:670;line-height:1.3}
@@ -136,7 +136,7 @@ dialog p{font-size:13px}
  #nav{gap:23px}.facts div{padding:0 12px}.facts b{font-size:20px}.statrow b{font-size:15px}
 }
 @media(max-width:950px){
- #phaseTable .footnote::before{content:"横向滑动可查看全部进度。"}
+ #phaseTable .footnote::before{content:"Scroll horizontally to see the full trajectory."}
  .grid{grid-template-columns:minmax(0,1.45fr) minmax(302px,1fr);gap:12px}.stack{gap:12px}
  .navright .quiet{display:none}#nav{gap:16px}.epbar{gap:8px;padding:12px;flex-wrap:wrap}.epbar .epnum{font-size:16px}
  .epbar>div.eptext{flex-basis:100%;order:4}
@@ -161,10 +161,10 @@ dialog p{font-size:13px}
 <body>
 <header><div class="top">
  <div class="logo"><svg width="26" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>RoboDataKit</div>
- <nav id="nav" aria-label="切换分析视角">
-  <button id="overview" aria-pressed="true">轨迹多样性</button><button id="joints">关节分布</button><button id="actions">动作空间</button><button id="workspace">工作空间</button>
+ <nav id="nav" aria-label="Analysis view">
+  <button id="overview" aria-pressed="true">Trajectories</button><button id="joints">Joints</button><button id="actions">Action space</button><button id="workspace">Workspace</button>
  </nav>
- <div class="navright"><span class="quiet">v0.7　/　离线报告</span><button class="outline" id="why">分析方法</button></div>
+ <div class="navright"><span class="quiet">v0.7 / Offline report</span><button class="outline" id="why">Methods</button></div>
 </div></header>
 <main>
  <div id="heading" class="row"><div class="title"><h1 id="title"></h1><p id="note" hidden></p></div><div class="facts" id="facts"></div></div>
@@ -173,81 +173,81 @@ dialog p{font-size:13px}
   <div class="grid">
    <section class="panel" id="mapPanel">
     <div class="inset">
-     <div class="row figure-title"><div class="flex"><h2>轨迹投影</h2><div class="switch"><button id="pca">PCA</button><button id="umap">UMAP</button></div></div>
-      <div class="switch"><button id="byCluster">按聚类</button><button id="byTask">按主任务</button></div>
+     <div class="row figure-title"><div class="flex"><h2>Trajectory projection</h2><div class="switch"><button id="pca">PCA</button><button id="umap">UMAP</button></div></div>
+      <div class="switch"><button id="byCluster">By cluster</button><button id="byTask">By primary task</button></div>
      </div>
      <p id="methodText"></p>
-     <div id="map" class="plot" role="group" aria-label="轨迹散点图"></div><div class="legend" id="legend"></div>
+     <div id="map" class="plot" role="group" aria-label="Trajectory scatter plot"></div><div class="legend" id="legend"></div>
     </div>
     <div class="epbar" id="epbar">
      <span class="epnum" id="episode"></span>
      <div class="eptext"><div class="flex"><span class="dot"></span><span id="selectedName"></span></div><small id="selectedFacts"></small></div>
-     <button id="toSpace">查看路径 ↗</button><div class="step"><button id="prev" aria-label="上一条轨迹">‹</button><button id="next" aria-label="下一条轨迹">›</button></div>
+     <button id="toSpace">View path ↗</button><div class="step"><button id="prev" aria-label="Previous episode">‹</button><button id="next" aria-label="Next episode">›</button></div>
     </div>
    </section>
    <aside class="stack">
     <section class="panel inset" id="taskPanel">
-      <div class="row figure-title"><h2>任务分布</h2><div class="switch"><button id="framesTask">按帧数</button><button id="episodesTask">按轨迹</button></div></div>
+      <div class="row figure-title"><h2>Task distribution</h2><div class="switch"><button id="framesTask">By frame</button><button id="episodesTask">By episode</button></div></div>
       <div id="taskBars"></div><div class="aside-foot row" id="taskDesc"></div>
     </section>
     <section class="panel inset" id="lengthPanel">
-     <div class="row figure-title"><h2>轨迹长度</h2><div class="switch"><button id="seconds">秒</button><button id="frames">帧数</button></div></div>
-     <figure id="lengthBars" class="plot" aria-label="轨迹长度直方图"></figure>
+     <div class="row figure-title"><h2>Episode length</h2><div class="switch"><button id="seconds">Seconds</button><button id="frames">Frames</button></div></div>
+     <figure id="lengthBars" class="plot" aria-label="Episode length histogram"></figure>
      <div class="triplet aside-foot" id="lengthStats"></div>
     </section>
    </aside>
   </div>
   <section class="panel inset" id="clusterPanel">
-   <div class="row figure-title"><h2>聚类与代表轨迹</h2><div id="clusterKpis" class="flex"></div></div>
+   <div class="row figure-title"><h2>Clusters and representative episodes</h2><div id="clusterKpis" class="flex"></div></div>
    <div id="clusters"></div>
    <p class="footnote" id="clusterNote"></p>
   </section>
  </section>
  <div id="sensors" class="grid" hidden>
-  <section class="panel inset"><h2 id="channels"></h2><p class="footnote">选择通道查看数值分布</p><div id="axisList"></div></section>
+  <section class="panel inset"><h2 id="channels"></h2><p class="footnote">Select a channel to inspect its distribution</p><div id="axisList"></div></section>
   <section class="panel inset">
-   <div class="row figure-title"><h2 id="axisTitle"></h2><div class="switch"><button id="values">原始值</button><button id="steps">单步变化量</button></div></div>
-   <select id="axisPicker" aria-label="切换通道"></select><p id="unit" class="footnote"></p>
-   <figure id="axisChart" class="plot" aria-label="数值分布直方图"></figure>
+   <div class="row figure-title"><h2 id="axisTitle"></h2><div class="switch"><button id="values">Raw values</button><button id="steps">Step changes</button></div></div>
+   <select id="axisPicker" aria-label="Switch channel"></select><p id="unit" class="footnote"></p>
+   <figure id="axisChart" class="plot" aria-label="Channel histogram"></figure>
    <div id="axisStats" class="statrow"></div>
    <div class="metricbox" id="limits"></div><p class="footnote" id="limitNote"></p>
    <section id="geometry" hidden>
-    <div class="row"><h3>动作通道相关性</h3><span id="rank" class="quiet"></span></div>
+    <div class="row"><h3>Action correlations</h3><span id="rank" class="quiet"></span></div>
     <div id="corr"></div><p id="corrNote" class="footnote"></p>
    </section>
    <section id="phaseTable" hidden>
-    <div class="row"><h3>各簇的关节位置中位数</h3><span id="phaseAxis" class="quiet"></span></div>
-    <div id="phaseScroll"><table aria-label="各簇在不同进度下的关节位置中位数与时长中位数"></table></div>
-    <p class="footnote">百分比表示轨迹进度。底色越深，当前通道的中位数越大。点击簇名查看代表轨迹。</p>
+    <div class="row"><h3>Median joint position by cluster</h3><span id="phaseAxis" class="quiet"></span></div>
+    <div id="phaseScroll"><table aria-label="Median joint positions at each stage and median duration by cluster"></table></div>
+    <p class="footnote">Percentages indicate progress through the episode. Darker cells show higher median values for this channel. Select a cluster to inspect its representative episode.</p>
    </section>
   </section>
  </div>
- <div class="empty panel" id="noSpace" hidden><h2>工作空间不可用</h2><p id="unavailable"></p><p>需要提供有标定的末端 XYZ 数据，或可用的关节角与机械臂运动学模型。</p></div>
+ <div class="empty panel" id="noSpace" hidden><h2>Workspace unavailable</h2><p id="unavailable"></p><p>Provide calibrated end-effector coordinates or joint angles and a robot kinematic model.</p></div>
  <section id="spatial" class="grid" hidden>
   <div class="panel inset">
-   <div class="row figure-title"><h2>末端位置分布</h2><div class="switch" id="planes"><button>XY</button><button>XZ</button><button>YZ</button></div></div>
-   <p class="quiet">每格汇总沿第三轴的全部采样点，颜色按访问次数对数缩放。</p>
-   <figure id="spaceChart" class="plot" aria-label="末端位置投影热力图"></figure>
-   <div class="row"><div class="flex quiet"><span>低</span><i id="scale"></i><span id="highest"></span></div><div class="flex quiet"><i class="pathmark"></i>当前轨迹路径</div></div>
+   <div class="row figure-title"><h2>End-effector positions</h2><div class="switch" id="planes"><button>XY</button><button>XZ</button><button>YZ</button></div></div>
+   <p class="quiet">Each cell combines samples along the third axis. Color shows the visit count on a logarithmic scale.</p>
+   <figure id="spaceChart" class="plot" aria-label="Projected end-effector position heatmap"></figure>
+   <div class="row"><div class="flex quiet"><span>Low</span><i id="scale"></i><span id="highest"></span></div><div class="flex quiet"><i class="pathmark"></i>Selected path</div></div>
   </div>
   <aside class="stack">
-   <div class="panel hero inset"><h2>三维体素覆盖率</h2><div id="fraction" class="fraction"></div><p id="occupied"></p></div>
-   <div class="panel inset"><h2>查看单条轨迹</h2><select id="spaceEp" aria-label="选择轨迹"></select>
+   <div class="panel hero inset"><h2>3D voxel coverage</h2><div id="fraction" class="fraction"></div><p id="occupied"></p></div>
+   <div class="panel inset"><h2>Inspect an episode</h2><select id="spaceEp" aria-label="Select episode"></select>
     <p id="pathFacts" class="quiet"></p>
-    <p class="footnote">路径仅作抽样展示。覆盖率按三维空间内实际访问的有效体素计算。</p></div>
+    <p class="footnote">Paths show a sample of points. Coverage uses all eligible voxels visited in three dimensions.</p></div>
    <div id="spaceMeta" class="panel inset"></div>
   </aside>
  </section>
- <footer><span>投影仅用于观察轨迹结构，聚类不能直接判断任务成败或数据质量。</span><span>RoboDataKit　/　数据分布与多样性</span></footer>
+ <footer><span>The projection shows trajectory structure. Determining task success and data quality requires separate evidence.</span><span>RoboDataKit / Distributions and diversity</span></footer>
 </main>
 <dialog id="method">
- <div class="row"><h2>分析方法</h2><button id="close" class="outline">关闭</button></div>
- <h3>任务与时长</h3><p>按帧数统计每项任务的帧占比。按轨迹统计时，每条轨迹的总权重相同，内部按各任务帧数比例拆分。主任务取帧数最多的任务，并列时取编号最小者。时长取最后与首个时间戳之差。</p>
- <p>任务分布的熵 H 越大，任务权重越均匀。有效任务数为 exp(H)，归一化熵为 H / ln(任务数)，只有一项任务时不计算归一化熵。</p>
- <h3>轨迹多样性</h3><p id="projectionHelp"></p><p class="footnote" id="scores"></p>
- <p>点与点在二维投影上的重叠不代表重复。UMAP 适合观察邻域结构，坐标、簇间距离和面积不能解释成实际运动幅度。</p>
- <h3>数据范围</h3><p>关节和动作按通道独立统计。单步变化量采用同一轨迹内相邻有效采样之差的绝对值。量程来自配置，未提供边界时不计算饱和率。动作有效秩由活跃通道相关矩阵的特征值分布计算，反映动作的有效维度。</p>
- <h3>工作空间</h3><p>覆盖率的分母由配置的三维参考区域及可选掩码决定。改变体素分辨率、边界或坐标系会改变覆盖率。图中二维投影汇总各层访问量，不能替代三维覆盖率。</p>
+ <div class="row"><h2>Methods</h2><button id="close" class="outline">Close</button></div>
+ <h3>Tasks and duration</h3><p>Frame weighting gives each task its share of all frames. Episode weighting gives each episode equal mass and divides it among tasks in proportion to their frame counts. The most frequent task is primary, with ties resolved by the lowest task ID. Duration is the final timestamp minus the first.</p>
+ <p>Higher entropy H indicates more even task weights. The effective task count is exp(H). Normalized entropy is H / ln(task count) and is undefined for a single task.</p>
+ <h3>Trajectories</h3><p id="projectionHelp"></p><p class="footnote" id="scores"></p>
+ <p>Overlapping points in two dimensions can represent distinct trajectories. UMAP highlights local neighborhoods. Its coordinates, cluster distances and areas do not measure physical motion.</p>
+ <h3>Data ranges</h3><p>Joint and action statistics are computed separately for each channel. Step changes are absolute differences between consecutive valid samples in one episode. Saturation requires configured bounds. The effective rank of the action space uses the eigenvalues of the correlation matrix of active channels to estimate the number of independent directions.</p>
+ <h3>Workspace</h3><p>The 3D reference region and optional mask define the denominator for coverage. Changing voxel resolution, bounds or coordinates changes the result. The 2D projection sums visits across layers. Use the 3D measure to compare coverage.</p>
 </dialog>
 <script type="application/json" id="payload">___DISTRIBUTION_JSON___</script>
 <script>
@@ -264,11 +264,11 @@ let view = 'overview', projection = 'pca', group = clusters.length ? 'cluster':'
 let selected = byId.get(clusters[0]?.representative)||episodes[0], highlight = null;
 let lengthMode = 'seconds', taskMode = 'framesTask', plane = 'XY', increments = false;
 const num = Number.isFinite;
-const fmt = (x,n=2) => num(x) ? x.toLocaleString('zh-CN',{maximumFractionDigits:n}):'—';
+const fmt = (x,n=2) => num(x) ? x.toLocaleString('en-US',{maximumFractionDigits:n}):'—';
 const value = x => !num(x)?'—': x && (Math.abs(x)<0.0001 || Math.abs(x)>=1e6) ? x.toExponential(2):fmt(x,4);
 const pct = (x,n=1) => !num(x)?'—': x>0 && x*100<10**(-n) ? '<'+10**(-n)+'%': (x*100).toFixed(n)+'%';
 const epName = id => 'EP '+String(id).padStart(3,'0');
-const clusterName = id => id == null ? '未聚类':'簇 '+id;
+const clusterName = id => id == null ? 'Unclustered':'Cluster '+id;
 const palette = ['#008f7c','#e37536','#5278d5','#965aba','#c49512','#c25974','#42a0b3','#668b37'];
 function color(i){
  return i<0?'#829297':palette[i] || 'hsl('+Math.round(i*137.508%360)+' 55% 43%)';
@@ -365,7 +365,7 @@ function interval(min,max){
 // Histogram heights are raw counts. Use each reported edge pair to position its bar.
 function histogram(id,stats,unit,noun,compact=false){
  const edges=stats?.hist?.edges || [], counts=stats?.hist?.counts || [];
- if (!counts.length||edges.length!==counts.length+1) return emptyPlot(id,'暂无可统计的样本');
+ if (!counts.length||edges.length!==counts.length+1) return emptyPlot(id,'No samples available');
  const {ctx,w,h,hit,text,line}=plot(id), peak=Math.max(1,...counts);
  const lo=edges[0],hi=edges.at(-1), l=compact?30:50,r=w-15,t=compact?13:26,b=h-(compact?24:36);
  const x=v=>l+(r-l)*(v-lo)/(hi-lo||1);
@@ -392,9 +392,9 @@ function histogram(id,stats,unit,noun,compact=false){
 function renderLength(){
  choice(['seconds','frames'],lengthMode);
  const stats=data.length?.[lengthMode]||{}, seconds=lengthMode==='seconds';
- const unit=seconds?'秒':'帧';
- histogram('lengthBars',stats,unit,'条轨迹',true);
- statGroup('lengthStats',[['P05',fmt(stats.p05)],['中位数',fmt(stats.p50)],['P95',fmt(stats.p95)]]);
+ const unit=seconds?'s':'frames';
+ histogram('lengthBars',stats,unit,'episodes',true);
+ statGroup('lengthStats',[['P05',fmt(stats.p05)],['Median',fmt(stats.p50)],['P95',fmt(stats.p95)]]);
 }
 function renderTasks(){
  choice(['framesTask','episodesTask'],taskMode);
@@ -407,51 +407,51 @@ function renderTasks(){
    const c=tint('task_id',task.id);
    dot(line,c,task.name); add(line,'b',pct(share(task)));
    meter(btn,c,share(task));
-   btn.title=task.name+' · '+fmt(task.frames)+' 帧 · 涉及 '+fmt(task.episodes)+' 条轨迹。点击突出显示以此为主任务的轨迹';
+   btn.title=task.name+' · '+fmt(task.frames)+' frames across '+fmt(task.episodes)+' episodes. Select to highlight episodes with this primary task.';
    btn.onclick=()=>toggleHighlight('task_id',task.id);
  }
- if (!order.length)add(root,'small','未记录任务');
+ if (!order.length)add(root,'small','No tasks recorded');
  const ratios=order.map(share).filter(v=>num(v)&&v>0);
  const entropy=Math.max(0,ratios.reduce((h,p)=>h-p*Math.log(p),0));
  const effective=ratios.length?Math.exp(entropy):null;
  const normalized=order.length>1?entropy/Math.log(order.length):null;
- keyValue(desc,'有效任务数　',fmt(effective)).title='按当前权重计算 exp(H)，H 为任务分布的自然对数熵';
- keyValue(desc,'归一化熵　',fmt(normalized,3)).title='H / ln(任务数)，只有一个任务时无定义';
+ keyValue(desc,'Effective tasks ',fmt(effective)).title='exp(H), where H is the entropy of current task weights in natural logarithms';
+ keyValue(desc,'Normalized entropy ',fmt(normalized,3)).title='H / ln(task count). Undefined for a single task.';
 }
 function renderClusters(){
  $('clusterPanel').hidden=!clusters.length;
  const root=$('clusters'), kpis=$('clusterKpis');
  kpis.replaceChildren(); root.replaceChildren();
  if(!clusters.length)return;
- keyValue(kpis,'聚类数',fmt(div.k));
- keyValue(kpis,'有效簇数',fmt(div.effective_clusters));
- keyValue(kpis,'轮廓系数',fmt(div.silhouette,3));
- if(num(div.stability_ari))keyValue(kpis,'稳定性 ARI',fmt(div.stability_ari,3)).title='固定簇数后，改变初始化随机种子所得到的平均调整兰德指数';
+ keyValue(kpis,'Clusters',fmt(div.k));
+ keyValue(kpis,'Effective clusters',fmt(div.effective_clusters));
+ keyValue(kpis,'Silhouette',fmt(div.silhouette,3));
+ if(num(div.stability_ari))keyValue(kpis,'Stability (ARI)',fmt(div.stability_ari,3)).title='Mean adjusted Rand index across initialization seeds at a fixed number of clusters';
  for(const c of clusters){
    const btn=add(root,'button',null,'cluster'), head=add(btn,'div',null,'line'), col=tint('cluster',c.id);
    btn.style.setProperty('--c',col);
    dot(head,col,clusterName(c.id));add(head,'b',pct(c.share));
    meter(btn,col,c.share);
    const tail=add(btn,'div',null,'line');
-   add(tail,'span',fmt(c.size)+' 条轨迹','quiet');add(tail,'span',epName(c.representative)+' ↗','link');
-   btn.title='查看代表轨迹 '+epName(c.representative);
+   add(tail,'span',fmt(c.size)+' episodes','quiet');add(tail,'span',epName(c.representative)+' ↗','link');
+   btn.title='View representative episode '+epName(c.representative);
    btn.onclick=()=>{
      group='cluster';highlight=null;selectEpisode(byId.get(c.representative));
      $('mapPanel').scrollIntoView({block:'nearest'});
    };
  }
- set('clusterNote','点击任一簇查看最接近质心的真实轨迹。K-means 使用 '+fmt(div.pca_dims)+' 维 PCA 特征，累计解释方差 '+pct(div.retained)+'。');
+ set('clusterNote','Select a cluster to see the episode nearest its centroid. K-means uses '+fmt(div.pca_dims)+' principal components, which explain '+pct(div.retained)+'.');
 }
 function renderSelection(){
  $('epbar').hidden=!selected;
  if(!selected)return;
  set('episode',epName(selected.episode));
  const c=clusters.find(c=>c.id===selected.cluster);
- const detail=[fmt(selected.frames)+' 帧',fmt(selected.seconds)+' 秒'];
- if(num(selected.distance))detail.push('距质心 '+fmt(selected.distance,3));
- if(c?.representative===selected.episode)detail.push('代表轨迹');
- set('selectedFacts',detail.join('　·　'));
- set('selectedName',(c?clusterName(c.id)+'　/　':'')+(selected.task||'无主任务'));
+ const detail=[fmt(selected.frames)+' frames',fmt(selected.seconds)+' s'];
+ if(num(selected.distance))detail.push('Distance to centroid '+fmt(selected.distance,3));
+ if(c?.representative===selected.episode)detail.push('Representative');
+ set('selectedFacts',detail.join(' · '));
+ set('selectedName',(c?clusterName(c.id)+' / ':'')+(selected.task||'No primary task'));
  $('epbar').style.setProperty('--c',tint(group,selected[group]));
  $('prev').disabled=$('next').disabled=episodes.length<2;
  $('toSpace').hidden=!ws.available||!paths.has(selected.episode);
@@ -480,32 +480,32 @@ function renderMap(){
  choice(['byCluster','byTask'],group==='cluster'?'byCluster':'byTask');
  const pca=projection==='pca', ratio=div.pca_ratio||[];
  $('umap').disabled=!div.umap?.available;
- $('umap').title=div.umap?.reason || '查看二维 UMAP 嵌入';
+ $('umap').title=div.umap?.reason || 'View the two-dimensional UMAP embedding';
  $('byCluster').disabled=!clusters.length;
  $('byTask').disabled=!taskRows.length||!div.available;
  $('pca').disabled=!div.available;
  $('legend').replaceChildren();
  const valid=episodes.filter(e=>num(e[projection]?.[0])&&num(e[projection]?.[1]));
  if(!div.available || !valid.length){
-   set('methodText','可在下方逐条浏览轨迹。');
-   return emptyPlot('map',div.reason||'没有可用的二维投影。');
+   set('methodText','Browse individual episodes below.');
+   return emptyPlot('map',div.reason||'No 2D projection available.');
  }
  const pcVariance=ratio.slice(0,2).reduce((a,b)=>a+b,0);
- const method=pca?'前两主成分解释方差 '+pct(pcVariance):
-   '近邻数 '+fmt(div.umap?.neighbors)+'　·　邻域可信度 '+fmt(div.umap?.trustworthiness,3);
- set('methodText',method+'　·　每点一条轨迹，点击查看详情');
+ const method=pca?'Variance explained by the first two components '+pct(pcVariance):
+   'Neighbors '+fmt(div.umap?.neighbors)+' · trustworthiness '+fmt(div.umap?.trustworthiness,3);
+ set('methodText',method+' · Select a point to inspect its episode.');
  const labels=group==='cluster'?clusters.map(c=>[c.id,clusterName(c.id)]):taskRows.map(t=>[t.id,t.name]);
  const counts=new Map();
  valid.forEach(e=>counts.set(e[group],1+(counts.get(e[group])||0)));
  for(const [id,label] of labels){
    if(!counts.has(id))continue;
    const btn=add($('legend'),'button');
-   dot(btn,tint(group,id),label);add(btn,'b',fmt(counts.get(id))+' 条');
-   btn.title='点击突出显示，再次点击恢复';pressed(btn,highlight===id);
+   dot(btn,tint(group,id),label);add(btn,'b',fmt(counts.get(id))+' episodes');
+   btn.title='Select to highlight. Select again to reset.';pressed(btn,highlight===id);
    btn.onclick=()=>toggleHighlight(group,id);
  }
  if(highlight!=null&&!counts.has(highlight)){
-   const clear=add($('legend'),'button','没有以此为主任务的轨迹，点击清除');
+   const clear=add($('legend'),'button','No episode has this primary task. Select to clear the filter.');
    clear.onclick=()=>changeGroup(group);
  }
  const {ctx,w,h,text,line,circle,hit}=plot('map');
@@ -547,8 +547,8 @@ function renderMap(){
    }
    if (!near)return;
    const e=near.e;
-   return {e,label:epName(e.episode)+'　'+clusterName(e.cluster)+'\n'+(e.task||'无主任务')+
-     '\n'+fmt(e.frames)+' 帧　·　'+fmt(e.seconds)+' 秒\n'+projection.toUpperCase()+'　('+fmt(near.x,3)+', '+fmt(near.y,3)+')'};
+   return {e,label:epName(e.episode)+' '+clusterName(e.cluster)+'\n'+(e.task||'No primary task')+
+     '\n'+fmt(e.frames)+' frames · '+fmt(e.seconds)+' s\n'+projection.toUpperCase()+' ('+fmt(near.x,3)+', '+fmt(near.y,3)+')'};
  },t=>selectEpisode(t.e));
 }
 
@@ -562,13 +562,13 @@ function chooseAxis(i){
 function loadChannels(){
  const root=$('axisList'), picker=$('axisPicker'), rows=data[view]||[];
  root.replaceChildren();picker.replaceChildren();
- set('channels',(view==='actions'?'动作':'关节')+'通道 · '+rows.length);
+ set('channels',(view==='actions'?'Action':'Joint')+' channels · '+rows.length);
  rows.forEach((a,i)=>{
    const btn=add(root,'button',null,'chan'), label=add(btn,'span'), chart=add(btn,'span',null,'spark');
-   const name=a.name || '通道 '+i;
+   const name=a.name || 'Channel '+i;
    add(picker,'option',name).value=String(i);
    add(label,'b',name);
-   add(label,'small',value(a.stats?.min)+' ～ '+value(a.stats?.max)+' '+(a.unit||'原始单位'));
+   add(label,'small',value(a.stats?.min)+' to '+value(a.stats?.max)+' '+(a.unit||'native units'));
    const hist=a.stats?.hist?.counts || [], peak=Math.max(1,...hist);
    hist.forEach(n=>add(chart,'i').style.height=(n/peak*100)+'%');
    btn.onclick=()=>chooseAxis(i);
@@ -582,18 +582,18 @@ function phaseTable(axis){
  const show=view==='joints' && axis && phases?.length && rows.every(r=>r.length===phases.length);
  $('phaseTable').hidden=!show;
  if(!show)return;
- set('phaseAxis',axis.name+' · '+(axis.unit||'原始单位'));
+ set('phaseAxis',axis.name+' · '+(axis.unit||'native units'));
  const numbers=rows.flat().filter(num), lo=Math.min(...numbers), hi=Math.max(...numbers);
  const table=$('phaseScroll').firstElementChild;
  table.replaceChildren();
  const head=add(add(table,'thead'),'tr'), body=add(table,'tbody');
- for(const name of ['簇',...phases.map(v=>pct(v,0)),'时长中位数 (s)'])add(head,'th',name).scope='col';
+ for(const name of ['Cluster',...phases.map(v=>pct(v,0)),'Median duration (s)'])add(head,'th',name).scope='col';
  rows.forEach((values,i)=>{
    const c=clusters[i], tr=add(body,'tr'), th=add(tr,'th');
    th.scope='row';
    const btn=add(th,'button');
    dot(btn,tint('cluster',c.id),clusterName(c.id));
-   btn.title='查看代表轨迹 '+epName(c.representative);
+   btn.title='View representative episode '+epName(c.representative);
    btn.onclick=()=>{
      group='cluster';highlight=null;selected=byId.get(c.representative)||selected;
      navigate('overview');$('mapPanel').scrollIntoView({block:'nearest'});
@@ -613,46 +613,46 @@ function renderAxis(){
  if(!$('geometry').hidden){
    const active=geometry.active||[],idx=active.indexOf(axes.actions), root=$('corr');
    root.replaceChildren();
-   set('rank',fmt(active.length)+' 个活跃通道　·　有效秩 '+fmt(geometry.effective_rank,3));
+   set('rank',fmt(active.length)+' active channels · effective rank '+fmt(geometry.effective_rank,3));
    active.forEach((channel,j)=>{
      const r=geometry.correlation?.[idx]?.[j];
      if(j===idx||!num(r))return;
      const btn=add(root,'button');
-     add(btn,'span',data.actions[channel]?.name||'通道 '+channel);
+     add(btn,'span',data.actions[channel]?.name||'Channel '+channel);
      add(btn,'b',(r>0?'+':'')+fmt(r,3));
      btn.style.color=r<0?'#843c12':'#09584d';
      btn.style.background='rgba('+(r<0?'226,122,60':'20,170,142')+','+(.055+.22*Math.abs(r))+')';
-     btn.title='切换至此通道';
+     btn.title='Switch to this channel';
      btn.onclick=()=>chooseAxis(channel);
    });
-   set('corrNote',idx<0?'当前通道接近常数，已从相关矩阵中排除。':active.length<2?'可用通道不足两个。':'各通道原始值与当前通道的皮尔逊相关系数。正值表示同向变化，负值表示反向变化。');
+   set('corrNote',idx<0?'This channel is nearly constant and excluded from the correlation matrix.':active.length<2?'Fewer than two active channels.':'Pearson correlation between the selected channel and each raw channel. Positive values indicate movement in the same direction, negative values in opposite directions.');
  }
  box.replaceChildren();
  box.hidden=true;
  $('steps').disabled=!row?.step;
- $('steps').title=row?.step?'相邻采样之差的绝对值':'无有效的相邻采样对';
+ $('steps').title=row?.step?'Absolute change between adjacent samples':'No valid adjacent samples';
  $('values').disabled=!row;
  if(!row?.step)increments=false;
  choice(['steps','values'],increments?'steps':'values');
  if(!row){
-   set('axisTitle','无可用通道');set('unit','');set('axisStats','');set('limitNote','');
-   return emptyPlot('axisChart','请检查输入数据和通道配置。');
+   set('axisTitle','No channels available');set('unit','');set('axisStats','');set('limitNote','');
+   return emptyPlot('axisChart','Check the input data and channel configuration.');
  }
- const unit=row.unit || '原始单位', stats=(increments?row.step:row.stats)||{};
- set('axisTitle',row.name || '通道 '+axes[view]);
- set('unit',(increments?'横轴为相邻帧变化的绝对值':'横轴为通道原始值')+'（'+unit+'），纵轴为'+(increments?'有效采样对数':'帧数')+'。');
- histogram('axisChart',stats,unit,increments?'采样对':'帧');
- statGroup('axisStats',[['最小值','min'],['P05','p05'],['中位数','p50'],['P95','p95'],['最大值','max'],['标准差','std']].map(([k,v])=>[k,value(stats[v])]));
+ const unit=row.unit || 'native units', stats=(increments?row.step:row.stats)||{};
+ set('axisTitle',row.name || 'Channel '+axes[view]);
+ set('unit',(increments?'The horizontal axis shows absolute step changes':'The horizontal axis shows raw channel values')+' ('+unit+'). The vertical axis counts '+(increments?'valid sample pairs':'frames')+'.');
+ histogram('axisChart',stats,unit,increments?'pairs':'frames');
+ statGroup('axisStats',[['Minimum','min'],['P05','p05'],['Median','p50'],['P95','p95'],['Maximum','max'],['Std. dev.','std']].map(([k,v])=>[k,value(stats[v])]));
  const bounded=row.limits?.length===2;
  box.hidden=false;
- keyValue(box,'均值',value(stats.mean)+' '+unit);
+ keyValue(box,'Mean',value(stats.mean)+' '+unit);
  if(bounded){
-   keyValue(box,'原始量程',row.limits.map(value).join(' ～ ')+' '+unit);
-   keyValue(box,'饱和率',pct(row.saturation,2));
-   keyValue(box,'越界率',pct(row.outside,2));
+   keyValue(box,'Input range',row.limits.map(value).join(' to ')+' '+unit);
+   keyValue(box,'Saturation',pct(row.saturation,2));
+   keyValue(box,'Out of bounds',pct(row.outside,2));
  }
  const margin=pct(data.config?.saturation_margin??.02,2);
- set('limitNote',bounded?'饱和率统计原始值在量程内且距任一边界不超过量程宽度 '+margin+' 的帧。越界帧单独计数，两项都以总帧数为分母。':'未配置此通道的量程，无法估算饱和率或越界率。');
+ set('limitNote',bounded?'Saturation counts in-range frames within '+margin+' of the full range from either bound. Out-of-range frames are counted separately. Both rates use all frames as the denominator.':'Set the channel limits to estimate saturation and out-of-range rates.');
 }
 
 // Aggregate only observed voxel indices. No dense 3-D arrays are needed.
@@ -660,7 +660,7 @@ function renderSpace(){
  if(!ws.available)return;
  const path=paths.get(selected?.episode);
  $('spaceEp').value=String(selected?.episode);
- set('pathFacts',path?'访问 '+fmt(path.occupied)+' 个有效体素，覆盖 '+pct(path.coverage,2)+'。':'未记录这条轨迹的路径。');
+ set('pathFacts',path?'Visited '+fmt(path.occupied)+' eligible voxels, covering '+pct(path.coverage,2)+'.':'No path recorded for this episode.');
  for(const btn of $('planes').children)pressed(btn,btn.textContent===plane);
  const [a,b]=Array.from(plane,c=>'XYZ'.indexOf(c));
  const {ctx,w,h,text,line,hit,circle}=plot('spaceChart');
@@ -682,7 +682,7 @@ function renderSpace(){
    ctx.fillStyle=style;
    ctx.fillRect(l+i%nx*cw,end-(Math.floor(i/nx)+1)*ch,Math.max(.25,cw-gap),Math.max(.25,ch-gap));
  }
- set('highest','最多 '+fmt(peak)+' 次');
+ set('highest','Peak '+fmt(peak)+' visits');
  ctx.fillStyle=mask?'#d9e2e1':'#f1f6f4';ctx.fillRect(l,t,width,height);
  if(mask) mask.forEach(i=>fill(i,'#f8fbfa'));
  if(cw>8 && ch>8){
@@ -717,25 +717,25 @@ function renderSpace(){
    if(mx<l||mx>r||my<t||my>end)return;
    const col=Math.min(nx-1,Math.floor((mx-l)/cw)),row=Math.min(ny-1,Math.floor((end-my)/ch));
    const key=col+row*nx;
-   const label=mask && !mask.has(key)?'掩码外':fmt(counts.get(key)||0)+' 次访问';
-   return {label:plane[0]+'　'+value(x0+dx*col)+' ～ '+value(x0+dx*(col+1))+' m\n'+
-     plane[1]+'　'+value(y0+dy*row)+' ～ '+value(y0+dy*(row+1))+' m\n'+label};
+   const label=mask && !mask.has(key)?'Outside mask':fmt(counts.get(key)||0)+' visits';
+   return {label:plane[0]+' '+value(x0+dx*col)+' to '+value(x0+dx*(col+1))+' m\n'+
+     plane[1]+' '+value(y0+dy*row)+' to '+value(y0+dy*(row+1))+' m\n'+label};
  });
 }
 function setupSpace(){
  if(!ws.available){
-   set('unavailable',ws.reason || '缺少可用的末端位置数据。');
+   set('unavailable',ws.reason || 'End-effector positions unavailable.');
    return;
  }
- for(const e of episodes)add($('spaceEp'),'option',epName(e.episode)+'　'+(e.task||'')).value=e.episode;
+ for(const e of episodes)add($('spaceEp'),'option',epName(e.episode)+' '+(e.task||'')).value=e.episode;
  $('spaceEp').onchange=()=>selectEpisode(byId.get(+$('spaceEp').value));
  for(const btn of $('planes').children)btn.onclick=()=>{plane=btn.textContent;renderSpace();};
  set('fraction',pct(ws.coverage,2));
- set('occupied',fmt(ws.occupied)+' / '+fmt(ws.eligible)+' 个有效体素已访问');
+ set('occupied',fmt(ws.occupied)+' / '+fmt(ws.eligible)+' eligible voxels visited');
  const entries=[
-   ['参考坐标系',ws.frame],['位置来源',ws.source==='dh'?'DH 正运动学':'末端 XYZ'],
-   ['体素网格',ws.bins.join(' × ')],['掩码',ws.mask?'已启用':'全部体素'],
-   ['有效采样',fmt(ws.inside)],['参考区域外',fmt(ws.outside)],['区域内掩码外',fmt(ws.outside_mask)]
+   ['Reference frame',ws.frame],['Position source',ws.source==='dh'?'DH forward kinematics':'End-effector XYZ'],
+   ['Voxel grid',ws.bins.join(' × ')],['Mask',ws.mask?'Enabled':'All voxels'],
+   ['Valid samples',fmt(ws.inside)],['Outside region',fmt(ws.outside)],['Inside region, outside mask',fmt(ws.outside_mask)]
  ];
  for(const [k,v] of entries)keyValue($('spaceMeta'),k,v,'line');
 }
@@ -750,21 +750,21 @@ function navigate(id){
  else loadChannels();
 }
 function setup(){
- set('title',data.title||'数据分布与多样性');
+ set('title',data.title||'Distributions and diversity');
  document.title=$('title').textContent+' · RoboDataKit';
  if(data.note){set('note',data.note);$('note').hidden=false;}
  if(summary.excluded){
-   set('excluded','已排除 '+fmt(summary.excluded)+' 条轨迹。下方统计仅覆盖纳入分析的样本。');
+   set('excluded','Excluded '+fmt(summary.excluded)+' episodes. Statistics cover only the included samples.');
    $('excluded').hidden=false;
  }
- for (const [amount,unit] of [[summary.episodes,'条轨迹'],[summary.frames,'帧'],[taskRows.length,'项任务'],[data.fps,'FPS']]){
+ for (const [amount,unit] of [[summary.episodes,'episodes'],[summary.frames,'frames'],[taskRows.length,'tasks'],[data.fps,'FPS']]){
    if(!num(amount))continue;
    const item=add($('facts'),'div');
    add(item,'b',fmt(amount));add(item,'small',unit);
  }
- set('projectionHelp',div.available?'每条轨迹生成一个特征向量。聚类在保留 '+fmt(div.pca_dims)+' 个主成分的空间进行，图中 PCA 与 UMAP 仅用于二维展示。轮廓系数越接近 1 表示簇间区分越清晰。'+
-   (div.umap?.available?'UMAP 邻域可信度衡量投影后的近邻在原始特征空间中是否仍相近。':(div.umap?.reason||'')):(div.reason||'本次报告未计算轨迹投影。'));
- if(div.candidates?.length)set('scores','候选簇数与轮廓系数　'+div.candidates.map(c=>'K='+c.k+'（'+fmt(c.score,3)+'）').join('　'));
+ set('projectionHelp',div.available?'Each episode contributes one feature vector. Clustering uses '+fmt(div.pca_dims)+' retained principal components. The PCA and UMAP plots show two-dimensional views. A silhouette score closer to 1 indicates clearer separation. '+
+   (div.umap?.available?'UMAP trustworthiness measures whether neighbors in the projection were also close in the original feature space.':(div.umap?.reason||'')):(div.reason||'No trajectory projection was computed.'));
+ if(div.candidates?.length)set('scores','Cluster counts and silhouette scores · '+div.candidates.map(c=>'K='+c.k+' ('+fmt(c.score,3)+')').join(' '));
  $('why').onclick=()=>$('method').showModal();$('close').onclick=()=>$('method').close();
  for(const b of $('nav').children)b.onclick=()=>navigate(b.id);
  for(const key of ['pca','umap'])$(key).onclick=()=>{projection=key;renderMap();};

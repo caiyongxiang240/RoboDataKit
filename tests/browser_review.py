@@ -28,11 +28,11 @@ def verify(browser, folder):
                 "Object.defineProperty(window,'localStorage',{get(){throw Error('not available')}})"
             )
         p.goto(source.resolve().as_uri())
-        p.locator("#frame").filter(has_text="帧 ").wait_for()
+        p.locator("#frame").filter(has_text="Frame ").wait_for()
         return p
 
     def at(i):
-        p.locator("#frame").filter(has_text=f"帧 {i} /").wait_for()
+        p.locator("#frame").filter(has_text=f"Frame {i} /").wait_for()
 
     def move(i):
         p.eval_on_selector("#seek", "(e,i)=>{e.value=i;e.dispatchEvent(new Event('input'))}", i)
@@ -54,17 +54,17 @@ def verify(browser, folder):
     assert p.locator("figcaption span:first-child").all_text_contents() == ["PTS 2.600 s", "PTS 3.100 s"]
     assert p.locator(".axisHit").first.get_attribute("aria-pressed") == "true"
     p.click("[data-choice=confirmed]")
-    note = "复核 A <tag> 两路一致"
+    note = "Review A <tag> both views agree"
     p.fill("#note", note)
     p.press("#note", "ArrowLeft")
     p.press("#note", "Space")
     at(6)
     p.fill("#note", note)
     choose("joint_speed", 6)
-    assert p.locator("#stateTag").inner_text() == "待审核"
+    assert p.locator("#stateTag").inner_text() == "Pending"
     p.click("[data-choice=dismissed]")
     choose("joint_acceleration", 6)
-    assert p.locator("#stateTag").inner_text() == "确认异常"
+    assert p.locator("#stateTag").inner_text() == "Confirmed anomaly"
     assert p.input_value("#note") == note
     p.reload()
     choose("joint_acceleration", 6)
@@ -76,8 +76,8 @@ def verify(browser, folder):
     p.select_option("#rate", "2")
     p.click("#preview")
     at(19)
-    p.wait_for_selector('#play[aria-label="播放"]')
-    assert p.locator("#play").get_attribute("aria-label") == "播放"
+    p.wait_for_selector('#play[aria-label="Play"]')
+    assert p.locator("#play").get_attribute("aria-label") == "Play"
     assert p.locator(".videoEvent").count() == 2
     p.click("#locate")
     at(14)
@@ -97,7 +97,7 @@ def verify(browser, folder):
     p.click("#rangeStart")
     at(3)
     assert p.locator("#focusTitle").inner_text().endswith("F3–8")
-    p.fill("#note", "区间标记")
+    p.fill("#note", "Range marker")
     with p.expect_download() as item:
         p.click("#export")
     file = folder / "decisions.json"
@@ -110,9 +110,9 @@ def verify(browser, folder):
     p = new_tab()
     assert p.locator(".entry").count() == 7
     p.set_input_files("#infile", file)
-    p.locator("#saveState").filter(has_text="导入成功").wait_for()
+    p.locator("#saveState").filter(has_text="Import complete").wait_for()
     choose("manual", 3)
-    assert p.input_value("#note") == "区间标记"
+    assert p.input_value("#note") == "Range marker"
     choose("joint_acceleration", 6)
     assert p.input_value("#note") == note
     for key in ["id", "status", "missing", "duplicate", "run"]:
@@ -131,10 +131,10 @@ def verify(browser, folder):
         bad.write_text(json.dumps(invalid))
         p.eval_on_selector("#saveState", "(e)=>e.textContent=''")
         p.set_input_files("#infile", bad)
-        p.locator("#saveState").filter(has_text="未导入").wait_for()
+        p.locator("#saveState").filter(has_text="Import failed").wait_for()
         assert p.input_value("#note") == note and p.locator(".entry").count() == 8
     p.click("#resetChoice")
-    assert p.locator("#stateTag").inner_text() == "待审核"
+    assert p.locator("#stateTag").inner_text() == "Pending"
     p.close()
     p = new_tab(folder / "empty.html")
     assert p.locator("#empty").is_visible()
@@ -144,7 +144,7 @@ def verify(browser, folder):
     p = new_tab(block=True)
     choose("action_jump", 2)
     p.click("[data-choice=confirmed]")
-    assert "仅保存在" in p.inner_text("#saveState")
+    assert "Saved only" in p.inner_text("#saveState")
     with p.expect_download() as item:
         p.click("#export")
     assert item.value.suggested_filename.endswith(".json")

@@ -119,7 +119,10 @@ def workspace_summary(episodes, config=None):
     inside, outside and outside_mask partition every sampled trajectory.
     """
     if config is None:
-        return dict(available=False, reason="未配置末端坐标或标定后的正运动学模型与参考网格。")
+        return dict(
+            available=False,
+            reason="Define a reference grid and supply end-effector coordinates or calibrated forward kinematics.",
+        )
     _source(config)
     lo, hi, bins, mask = _grid(config)
     eligible = math.prod(bins) if mask is None else len(mask)
@@ -154,7 +157,7 @@ def workspace_summary(episodes, config=None):
             )
         )
     if not episodes_out:
-        return dict(available=False, reason="没有可用于工作空间分析的有效轨迹。")
+        return dict(available=False, reason="No valid episodes for workspace analysis.")
     counts = {k: sum(row[k] for row in episodes_out) for k in ("inside", "outside", "outside_mask")}
     return dict(
         available=True,

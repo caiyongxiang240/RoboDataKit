@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 裁剪前后对照</title>
+<title>RoboDataKit · Before and after trimming</title>
 <style>
 *{box-sizing:border-box}
 html{color-scheme:dark;--bg:#0c1016;--panel:#131a23;--line:#2a3745;--quiet:#a6b5c8;--mint:#68e2c3;--ink:#edf4f9;--blue:#94baff;--orange:#ffaf77}
-body{background:var(--bg);color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{background:var(--bg);color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 main{margin:auto;max-width:1060px;padding:0 24px 18px}
 header,.row,.group,.caption,.tools,#legend,#cuts,#switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header,.row,.caption,.tools{justify-content:space-between}
@@ -65,29 +65,29 @@ summary{cursor:pointer;color:#c8d4de}footer div,details{margin-top:4px}pre{white
 <header>
  <div class="group">
   <svg width="27" height="23" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 12H7L11 2L16 22L20 9L22 12H27" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-  <h1>RoboDataKit</h1><h2>裁剪前后对照</h2>
+  <h1>RoboDataKit</h1><h2>Before and after trimming</h2>
  </div>
- <div id="summary">原始 <b></b> 帧　保留 <b></b> 帧　移除 <b></b> 帧　导出 <b></b> 条轨迹</div>
+ <div id="summary"><b></b> source frames · <b></b> retained · <b></b> removed · <b></b> exported episodes</div>
 </header>
 <div id="screens"></div>
 <template id="pane">
  <figure>
   <div class="caption"><strong></strong><span></span></div>
   <div class="photo"><img hidden alt=""><div class="missing" hidden><span></span><div></div></div></div>
-  <dl><div><dt>全局索引</dt><dd></dd></div><div><dt>轨迹时间</dt><dd></dd></div><div><dt>视频 PTS</dt><dd></dd></div></dl>
+  <dl><div><dt>Global index</dt><dd></dd></div><div><dt>Episode time</dt><dd></dd></div><div><dt>Video PTS</dt><dd></dd></div></dl>
  </figure>
 </template>
-<section aria-label="按原始帧号核对导出结果">
+<section aria-label="Verify the export by source frame">
  <div class="tools">
-  <div class="group"><strong>原始帧</strong>
-   <button id="prev" class="step" aria-label="上一帧">‹</button>
-   <div id="position"></div><button id="next" class="step" aria-label="下一帧">›</button>
+  <div class="group"><strong>Source frame</strong>
+   <button id="prev" class="step" aria-label="Previous frame">‹</button>
+   <div id="position"></div><button id="next" class="step" aria-label="Next frame">›</button>
   </div>
-  <div id="switch" role="group" aria-label="选择摄像头"></div>
+  <div id="switch" role="group" aria-label="Select camera"></div>
  </div>
- <div id="track"><input type="range" id="seek" min="0" aria-label="原始帧号"></div>
- <div class="row"><div id="legend"></div><span class="hint">拖动滑块或按 ← → 逐帧查看</span></div>
- <div class="row jump"><div id="cuts"></div><span class="hint">两侧画面分别从原始和导出视频解码</span></div>
+ <div id="track"><input type="range" id="seek" min="0" aria-label="Source frame index"></div>
+ <div class="row"><div id="legend"></div><span class="hint">Drag the slider or press ← → to step through frames</span></div>
+ <div class="row jump"><div id="cuts"></div><span class="hint">Each pane decodes its own video.</span></div>
  <p id="explain" aria-live="polite"></p>
 </section>
 <footer><!-- CREDIT --></footer>
@@ -100,7 +100,7 @@ const $ = id => document.getElementById(id);
 const N = d.mapping.length;
 const counts = [N, d.retained, N - d.retained, Object.keys(d.after).length];
 document.querySelectorAll('#summary b').forEach((b, i) => b.textContent = counts[i]);
-const panes = ['原始轨迹', '导出轨迹'].map(title => {
+const panes = ['Source', 'Export'].map(title => {
  const figure = $('pane').content.firstElementChild.cloneNode(true);
  figure.querySelector('strong').textContent = title;
  $('screens').append(figure);
@@ -113,7 +113,7 @@ const button = (area, label, action) => {
 let camera = 0, frame = 0, pending = 0;
 const views = d.keys.map((key, k) => {
  const name = key.replace(/^observation\.images\./, '');
- const label = ({up:'俯视 · up', side:'侧视 · side'})[name] || name;
+ const label = ({up:'Top view', side:'Side view'})[name] || name;
  const b = button('switch', label, () => {camera = k; show(frame)});
  b.title = key; return b;
 });
@@ -131,7 +131,7 @@ for (const g of groups) {
  const bar = document.createElement('i');
  bar.style.width = (g.last - g.first + 1) / N * 100 + '%';
  bar.style.setProperty('--accent', color); $('track').insertBefore(bar, $('seek'));
- const b = button('legend', range(g) + (g.ep === null ? '  移除' : '  → EP ' + g.ep), () => show(g.first));
+ const b = button('legend', range(g) + (g.ep === null ? '  removed' : '  → EP ' + g.ep), () => show(g.first));
  b.style.setProperty('--accent', color);
 }
 function shortcuts(i) {
@@ -147,11 +147,11 @@ function shortcuts(i) {
    const n = document.createElement('b'); n.textContent = 'F' + f; b.append(n); b.dataset.frame = f;
   };
   if(gap) {
-   shortcut('前段末帧', gap.first - 1);
-   shortcut(gap.first === gap.last ? '移除帧' : '移除首帧', gap.first);
-   if(gap.first !== gap.last) shortcut('移除末帧', gap.last);
-   shortcut('后段首帧', gap.last + 1);
-  } else {shortcut('首帧', 0); shortcut('末帧', N-1)}
+   shortcut('Before cut', gap.first - 1);
+   shortcut(gap.first === gap.last ? 'Removed frame' : 'First removed', gap.first);
+   if(gap.first !== gap.last) shortcut('Last removed', gap.last);
+   shortcut('After cut', gap.last + 1);
+  } else {shortcut('First frame', 0); shortcut('Last frame', N-1)}
  }
  for(const b of $('cuts').children) b.setAttribute('aria-pressed', Number(b.dataset.frame) === i);
 }
@@ -164,7 +164,7 @@ async function load(view, i, k) {
 }
 function paint(figure, view, i, image) {
  figure.classList.toggle('gap', !view);
- const label = view ? 'EP ' + view.episode + '   /   F' + i : '未导出';
+ const label = view ? 'EP ' + view.episode + '   /   F' + i : 'Not exported';
  figure.querySelector('.caption span').textContent = label;
  const photo = figure.querySelector('img'), missing = figure.querySelector('.missing');
  if(image) {
@@ -172,8 +172,8 @@ function paint(figure, view, i, image) {
   photo.replaceWith(image);
  } else {
   photo.hidden = true;
-  missing.firstElementChild.textContent = view ? '画面不可用' : '此帧已移除';
-  missing.lastElementChild.textContent = view ? '视频时间未匹配或解码失败' : '导出数据中没有对应的行和画面';
+  missing.firstElementChild.textContent = view ? 'Image unavailable' : 'Frame removed';
+  missing.lastElementChild.textContent = view ? 'Time mismatch or decoding error' : 'No exported row or image';
  }
  missing.hidden = !!image;
  const vals = view ? [view.start+i, seconds(view.times[i]), view.pts[camera][i] === null ? '—' : seconds(view.pts[camera][i])] : ['—','—','—'];
@@ -193,9 +193,9 @@ async function show(i) {
  shortcuts(frame);
  const group = groups.find(g => g.first <= frame && frame <= g.last);
  $('explain').textContent = !view
-  ? '原始 ' + range(group) + ' 未写入导出数据。左右移动游标，比较保留片段的边界。'
-  : '原始 ' + range(group) + ' 对应新轨迹 EP ' + ep + '，共 ' + view.times.length + ' 帧。'
-    + '轨迹内帧号与时间从零开始，全局索引和视频 PTS 在导出文件中连续累加。';
+  ? 'The export omits ' + range(group) + '. Step across the cut to compare the retained segments.'
+  : 'The source range ' + range(group) + ' maps to EP ' + ep + ' with ' + view.times.length + ' frames. '
+    + 'Episode frames and time restart at zero. The global index and video timestamps continue across exported episodes.';
 }
 $('seek').max = N - 1; $('seek').oninput = e => show(Number(e.target.value));
 $('prev').onclick = () => show(frame - 1); $('next').onclick = () => show(frame + 1);

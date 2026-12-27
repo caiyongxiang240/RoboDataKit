@@ -4,7 +4,7 @@
 
 Trace an anomalous action back to its camera frames, review it, rebuild the affected episodes and compare policies on held-out demonstrations and simulated grasps. The data tools run locally and keep the original dataset intact.
 
-[中文指南](GUIDE.zh-CN.md) · [Data curation](CURATION.md) · [Vision and simulation](VISION.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[User guide](GUIDE.md) · [Batch processing](INFRASTRUCTURE.md) · [Data curation](CURATION.md) · [Vision and simulation](VISION.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ![MuJoCo grasp evaluation showing synchronized top and oblique cameras, object height, contact history and success rates](docs/grasp-evaluation.png)
 
@@ -33,6 +33,24 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Select training data | `curate` | [Deduplication, grouped holdouts and sampling](CURATION.md) |
 | Train state policies | `train`, `benchmark`, `evaluate` | [Sequence replay, checkpoints and validation](TRAINING.md) |
 | Compare visual policies | `grasp-demo`, `vision-prepare`, `vision-train`, `vision-eval` | [Causal RGB alignment, ACT and diffusion](VISION.md) |
+| Convert recordings | `convert`, `verify-conversion` | [HDF5 and LeRobot](CONVERSION.md) · [ROS 2 and RLDS](INTEROP.md) |
+| Annotate video | `annotate`, `finalize-annotation`, `annotation-stats` | [Keyframes and human review](ANNOTATION.md) |
+| Measure training effects | `study`, `study-report` | [Matched grasp trials and paired inference](STUDY.md) |
+| Publish a versioned collection | `batch`, `batch-verify`, `batch-diff`, `batch-select` | [Parallel processing, recovery and benchmarks](INFRASTRUCTURE.md) |
+
+## Resume a conversion
+
+Each recording has its own checkpoint. The example creates eight small two-camera recordings. Process two of the four shards, then run the full plan. The second run verifies and reuses the first four conversions before publishing a version of the complete collection.
+
+```bash
+python -m pip install ".[convert]"
+python examples/make_batch_demo.py lab15/input
+robodatakit batch lab15/input/plan.json --store lab15/store --workers 2 --shard-size 2 --max-shards 2
+robodatakit batch lab15/input/plan.json --store lab15/store --workers 2 --shard-size 2
+robodatakit batch-verify lab15/store
+```
+
+The [infrastructure chapter](INFRASTRUCTURE.md) shows how to replace one field mapping, inspect the resulting change and recover a previous version. The included [benchmark](reference/batch-benchmark.json) records elapsed time, throughput and memory use for serial and parallel conversion, restart and cache reuse.
 
 ## Reproduce the grasp experiment
 
@@ -60,7 +78,7 @@ These figures come from a simulated Cartesian gripper lifting a cube. The separa
 ## Development
 
 ```bash
-python -m pip install -c reference/vision-py312.txt ".[analysis,curate,train,vision,sim,dev]"
+python -m pip install -c reference/vision-py312.txt ".[analysis,curate,convert,rosbag2,train,vision,sim,dev]"
 python -m unittest discover -s tests
 python -m ruff check .
 python -m ruff format --check .
