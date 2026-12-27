@@ -42,6 +42,8 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Track, compare and reproduce policies | `stream-train --experiment`, `experiment-compare`, `experiment-reproduce` | [Experiment tracking and model versions](EXPERIMENTS.md) |
 | Export, verify and serve a policy | `deploy-export`, `deploy-verify`, `deploy-benchmark`, `deploy-serve` | [Policy deployment and inference](DEPLOYMENT.md) |
 | Monitor a policy and learn from corrections | `feedback-profile`, `feedback-ros`, `feedback-inspect`, `feedback-review`, `feedback-train` | [Online monitoring and policy updates](FEEDBACK.md) |
+| Adapt a policy to instructions | `vla-train`, `vla-predict`, `vla-grasp` | [OpenVLA, SmolVLA and low-rank adaptation](VLA.md) |
+| Test search and recovery | `scenario`, `scenario-replay`, `vla-scenario-demo`, `vla-scenario` | [Closed-loop simulation](SCENARIO.md) |
 
 ## Resume a conversion
 
@@ -132,6 +134,18 @@ The top view supplied object position information missing from the initial joint
 
 These figures come from a simulated Cartesian gripper lifting a cube. The separate [SO-101 data example](reference/SO101-NOTICE.md) measures offline action prediction only. The repository contains code, configuration and example summaries. Raw videos, training snapshots and model weights are excluded.
 
+## Change the instruction
+
+What should a robot do when the person it was approaching walks out of view? The [language experiment](VLA.md) starts two trials with identical observations and different instructions. The [simulator](SCENARIO.md) recomputes what the robot sees after each move. Replay the first trial with the path and tracking state beside the camera view.
+
+```bash
+python -m pip install ".[vla,sim,replay]"
+OMP_NUM_THREADS=1 python examples/vla_lab.py lab21
+robodatakit scenario-replay lab21/approach.json --overview --output lab21/approach.mp4
+```
+
+The example trains a small CPU policy. The guide shows how to use local OpenVLA and SmolVLA checkpoints with the same observations and evaluation protocol.
+
 ## Development
 
 ```bash
@@ -141,4 +155,4 @@ python -m ruff check .
 python -m ruff format --check .
 ```
 
-The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12. The 3.12 job also runs CPU training, MuJoCo rendering and a live ROS 2 prediction. A separate job verifies alert rules and the Grafana dashboard. Tests for missing optional dependencies skip automatically. Data provenance and licensing for the SO-101 examples are documented [separately](reference/SO101-NOTICE.md).
+The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12. The 3.12 job also runs CPU training, MuJoCo rendering and a live ROS 2 prediction. Separate jobs verify alert rules, query the Grafana dashboard and exercise OpenVLA and SmolVLA with miniature models. Tests for missing optional dependencies skip automatically. Data provenance and licensing for the SO-101 examples are documented [separately](reference/SO101-NOTICE.md).

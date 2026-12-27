@@ -1,5 +1,11 @@
 # Release history
 
+## 2.1.0
+
+- [Language-conditioned policies](VLA.md) connect reviewed instructions to aligned visual demonstrations. `vla-train` stores low-rank updates for OpenVLA, SmolVLA or the CPU reference. `vla-predict` replays a validation decision and `vla-grasp` tests contact and retention in MuJoCo.
+- The [simulation preview](SCENARIO.md) adds six mobile scenarios. `scenario` records a trajectory and `scenario-replay` reconstructs the camera views. `vla-scenario-demo` records two requests per starting pose and `vla-scenario` tests a learned activity policy.
+- The [experiment](examples/vla_lab.py) and [reference results](reference/vla-lab.json) separate command error, grasp outcomes and track recovery. Existing visual corpora remain readable. Install the two pretrained model integrations in separate environments.
+
 ## 2.0.0
 
 - [Online monitoring and policy updates](FEEDBACK.md) connect a verified policy to timestamped joint readings and camera frames in ROS 2. A separate topic carries predictions for inspection.

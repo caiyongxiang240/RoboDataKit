@@ -18,6 +18,12 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 [Online monitoring](FEEDBACK.md) follows the same policy into a new recording session. A shift in one camera’s brightness prompts a review of the surrounding commands. Training on the accepted corrections produces a candidate that can be compared with the original policy on separate sessions.
 
+[Language-conditioned policies](VLA.md) connect each demonstration to an operator request. The same held-out frame can now support two questions. How close is the proposed command to the recorded target? Would a different instruction change the action?
+
+## Toward v3.0
+
+An action changes what the robot can observe. The [simulation preview](SCENARIO.md) separates world motion, sensor geometry and policy decisions. It supports single-person search and approach, measured motion inputs and first-person replay. The next comparison can hold the scene and gait fixed while varying the policy's memory of a lost track. A recorded camera trajectory also provides a common input for comparing a detector with the geometric observations.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

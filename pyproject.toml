@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "2.0.0"
+version = "2.1.0"
 description = "Audit, convert and annotate robot demonstrations, then measure their effect on imitation learning"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["pyarrow>=16", "numpy>=1.23"]
 
 [project.optional-dependencies]
+vla = ["torch>=2.6,<3", "Pillow>=10.1"]
+openvla = ["torch==2.8.0", "torchvision==0.23.0", "transformers==4.40.1", "tokenizers==0.19.1", "timm==0.9.16", "sentencepiece>=0.2", "accelerate>=0.30,<2", "Pillow>=10.1"]
+smolvla = ["lerobot[smolvla]==0.7.1", "torch==2.13.0", "torchvision==0.28.0", "transformers==5.22.2"]
 rosbag2 = ["rosbags>=0.11.11,<0.12"]
 rlds = ["tensorflow>=2.20,<2.21", "tensorflow-datasets==4.9.10", "importlib-resources>=6"]
 convert = ["h5py>=3.10,<4", "pandas>=2", "av>=12", "Pillow>=10.1"]
