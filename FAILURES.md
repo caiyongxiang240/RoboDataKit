@@ -203,4 +203,6 @@ The `focus` entry selects a starting distance, signed displacement and center fr
 
 `report.json` stores the plan, each run’s settings and outcomes, and the first differences for every matched pair. The CSV preserves the original baseline columns. `summary.json` separates the three interventions and counts the pairs that differ at each stage. Run the regression tests with `python -m unittest discover -s tests -p 'test_scenario*.py'` and `python -m unittest discover -s tests -p 'test_failure*.py'`.
 
+The tracker saw the third miss because the policy had time to process every observation. [Sensor timing](LATENCY.md) revisits the crossing with a busy policy worker and a delayed command channel. Which one changes the number of misses the tracker sees?
+
 [Guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md) · [Recorded results](reference/README.md)

@@ -213,6 +213,17 @@ def _motion(spec, tick, motion):
     )
 
 
+def fixed_heading(obs, action, heading, target, refresh_heading=True):
+    """Return the stored heading and the heading currently available for steering."""
+    approaching = action == "approach" and obs.track_id is not None
+    if approaching:
+        if target is None and obs.bearing is not None:
+            target = heading + obs.bearing
+    elif refresh_heading or obs.track_id is not None:
+        target = None
+    return target, target if approaching else None
+
+
 def _advance(spec, robot, action, target, moving, steps):
     x, y, heading = robot
     for _ in range(steps):
@@ -313,14 +324,9 @@ class World:
         return obs
 
     def _fixed(self, obs, action, steps, near):
-        approaching = action == "approach" and obs.track_id is not None
-        if approaching:
-            if self.target is None and obs.bearing is not None:
-                self.target = self.robot[2] + obs.bearing
-        elif self.refresh_heading or obs.track_id is not None:
-            self.target = None
-        # A heading retained across a loss becomes active only when the approach resumes.
-        target = self.target if approaching else None
+        self.target, target = fixed_heading(
+            obs, action, self.robot[2], self.target, self.refresh_heading
+        )
         moving = obs.range_m is not None and not near
         robot = _advance(self.spec, self.robot, action, target, moving, steps)
         dx, dy = robot[0] - self.robot[0], robot[1] - self.robot[1]

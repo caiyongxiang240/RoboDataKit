@@ -11,6 +11,9 @@ COMMANDS = (
     "scenario-verify",
     "scenario-diff",
     "failure-study",
+    "latency-run",
+    "latency-verify",
+    "latency-study",
 )
 
 
@@ -108,7 +111,27 @@ def register(commands):
     study.add_argument(
         "--save-traces", action="store_true", help="Keep every trace in addition to the focus case"
     )
-    for command in (run, replay, test, compare, study):
+    timed = commands.add_parser("latency-run", help="Run one asynchronous mobile scenario")
+    scene_arguments(timed)
+    timed.add_argument("--timing", type=Path, help="Sampling rates, delays and alignment limits in JSON")
+    timed.add_argument("--policy", choices=("recover", "survey"))
+    timed.add_argument(
+        "--mask-frames", type=int, nargs="+", help="Outage windows on the reference 15 Hz clock"
+    )
+    timed.add_argument("--sensor", choices=("rgb", "depth", "both"))
+    check = commands.add_parser("latency-verify", help="Check event order and replay a timing trace")
+    check.add_argument("trace", type=Path)
+    check.add_argument("--motion", type=Path, help="Original motion CSV for recorded gait")
+    sweep = commands.add_parser("latency-study", help="Compare timing profiles on a matched outage grid")
+    sweep.add_argument("plan", type=Path, help="Outage grid from failure-study")
+    sweep.add_argument(
+        "--profiles", type=Path, help="Named timing settings in addition to the synchronous baseline"
+    )
+    sweep.add_argument(
+        "--save-traces", action="store_true", help="Keep traces for every path and profile"
+    )
+    sensor_arguments(sweep)
+    for command in (run, replay, test, compare, study, timed, sweep):
         command.add_argument("--output", type=Path, required=True)
 
 
@@ -124,22 +147,61 @@ def _read(path):
 def dispatch(args):
     from functools import partial
 
-    from .scenario import recover, run_scenario, survey
+    from .scenario import SENSOR_HZ, recover, run_scenario, survey
 
-    if args.command == "scenario":
+    if args.command == "latency-verify":
+        from .scenario_async import verify_latency
+        from .scenario_sensor import motion_csv
+
+        result = verify_latency(
+            _read(args.trace), motion=motion_csv(args.motion) if args.motion else None
+        )
+    elif args.command == "latency-study":
+        from .latency_study import latency_study
+        from .scenario_sensor import Camera
+
+        report = latency_study(
+            _read(args.plan),
+            _read(args.profiles),
+            args.output,
+            camera=Camera(**_read(args.camera)),
+            motion_path=args.motion,
+            save_traces=args.save_traces,
+        )
+        result = dict(
+            trials=len(report["runs"]),
+            profiles=len(report["profiles"]),
+            summary=str(args.output / "summary.json"),
+            viewer=str(args.output / "report.html"),
+        )
+    elif args.command in ("scenario", "latency-run"):
         inputs = scene_inputs(args)
         spec = inputs.pop("scenario")
-        policy = {None: None, "survey": survey, "recover": partial(recover, hold=spec.hold)}[args.policy]
         if args.mask_frames:
             from .scenario_faults import inject_outages
 
             spec = inject_outages(spec, args.mask_frames, args.sensor or "both")
         elif args.sensor:
             raise ValueError("provide --mask-frames to select a sensor")
-        trace = run_scenario(
-            spec, policy, miss_limit=args.miss_limit, refresh_heading=not args.retain_heading, **inputs
-        )
-        if args.mask_frames and max(args.mask_frames) >= len(trace["frames"]):
+        if args.command == "latency-run":
+            from .scenario_async import run_latency
+            from .scenario_timing import Timing
+
+            trace = run_latency(spec, Timing(**_read(args.timing)), policy=args.policy, **inputs)
+            end = trace["summary"]["end"] / trace["hz"]
+        else:
+            policy = {None: None, "survey": survey, "recover": partial(recover, hold=spec.hold)}[
+                args.policy
+            ]
+            trace = run_scenario(
+                spec,
+                policy,
+                miss_limit=args.miss_limit,
+                refresh_heading=not args.retain_heading,
+                **inputs,
+            )
+            end = trace["summary"]["elapsed_s"]
+        if args.mask_frames and max(args.mask_frames) / SENSOR_HZ > end:
             raise ValueError("the robot stopped before the final requested outage")
         data = json.dumps(trace, allow_nan=False)
         with args.output.open("x", encoding="utf-8") as target:

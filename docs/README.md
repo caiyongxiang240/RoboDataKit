@@ -35,6 +35,8 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Compare steering and recovery | `scenario-eval`, `scenario-report` | [Closed-loop evaluation](../CLOSED_LOOP.md) · [Scoring](../robodatakit/scenario_eval.py) |
 | Reproduce a run and locate the first change | `scenario-verify`, `scenario-diff` | [Deterministic replay](../FAILURES.md#reconstruct-the-run) · [Frame checks](../robodatakit/scenario_diagnostics.py) |
 | Test a failure explanation | `failure-study` | [Matched interventions](../FAILURES.md) · [Study runner](../robodatakit/failure_study.py) |
+| Replay a timed decision | `latency-run`, `latency-verify` | [Event order](../LATENCY.md#put-the-events-on-one-clock) · [Simulator](../robodatakit/scenario_async.py) |
+| Compare sensor and command delays | `latency-study` | [Matched timing study](../LATENCY.md) · [Study runner](../robodatakit/latency_study.py) |
 
 ## Preserve the experiment across machines and releases
 

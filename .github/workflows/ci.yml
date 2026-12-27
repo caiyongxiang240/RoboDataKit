@@ -50,6 +50,13 @@ jobs:
           robodatakit scenario-verify lab23/traces/s08-f81-fixed-burst.json --policy recover
           test -s lab23/report.html
           test -s lab23/replay.html
+      - name: Check asynchronous replay and reproduce all 3780 timing trials
+        run: |
+          robodatakit latency-study examples/failure_plan.json --profiles examples/latency_profiles.json --output lab24
+          cmp reference/outage-results.csv lab24/baseline.csv
+          cmp reference/latency-study.json lab24/summary.json
+          robodatakit latency-verify lab24/traces/p11-s08-f81-fixed-burst.json
+          test -s lab24/report.html
 
   monitoring:
     name: Prometheus and Grafana

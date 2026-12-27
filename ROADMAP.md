@@ -24,6 +24,8 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Failure analysis](FAILURES.md) compares different interruptions on the same path. In one crossing, changing a decision during the outage leaves the path intact. Changing the heading after recovery moves the final stop by 33 centimeters. The replay records when those effects first become visible.
 
+[Sensor timing](LATENCY.md) separates capture, delivery, policy execution and actuation. The comparison now identifies the observations available when a policy starts and the commands that reach the robot before their deadline. Those records can define a training example without using future measurements.
+
 ## Toward v3.0
 
 A loss in the current experiment can come from geometry or an interruption in the sensor stream. How often would a detector lose the same person with the same camera motion? A recorded camera trajectory provides a common input for comparing detections against projected landmarks. Repeating that comparison in closed loop would show which perception errors change the robot’s path and which disappear after the next observation.

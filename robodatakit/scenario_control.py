@@ -82,8 +82,8 @@ class Pursuit:
         self._seen = obs.time
         return True
 
-    def step(self, obs, action, robot, spec, steps):
-        """Consume one observation and execute the requested activity for the next motion ticks."""
+    def command(self, obs, action, robot, spec, steps):
+        """Update the estimator once. Budget travel over the nominal control interval."""
         from .scenario import ACTIONS, GOAL, MOTION_HZ
 
         if action not in ACTIONS or type(steps) is not int or steps < 0:
@@ -125,20 +125,37 @@ class Pursuit:
                     budget = (obs.range_m - GOAL + 0.005) * MOTION_HZ / steps
                     speed = min(budget, spec.approach_speed * max(0.0, cos(error)))
 
-        dt = 1 / MOTION_HZ
-        target_rate = _bound(desired, c.max_yaw_rad_s)
-        total = 0.0
-        for _ in range(steps):
-            if mode == "hold":
-                self._rate = 0.0
-            else:
-                self._rate += _bound(target_rate - self._rate, c.max_yaw_accel_rad_s2 * dt)
-            x, y, heading = _integrate(x, y, heading, speed, self._rate, dt)
-            total += self._rate
-        return (x, y, heading), dict(
+        return dict(
             steering=mode,
             speed_m_s=float(speed) if steps else 0.0,
-            yaw_rate_rad_s=float(total / steps) if steps else 0.0,
+            target_yaw_rate_rad_s=_bound(desired, c.max_yaw_rad_s),
             bearing_error_rad=error,
             estimate_age_s=age,
         )
+
+    def advance(self, robot, command, steps):
+        """Apply a held command without treating it as a fresh sensor measurement."""
+        from .scenario import MOTION_HZ
+
+        x, y, heading = map(float, robot)
+        dt = 1 / MOTION_HZ
+        total = 0.0
+        for _ in range(steps):
+            if command is None or command["steering"] == "hold":
+                self._rate = 0.0
+            else:
+                self._rate += _bound(
+                    command["target_yaw_rate_rad_s"] - self._rate, self.config.max_yaw_accel_rad_s2 * dt
+                )
+            speed = command["speed_m_s"] if command is not None else 0.0
+            x, y, heading = _integrate(x, y, heading, speed, self._rate, dt)
+            total += self._rate
+        return (x, y, heading), float(total / steps) if steps else 0.0
+
+    def step(self, obs, action, robot, spec, steps):
+        """Consume one observation and execute the requested activity for the next motion ticks."""
+        command = self.command(obs, action, robot, spec, steps)
+        pose, rate = self.advance(robot, command, steps)
+        del command["target_yaw_rate_rad_s"]
+        command["yaw_rate_rad_s"] = rate
+        return pose, command

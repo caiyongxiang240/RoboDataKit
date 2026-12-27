@@ -15,6 +15,7 @@ The base package can validate a small recording, recompute the statistics of a c
 | How does the same comparison vary by training seed? | `python examples/plot_alignment.py --output alignment.svg` | Compare the generated figure with the [reference chart](../reference/grasp-alignment.svg). |
 | Can the robot find the person again? | `robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules` | Open `lab22-rules/scene-05.html` and select **Next loss**. [Recovery rules](../CLOSED_LOOP.md) |
 | Why does the robot stop early? | `robodatakit failure-study examples/failure_smoke.json --output lab23-small` | Open `lab23-small/report.html`. Choose **Heading** to inspect the turn at frame 83, then [reproduce the full study](../FAILURES.md#repeat-the-full-study). |
+| What changes when a command arrives late? | `robodatakit latency-study examples/failure_smoke.json --profiles examples/latency_profiles.json --output lab24-small` | Open `lab24-small/report.html`. Compare **Inference 100 ms** with **Command 100 ms** during the [same crossing](../LATENCY.md). |
 
 ## Prepare a training set
 

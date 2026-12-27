@@ -72,6 +72,10 @@ Choosing to approach still leaves a steering decision. [v2.2 · Closed-loop eval
 
 Three consecutive missing observations can force a new approach. [v2.3 · Failure analysis](FAILURES.md) asks why that interruption sometimes improves the final distance. Replay the same outage with the previous heading intact, then change only the activity decisions. The two interventions separate a change in policy from a change in motion.
 
+## When does a measurement change the robot’s path?
+
+A missing observation and a late observation can look identical at decision time. [v2.4 · Sensor timing](LATENCY.md) returns to the same crossing with separate camera clocks. Follow an image through inference and command delivery, then move 100 milliseconds of delay between those stages. Count how many observations the policy can still use during the outage.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -126,5 +130,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Mobile simulation](SCENARIO.md) | Two instructions at each of three starting distances | Test both requests at a fourth distance and replay the resulting camera trajectories. |
 | [Tracking and recovery](CLOSED_LOOP.md) | Six scenes with paired controllers and two instructions | Identify an early stop, time the return of a lost track and count the losses that persist until timeout. |
 | [Failure analysis](FAILURES.md) | 252 simulated approaches and 162 additional runs | Check the sensor frames, find the first change in motion and test whether it alters the final distance. |
+| [Sensor timing](LATENCY.md) | 252 approaches under 15 timing and sensor configurations | Compare the age of the inputs at actuation, missed opportunities to decide and verified arrivals on matched paths. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

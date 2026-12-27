@@ -1,5 +1,11 @@
 # Release history
 
+## 2.4.0
+
+- [Asynchronous sensing](LATENCY.md) separates exposure, packet delivery, inference and actuation. `latency-run` records a timed trajectory. `latency-verify` checks causal ordering and reconstructs the run.
+- `latency-study` compares sensor rates, delays and physical offsets on the v2.3 outage grid. A standalone report pairs each selected decision with the most recent baseline decision and summarizes 3,780 simulated approaches.
+- The synchronous commands retain their timing and file formats. Timed runs use a separate schema. A study that uses `--motion` copies the original recording into its output directory for replay.
+
 ## 2.3.0
 
 - [Failure analysis](FAILURES.md) reproduces 252 approaches and compares 162 additional trials that change heading retention, track expiry or the source of activity decisions. `failure-study` publishes matched outcomes, stage differences and a synchronized replay.

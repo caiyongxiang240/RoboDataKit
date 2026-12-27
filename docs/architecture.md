@@ -51,6 +51,8 @@ In a mobile trial, the simulator projects the person into the camera and compute
 
 A [verified replay](../robodatakit/scenario_diagnostics.py) reconstructs that path from the world settings and recorded decisions. A [matched intervention](../FAILURES.md) changes one input and generates the observations again. This distinction matters as soon as a steering change moves the camera.
 
+The [asynchronous simulator](../robodatakit/scenario_async.py) gives each sensor its own clock. An [event queue](../robodatakit/scenario_timing.py) delivers packets in time order. The policy can read only packets that have already arrived. The drive continues to execute the previous command while the next one is in flight. A [timing study](../LATENCY.md) records both the input age and the outcome on the same path.
+
 For the grasp study, [`study.analyze`](../robodatakit/study.py) verifies the saved observations and recomputes the comparisons. The [statistics module](../robodatakit/study_stats.py) groups outcomes by training seed. The [figure generator](../examples/plot_alignment.py) uses the same results as the interactive report.
 
 ## 3. Follow a version into deployment
