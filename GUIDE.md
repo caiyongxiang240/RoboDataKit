@@ -54,6 +54,8 @@ A verified collection can still reach the optimizer in the wrong proportions. [v
 
 Once the training processes agree on the data, can another run recover the same policy? [v1.8 · Experiments and model versions](EXPERIMENTS.md) changes one learning rate, traces two registered versions to their training histories and repeats the second run. Compare the weights even when the checkpoint files differ.
 
+The same weights can produce different actions if a client reverses the two cameras. [v1.9 · Policy deployment](DEPLOYMENT.md) sends the views in reverse key order, verifies the returned commands and switches the running service to the second policy. Roll back to the first version, then compare inference time with the time the client waits for a response.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -102,5 +104,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Distributed conversion](DISTRIBUTED.md) | Two camera views per command, a shared input snapshot and a replacement worker | Reuse two checkpoints on new nodes and verify that the restored version matches the local baseline. |
 | [Streaming and training](STREAMING.md) | Five archives with 24 decisions shared by two training processes | Account for 14 and 10 decisions across four updates. Compare cold and repeat reads on a larger stream. |
 | [Experiment tracking](EXPERIMENTS.md) | The same 24 decisions, two learning rates and one replay | Retrieve both registered policies and reproduce the second policy’s batch order, loss history and weights. |
+| [Policy deployment](DEPLOYMENT.md) | Two registered policies and 24 paired observations | Compare 192 action values per version, reject a stale request and recover the original predictions after rollback. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

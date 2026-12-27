@@ -248,4 +248,6 @@ The child run stores the digest of the file it reads at the start of epoch 6. Th
 
 We can now read version 2 in either direction. Starting at the registry, we can recover its run, data and learning curve. Starting at the recorded stream, we can train the policy again and check the resulting tensors against the registered version's fingerprint.
 
+A client sees the policy through its predictions. Can we still recover those predictions after converting the model and sending images over a network? [Policy deployment](DEPLOYMENT.md) tests both versions on the same observations and measures the cost of each request.
+
 [Guide](GUIDE.md) · [Streaming and distributed training](STREAMING.md) · [Roadmap](ROADMAP.md)

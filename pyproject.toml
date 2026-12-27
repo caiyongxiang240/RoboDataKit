@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "1.8.0"
+version = "1.9.0"
 description = "Audit, convert and annotate robot demonstrations, then measure their effect on imitation learning"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -18,6 +18,8 @@ vision = ["torch>=2.6,<3", "torchvision>=0.21", "pandas>=2","av>=12","Pillow>=10
 sim = ["mujoco>=3.3.7,<4", "Pillow>=10.1"]
 train = ["torch>=2.6,<3", "pandas>=2"]
 curate = ["pandas>=2", "scipy>=1.9", "scikit-learn>=1.3,<1.8", "av>=12", "Pillow>=10.1"]
+serve = ["onnxruntime==1.32.0", "fastapi==0.169.0", "pydantic>=2,<3", "uvicorn==0.58.0"]
+deploy = ["torch>=2.8,<2.9", "webdataset==1.0.2", "boto3>=1.40,<2", "onnx==1.24.0", "onnxruntime==1.32.0", "fastapi==0.169.0", "pydantic>=2,<3", "uvicorn==0.58.0", "httpx==0.29.0"]
 experiments = ["mlflow==3.19.0", "wandb==0.32.0"]
 streaming = ["torch>=2.6,<3", "webdataset==1.0.2", "boto3>=1.40,<2"]
 distributed = ["ray==2.61.0", "boto3>=1.40,<2"]

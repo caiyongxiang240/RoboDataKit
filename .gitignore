@@ -55,6 +55,10 @@ lab15/
 lab16/
 lab17/
 lab18/
+lab19/
+*.onnx
+*.plan
+*.engine
 wandb/
 mlruns/
 mlartifacts/
