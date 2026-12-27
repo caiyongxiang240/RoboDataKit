@@ -1,0 +1,446 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "system": "Darwin",
+    "machine": "arm64",
+    "ray": "2.61.0",
+    "boto3": "1.45.8",
+    "storage": "Moto on loopback",
+    "ray_nodes": 3,
+    "ray_cpus": 4.0,
+    "compute_nodes": 2
+  },
+  "snapshot": "6f8e383e5f4187f8d12dc66a697bbd0047c87dd72bbd1f94906472d7544a1deb",
+  "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+  "recipe": {
+    "options": {
+      "to": "lerobot",
+      "alignment": "causal",
+      "max_skew_ms": null
+    },
+    "implementation": "a80428ba4eae39ace8743fc15298fa438bed9437696982713404473ed4bb6524",
+    "runtime": {
+      "python": "3.12.16",
+      "system": "Darwin",
+      "cpu": "arm64",
+      "av": "19.1.0",
+      "numpy": "2.5.5",
+      "h5py": "3.16.0",
+      "pandas": "3.1.2",
+      "pyarrow": "27.0.0",
+      "rosbags": null,
+      "tensorflow": null,
+      "tensorflow-datasets": null
+    }
+  },
+  "scratch": "benchmark-df54cd22af1a4eb7883799b9aee0e2ee",
+  "recordings": 64,
+  "repeats": 3,
+  "max_in_flight": 4,
+  "shard_size": 2,
+  "prefix_shard_size": 1,
+  "prefix_shards": 32,
+  "median": {
+    "serial": {
+      "seconds": 5.630469833035022,
+      "p95_recording_s": 0.10569617487490165,
+      "episodes_per_second": 11.366724606976847,
+      "new_recordings_per_second": 11.366724606976847,
+      "cache_hits": 0,
+      "converted": 64,
+      "nodes_used": 2,
+      "retries": 0
+    },
+    "parallel": {
+      "seconds": 1.7809867919422686,
+      "p95_recording_s": 0.12595846055774015,
+      "episodes_per_second": 35.93513454987744,
+      "new_recordings_per_second": 35.93513454987744,
+      "cache_hits": 0,
+      "converted": 64,
+      "nodes_used": 2,
+      "retries": 0
+    },
+    "prefix": {
+      "seconds": 0.816879500169307,
+      "p95_recording_s": 0.09660707039292901,
+      "episodes_per_second": 39.17346437677486,
+      "new_recordings_per_second": 39.17346437677486,
+      "cache_hits": 0,
+      "converted": 32,
+      "nodes_used": 2,
+      "retries": 0
+    },
+    "resume": {
+      "seconds": 1.064899167045951,
+      "p95_recording_s": 0.10369767935480921,
+      "episodes_per_second": 60.09958687218916,
+      "new_recordings_per_second": 30.04979343609458,
+      "cache_hits": 32,
+      "converted": 32,
+      "nodes_used": 2,
+      "retries": 0
+    },
+    "cached": {
+      "seconds": 0.4654197080526501,
+      "p95_recording_s": 0.022665472398512063,
+      "episodes_per_second": 137.51029209265903,
+      "new_recordings_per_second": 0.0,
+      "cache_hits": 64,
+      "converted": 0,
+      "nodes_used": 2,
+      "retries": 0
+    }
+  },
+  "speedup": 3.1614326723303043,
+  "runs": [
+    {
+      "order": [
+        "serial",
+        "parallel"
+      ],
+      "staging_seconds": {
+        "serial": 2.4063757909461856,
+        "parallel": 2.087858875049278,
+        "restart": 2.0838129590265453
+      },
+      "serial": {
+        "seconds": 5.347230249783024,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 1,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.09403964199591425,
+        "episodes_per_second": 11.968813200553116,
+        "new_recordings_per_second": 11.968813200553116
+      },
+      "parallel": {
+        "seconds": 1.893918750109151,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.12009582045720889,
+        "episodes_per_second": 33.79236833486734,
+        "new_recordings_per_second": 33.79236833486734
+      },
+      "prefix": {
+        "seconds": 0.8619250420015305,
+        "version": null,
+        "max_in_flight": 4,
+        "shard_size": 1,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          16,
+          16
+        ],
+        "episodes": 32,
+        "frames": 1536,
+        "input_bytes": 56844288,
+        "output_bytes": 1808940,
+        "cache_hits": 0,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.10995938952546566,
+        "episodes_per_second": 37.12619826625617,
+        "new_recordings_per_second": 37.12619826625617
+      },
+      "resume": {
+        "seconds": 1.281925291987136,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          34,
+          30
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 32,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.14203254721360278,
+        "episodes_per_second": 49.92490623286824,
+        "new_recordings_per_second": 24.96245311643412
+      },
+      "cached": {
+        "seconds": 0.8444005409255624,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 64,
+        "converted": 0,
+        "retries": 0,
+        "p95_recording_s": 0.09311712669441476,
+        "episodes_per_second": 75.79341426030882,
+        "new_recordings_per_second": 0.0
+      }
+    },
+    {
+      "order": [
+        "parallel",
+        "serial"
+      ],
+      "staging_seconds": {
+        "parallel": 2.1388801250141114,
+        "serial": 2.157452416839078,
+        "restart": 2.014267667196691
+      },
+      "parallel": {
+        "seconds": 1.7421350420918316,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.12746876863529905,
+        "episodes_per_second": 36.73653215950089,
+        "new_recordings_per_second": 36.73653215950089
+      },
+      "serial": {
+        "seconds": 5.630469833035022,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 1,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.10673044823342932,
+        "episodes_per_second": 11.366724606976847,
+        "new_recordings_per_second": 11.366724606976847
+      },
+      "prefix": {
+        "seconds": 0.7927372090052813,
+        "version": null,
+        "max_in_flight": 4,
+        "shard_size": 1,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          16,
+          16
+        ],
+        "episodes": 32,
+        "frames": 1536,
+        "input_bytes": 56844288,
+        "output_bytes": 1808940,
+        "cache_hits": 0,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.09555068149929866,
+        "episodes_per_second": 40.36646651183849,
+        "new_recordings_per_second": 40.36646651183849
+      },
+      "resume": {
+        "seconds": 1.0602530830074102,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 32,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.09335132070118561,
+        "episodes_per_second": 60.36294638112616,
+        "new_recordings_per_second": 30.18147319056308
+      },
+      "cached": {
+        "seconds": 0.4356281249783933,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          34,
+          30
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 64,
+        "converted": 0,
+        "retries": 0,
+        "p95_recording_s": 0.021422729454934595,
+        "episodes_per_second": 146.91429760916913,
+        "new_recordings_per_second": 0.0
+      }
+    },
+    {
+      "order": [
+        "serial",
+        "parallel"
+      ],
+      "staging_seconds": {
+        "serial": 1.9730460410937667,
+        "parallel": 1.991879708133638,
+        "restart": 2.049162041861564
+      },
+      "serial": {
+        "seconds": 5.6350158751010895,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 1,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.10569617487490165,
+        "episodes_per_second": 11.357554516002471,
+        "new_recordings_per_second": 11.357554516002471
+      },
+      "parallel": {
+        "seconds": 1.7809867919422686,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 0,
+        "converted": 64,
+        "retries": 0,
+        "p95_recording_s": 0.12595846055774015,
+        "episodes_per_second": 35.93513454987744,
+        "new_recordings_per_second": 35.93513454987744
+      },
+      "prefix": {
+        "seconds": 0.816879500169307,
+        "version": null,
+        "max_in_flight": 4,
+        "shard_size": 1,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          16,
+          16
+        ],
+        "episodes": 32,
+        "frames": 1536,
+        "input_bytes": 56844288,
+        "output_bytes": 1808940,
+        "cache_hits": 0,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.09660707039292901,
+        "episodes_per_second": 39.17346437677486,
+        "new_recordings_per_second": 39.17346437677486
+      },
+      "resume": {
+        "seconds": 1.064899167045951,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 32,
+        "converted": 32,
+        "retries": 0,
+        "p95_recording_s": 0.10369767935480921,
+        "episodes_per_second": 60.09958687218916,
+        "new_recordings_per_second": 30.04979343609458
+      },
+      "cached": {
+        "seconds": 0.4654197080526501,
+        "version": "d9835b6bd0759dfb2e134179a389eea8fb78d5aeb7043958d13e01eecfba7252",
+        "max_in_flight": 4,
+        "shard_size": 2,
+        "nodes_used": 2,
+        "recordings_per_node": [
+          32,
+          32
+        ],
+        "episodes": 64,
+        "frames": 3072,
+        "input_bytes": 113688576,
+        "output_bytes": 3617794,
+        "cache_hits": 64,
+        "converted": 0,
+        "retries": 0,
+        "p95_recording_s": 0.022665472398512063,
+        "episodes_per_second": 137.51029209265903,
+        "new_recordings_per_second": 0.0
+      }
+    }
+  ]
+}

@@ -48,6 +48,8 @@ A recorder may write a frame after the command even when the camera captured it 
 
 A delayed camera can change what a policy learns. An interrupted conversion can change which episodes it sees. [v1.5 · Data infrastructure](INFRASTRUCTURE.md) follows one recording through a parallel conversion, a restart and a mapping correction. Verify the published version before comparing throughput or training a policy.
 
+Now remove the machine that wrote the first checkpoint. [v1.6 · Distributed processing](DISTRIBUTED.md) moves the recording and its evidence to shared storage. Follow a replacement worker as it decides what to reuse, then compare its output with a local conversion of the same observations.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -93,5 +95,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Cube grasping](VISION.md) | 96 simulated training demonstrations and 16 validation demonstrations | Match policies on 20 scenes inside and 20 outside the training region. |
 | [Data quality study](STUDY.md) | 48 demonstrations per condition | Compare matched outcomes and separate training variation from repeated scene evaluations. |
 | [Batch conversion](INFRASTRUCTURE.md) | Independent two-camera HDF5 recordings | Check that restarted and uninterrupted runs produce identical verified outputs. |
+| [Distributed conversion](DISTRIBUTED.md) | Two camera views per command, a shared input snapshot and a replacement worker | Reuse two checkpoints on new nodes and verify that the restored version matches the local baseline. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

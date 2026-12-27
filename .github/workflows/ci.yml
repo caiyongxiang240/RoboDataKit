@@ -97,6 +97,20 @@ jobs:
           assert completed["metrics"]["frames"] == 24
           assert completed["version"] == json.loads((root / "store/CURRENT").read_text())
           PY
+      - name: Resume on replacement Ray nodes with a loopback S3 server
+        if: matrix.python == '3.12'
+        env:
+          RAY_USAGE_STATS_ENABLED: "0"
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          python -m venv "$RUNNER_TEMP/ray-env"
+          source "$RUNNER_TEMP/ray-env/bin/activate"
+          python -m pip install '.[distributed,convert,emulator]'
+          python -m pip check
+          python -m unittest tests.test_s3_store tests.test_distributed tests.test_distributed_benchmark tests.test_distributed_integration -v
+          python examples/ray_lab.py lab16 --recordings 4 --frames 6
+          robodatakit batch-verify lab16/restored
+          cmp lab16/local/CURRENT lab16/restored/CURRENT
       - name: Read ROS 2 messages and check acquisition and recording times
         run: |
           python examples/make_interop_demo.py lab12
