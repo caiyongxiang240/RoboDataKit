@@ -1,0 +1,552 @@
+{
+  "format": "robodatakit.scenario-eval/1",
+  "goal_m": 1.1,
+  "tolerance_m": 0.1,
+  "camera": {
+    "fx": 440.0,
+    "fy": 440.0,
+    "cx": 320.0,
+    "cy": 240.0,
+    "k1": -0.03,
+    "k2": 0.005,
+    "neck_height": 1.15,
+    "offset": 0.06,
+    "correction": 0.3,
+    "minimum": 0.19,
+    "maximum": null,
+    "depth_fx": null,
+    "depth_fy": null,
+    "depth_cx": null,
+    "depth_cy": null,
+    "depth_forward": 0.0,
+    "depth_left": 0.0,
+    "depth_up": 0.0,
+    "depth_yaw": 0.0,
+    "depth_pitch": 0.0,
+    "depth_roll": 0.0
+  },
+  "pursuit": {
+    "alpha": 0.65,
+    "beta": 0.16,
+    "lead_s": 0.12,
+    "max_gap_s": 0.2,
+    "target_speed_m_s": 3.0,
+    "yaw_gain": 4.0,
+    "max_yaw_rad_s": 1.2,
+    "max_yaw_accel_rad_s2": 8.0
+  },
+  "motion_sha256": "3640d7be3a325b441f40022209afbf898291f49fe8f172db3220cdac1be61d41",
+  "scenes": [
+    {
+      "name": "Cross left",
+      "scenario": {
+        "case": "approach_side",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 2.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 20.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": []
+      },
+      "viewer": "scene-01.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-01-rule-fixed.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 14.133333333333333,
+          "final_distance_m": 1.0592744606715363,
+          "minimum_distance_m": 1.0592744606715363,
+          "path_m": 3.197994264625971,
+          "measurements": 213,
+          "policy_calls": 213,
+          "rgb_fraction": 0.755868544600939,
+          "depth_fraction": 0.7981220657276995,
+          "tracked_fraction": 0.7793427230046949,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 5.8,
+              "track": 1,
+              "recovered_s": 8.933333333333334,
+              "delay_s": 3.1333333333333337,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 3.1333333333333337,
+          "first_action": "approach",
+          "wander_fraction": 0.07981220657276995
+        },
+        "rule-pursuit": {
+          "file": "scene-01-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 10.8,
+          "final_distance_m": 1.0784866594026232,
+          "minimum_distance_m": 1.0784866594026232,
+          "path_m": 3.0935286384355294,
+          "measurements": 163,
+          "policy_calls": 163,
+          "rgb_fraction": 1,
+          "depth_fraction": 1,
+          "tracked_fraction": 1,
+          "losses": 0,
+          "recoveries": 0,
+          "events": [],
+          "recovery_rate": null,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0
+        }
+      }
+    },
+    {
+      "name": "Cross right",
+      "scenario": {
+        "case": "approach_side",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": -2.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 20.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": []
+      },
+      "viewer": "scene-02.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-02-rule-fixed.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 20.0,
+          "final_distance_m": 2.97447755799782,
+          "minimum_distance_m": 1.6831370649102013,
+          "path_m": 3.5159476090168607,
+          "measurements": 301,
+          "policy_calls": 301,
+          "rgb_fraction": 0.2823920265780731,
+          "depth_fraction": 0.30564784053156147,
+          "tracked_fraction": 0.2956810631229236,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 5.8,
+              "track": 1,
+              "recovered_s": 19.933333333333334,
+              "delay_s": 14.133333333333333,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 14.133333333333333,
+          "first_action": "approach",
+          "wander_fraction": 0.6046511627906976
+        },
+        "rule-pursuit": {
+          "file": "scene-02-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 10.8,
+          "final_distance_m": 1.078482152311118,
+          "minimum_distance_m": 1.078482152311118,
+          "path_m": 3.0928842055551113,
+          "measurements": 163,
+          "policy_calls": 163,
+          "rgb_fraction": 1,
+          "depth_fraction": 1,
+          "tracked_fraction": 1,
+          "losses": 0,
+          "recoveries": 0,
+          "events": [],
+          "recovery_rate": null,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0
+        }
+      }
+    },
+    {
+      "name": "Small displacement",
+      "scenario": {
+        "case": "approach_side",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 0.7,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 20.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": []
+      },
+      "viewer": "scene-03.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-03-rule-fixed.json",
+          "sensor_arrival": true,
+          "verified_arrival": false,
+          "end_s": 6.866666666666666,
+          "final_distance_m": 1.4363268824838165,
+          "minimum_distance_m": 1.4363268824838165,
+          "path_m": 1.9559998325770567,
+          "measurements": 104,
+          "policy_calls": 104,
+          "rgb_fraction": 0.9134615384615384,
+          "depth_fraction": 1,
+          "tracked_fraction": 1,
+          "losses": 0,
+          "recoveries": 0,
+          "events": [],
+          "recovery_rate": null,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0
+        },
+        "rule-pursuit": {
+          "file": "scene-03-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": false,
+          "end_s": 8.6,
+          "final_distance_m": 0.9697528458997157,
+          "minimum_distance_m": 0.9697528458997157,
+          "path_m": 2.380404540275093,
+          "measurements": 130,
+          "policy_calls": 130,
+          "rgb_fraction": 1,
+          "depth_fraction": 1,
+          "tracked_fraction": 1,
+          "losses": 0,
+          "recoveries": 0,
+          "events": [],
+          "recovery_rate": null,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0
+        }
+      }
+    },
+    {
+      "name": "Reverse direction",
+      "scenario": {
+        "case": "approach_center",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 0.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 20.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [
+          [
+            2.0,
+            3.2,
+            0.0
+          ],
+          [
+            3.0,
+            3.2,
+            1.0
+          ],
+          [
+            4.0,
+            3.2,
+            -1.0
+          ]
+        ],
+        "outages": []
+      },
+      "viewer": "scene-04.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-04-rule-fixed.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 20.0,
+          "final_distance_m": 2.0474742809412114,
+          "minimum_distance_m": 1.3303794686308885,
+          "path_m": 3.7619535609689856,
+          "measurements": 301,
+          "policy_calls": 301,
+          "rgb_fraction": 0.2591362126245847,
+          "depth_fraction": 0.4019933554817276,
+          "tracked_fraction": 0.3654485049833887,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 7.333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.5348837209302325
+        },
+        "rule-pursuit": {
+          "file": "scene-04-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 8.6,
+          "final_distance_m": 1.0198812652699039,
+          "minimum_distance_m": 1.0198812652699039,
+          "path_m": 2.4590122536789543,
+          "measurements": 130,
+          "policy_calls": 130,
+          "rgb_fraction": 1,
+          "depth_fraction": 1,
+          "tracked_fraction": 1,
+          "losses": 0,
+          "recoveries": 0,
+          "events": [],
+          "recovery_rate": null,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0
+        }
+      }
+    },
+    {
+      "name": "Temporary outage",
+      "scenario": {
+        "case": "approach_center",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 0.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 20.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": [
+          [
+            1.0,
+            1.4,
+            "rgb"
+          ],
+          [
+            3.0,
+            4.0,
+            "both"
+          ]
+        ]
+      },
+      "viewer": "scene-05.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-05-rule-fixed.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 8.6,
+          "final_distance_m": 1.0220682150203402,
+          "minimum_distance_m": 1.0220682150203402,
+          "path_m": 2.177999316591246,
+          "measurements": 130,
+          "policy_calls": 130,
+          "rgb_fraction": 0.8384615384615385,
+          "depth_fraction": 0.8846153846153846,
+          "tracked_fraction": 0.9,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 3.1333333333333333,
+              "track": 1,
+              "recovered_s": 4.0,
+              "delay_s": 0.8666666666666667,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 0.8666666666666667,
+          "first_action": "approach",
+          "wander_fraction": 0
+        },
+        "rule-pursuit": {
+          "file": "scene-05-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 9.533333333333333,
+          "final_distance_m": 1.0698089831204807,
+          "minimum_distance_m": 1.0698089831204807,
+          "path_m": 2.1302486796971407,
+          "measurements": 144,
+          "policy_calls": 144,
+          "rgb_fraction": 0.8541666666666666,
+          "depth_fraction": 0.8958333333333334,
+          "tracked_fraction": 0.9097222222222222,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 3.1333333333333333,
+              "track": 1,
+              "recovered_s": 4.0,
+              "delay_s": 0.8666666666666667,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 0.8666666666666667,
+          "first_action": "approach",
+          "wander_fraction": 0
+        }
+      }
+    },
+    {
+      "name": "Track never returns",
+      "scenario": {
+        "case": "approach_center",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 0.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 8.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": [
+          [
+            2.0,
+            8.1,
+            "both"
+          ]
+        ]
+      },
+      "viewer": "scene-06.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-06-rule-fixed.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 8.0,
+          "final_distance_m": 2.24889057965397,
+          "minimum_distance_m": 2.246272574601735,
+          "path_m": 1.1819829367209245,
+          "measurements": 121,
+          "policy_calls": 121,
+          "rgb_fraction": 0.24793388429752067,
+          "depth_fraction": 0.24793388429752067,
+          "tracked_fraction": 0.2644628099173554,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.48760330578512395
+        },
+        "rule-pursuit": {
+          "file": "scene-06-rule-pursuit.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 8.0,
+          "final_distance_m": 2.6000114803698637,
+          "minimum_distance_m": 2.6000114803698637,
+          "path_m": 0.5999899550971923,
+          "measurements": 121,
+          "policy_calls": 121,
+          "rgb_fraction": 0.24793388429752067,
+          "depth_fraction": 0.24793388429752067,
+          "tracked_fraction": 0.2644628099173554,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.48760330578512395
+        }
+      }
+    }
+  ],
+  "rule": {
+    "controllers": {
+      "fixed": {
+        "trials": 6,
+        "verified": 2,
+        "verified_rate": 0.3333333333333333,
+        "unverified_stops": 1,
+        "losses": 5,
+        "recoveries": 3,
+        "recovery_rate": 0.6
+      },
+      "pursuit": {
+        "trials": 6,
+        "verified": 4,
+        "verified_rate": 0.6666666666666666,
+        "unverified_stops": 1,
+        "losses": 2,
+        "recoveries": 1,
+        "recovery_rate": 0.5
+      }
+    },
+    "paired_arrivals": {
+      "both": 2,
+      "fixed_only": 0,
+      "pursuit_only": 2,
+      "neither": 2
+    },
+    "mean_pursuit_minus_fixed_s": -1.1999999999999993
+  }
+}

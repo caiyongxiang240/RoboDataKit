@@ -1,0 +1,319 @@
+{
+  "format": "robodatakit.scenario-eval/1",
+  "goal_m": 1.1,
+  "tolerance_m": 0.1,
+  "camera": {
+    "fx": 440.0,
+    "fy": 440.0,
+    "cx": 320.0,
+    "cy": 240.0,
+    "k1": -0.03,
+    "k2": 0.005,
+    "neck_height": 1.15,
+    "offset": 0.06,
+    "correction": 0.3,
+    "minimum": 0.19,
+    "maximum": null,
+    "depth_fx": null,
+    "depth_fy": null,
+    "depth_cx": null,
+    "depth_cy": null,
+    "depth_forward": 0.0,
+    "depth_left": 0.0,
+    "depth_up": 0.0,
+    "depth_yaw": 0.0,
+    "depth_pitch": 0.0,
+    "depth_roll": 0.0
+  },
+  "pursuit": {
+    "alpha": 0.65,
+    "beta": 0.16,
+    "lead_s": 0.12,
+    "max_gap_s": 0.2,
+    "target_speed_m_s": 3.0,
+    "yaw_gain": 4.0,
+    "max_yaw_rad_s": 1.2,
+    "max_yaw_accel_rad_s2": 8.0
+  },
+  "motion_sha256": null,
+  "scenes": [
+    {
+      "name": "Brief outage",
+      "scenario": {
+        "case": "approach_center",
+        "distance": 3.2,
+        "height": 1.7,
+        "heading": 0.0,
+        "speed": 0.15,
+        "turn": 0.4,
+        "lateral": 0.0,
+        "closing": 0.0,
+        "move_after": 5.0,
+        "move_for": 1.0,
+        "hold": 2.0,
+        "duration": 12.0,
+        "sway": 1.0,
+        "approach_speed": 0.3,
+        "waypoints": [],
+        "outages": [
+          [
+            2.0,
+            3.0,
+            "both"
+          ]
+        ]
+      },
+      "viewer": "scene-01.html",
+      "runs": {
+        "rule-fixed": {
+          "file": "scene-01-rule-fixed.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 8.4,
+          "final_distance_m": 1.0820514879883179,
+          "minimum_distance_m": 1.0820514879883179,
+          "path_m": 2.1179999431824506,
+          "measurements": 127,
+          "policy_calls": 127,
+          "rgb_fraction": 0.8818897637795275,
+          "depth_fraction": 0.8818897637795275,
+          "tracked_fraction": 0.8976377952755905,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": 3.0,
+              "delay_s": 0.8666666666666667,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 0.8666666666666667,
+          "first_action": "approach",
+          "wander_fraction": 0
+        },
+        "rule-pursuit": {
+          "file": "scene-01-rule-pursuit.json",
+          "sensor_arrival": true,
+          "verified_arrival": true,
+          "end_s": 8.4,
+          "final_distance_m": 1.0834987980866866,
+          "minimum_distance_m": 1.0834987980866866,
+          "path_m": 2.116526345246951,
+          "measurements": 127,
+          "policy_calls": 127,
+          "rgb_fraction": 0.8818897637795275,
+          "depth_fraction": 0.8818897637795275,
+          "tracked_fraction": 0.8976377952755905,
+          "losses": 1,
+          "recoveries": 1,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": 3.0,
+              "delay_s": 0.8666666666666667,
+              "new_track": 2
+            }
+          ],
+          "recovery_rate": 1.0,
+          "mean_recovery_s": 0.8666666666666667,
+          "first_action": "approach",
+          "wander_fraction": 0
+        },
+        "approach-fixed": {
+          "file": "scene-01-approach-fixed.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 12.0,
+          "final_distance_m": 2.5605890240665374,
+          "minimum_distance_m": 2.5605890240665374,
+          "path_m": 0.7499870401094398,
+          "measurements": 181,
+          "policy_calls": 13,
+          "rgb_fraction": 0.16574585635359115,
+          "depth_fraction": 0.16574585635359115,
+          "tracked_fraction": 0.17679558011049723,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.24861878453038674
+        },
+        "approach-pursuit": {
+          "file": "scene-01-approach-pursuit.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 12.0,
+          "final_distance_m": 2.7373786204800536,
+          "minimum_distance_m": 2.7373786204800536,
+          "path_m": 0.46799281682497795,
+          "measurements": 181,
+          "policy_calls": 13,
+          "rgb_fraction": 0.16574585635359115,
+          "depth_fraction": 0.16574585635359115,
+          "tracked_fraction": 0.17679558011049723,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.24861878453038674
+        },
+        "survey-fixed": {
+          "file": "scene-01-survey-fixed.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 12.0,
+          "final_distance_m": 2.6111801142478703,
+          "minimum_distance_m": 2.547664404148281,
+          "path_m": 1.0499784001823997,
+          "measurements": 181,
+          "policy_calls": 13,
+          "rgb_fraction": 0.16574585635359115,
+          "depth_fraction": 0.16574585635359115,
+          "tracked_fraction": 0.17679558011049723,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.4198895027624309
+        },
+        "survey-pursuit": {
+          "file": "scene-01-survey-pursuit.json",
+          "sensor_arrival": false,
+          "verified_arrival": false,
+          "end_s": 12.0,
+          "final_distance_m": 2.7373786204800536,
+          "minimum_distance_m": 2.7373786204800536,
+          "path_m": 0.46799281682497795,
+          "measurements": 181,
+          "policy_calls": 13,
+          "rgb_fraction": 0.16574585635359115,
+          "depth_fraction": 0.16574585635359115,
+          "tracked_fraction": 0.17679558011049723,
+          "losses": 1,
+          "recoveries": 0,
+          "events": [
+            {
+              "lost_s": 2.1333333333333333,
+              "track": 1,
+              "recovered_s": null,
+              "delay_s": null
+            }
+          ],
+          "recovery_rate": 0.0,
+          "mean_recovery_s": null,
+          "first_action": "approach",
+          "wander_fraction": 0.4198895027624309
+        }
+      }
+    }
+  ],
+  "policy": {
+    "backend": "smolvla",
+    "version": "ee62f2c2c23205f4547187cf5517f946fd17821cf62b83fcfb73221c44a1d593",
+    "seed": 17,
+    "decision_stride": 15,
+    "approach": "Find the person and approach.",
+    "survey": "Continue the survey."
+  },
+  "rule": {
+    "controllers": {
+      "fixed": {
+        "trials": 1,
+        "verified": 1,
+        "verified_rate": 1.0,
+        "unverified_stops": 0,
+        "losses": 1,
+        "recoveries": 1,
+        "recovery_rate": 1.0
+      },
+      "pursuit": {
+        "trials": 1,
+        "verified": 1,
+        "verified_rate": 1.0,
+        "unverified_stops": 0,
+        "losses": 1,
+        "recoveries": 1,
+        "recovery_rate": 1.0
+      }
+    },
+    "paired_arrivals": {
+      "both": 1,
+      "fixed_only": 0,
+      "pursuit_only": 0,
+      "neither": 0
+    },
+    "mean_pursuit_minus_fixed_s": 0.0
+  },
+  "approach": {
+    "controllers": {
+      "fixed": {
+        "trials": 1,
+        "verified": 0,
+        "verified_rate": 0.0,
+        "unverified_stops": 0,
+        "losses": 1,
+        "recoveries": 0,
+        "recovery_rate": 0.0
+      },
+      "pursuit": {
+        "trials": 1,
+        "verified": 0,
+        "verified_rate": 0.0,
+        "unverified_stops": 0,
+        "losses": 1,
+        "recoveries": 0,
+        "recovery_rate": 0.0
+      }
+    },
+    "paired_arrivals": {
+      "both": 0,
+      "fixed_only": 0,
+      "pursuit_only": 0,
+      "neither": 1
+    },
+    "mean_pursuit_minus_fixed_s": null
+  },
+  "instruction_control": {
+    "fixed": {
+      "pairs": 1,
+      "changed_first_action": 0,
+      "mean_survey_wander_fraction": 0.4198895027624309
+    },
+    "pursuit": {
+      "pairs": 1,
+      "changed_first_action": 0,
+      "mean_survey_wander_fraction": 0.4198895027624309
+    }
+  }
+}

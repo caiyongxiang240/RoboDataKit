@@ -1,0 +1,292 @@
+{
+  "policy": {
+    "backend": "reference",
+    "version": "55f9e7efb324e38f8ecfca88cb2aafd7ba7abf274d1d079a3cd44653c4290348",
+    "seed": 17,
+    "decision_stride": 1,
+    "approach": "Find the person and approach.",
+    "survey": "Continue the survey."
+  },
+  "rule": {
+    "controllers": {
+      "fixed": {
+        "trials": 6,
+        "verified": 2,
+        "verified_rate": 0.3333333333333333,
+        "unverified_stops": 1,
+        "losses": 5,
+        "recoveries": 3,
+        "recovery_rate": 0.6
+      },
+      "pursuit": {
+        "trials": 6,
+        "verified": 5,
+        "verified_rate": 0.8333333333333334,
+        "unverified_stops": 0,
+        "losses": 2,
+        "recoveries": 1,
+        "recovery_rate": 0.5
+      }
+    },
+    "paired_arrivals": {
+      "both": 2,
+      "fixed_only": 0,
+      "pursuit_only": 3,
+      "neither": 1
+    },
+    "mean_pursuit_minus_fixed_s": -1.4333333333333336
+  },
+  "approach": {
+    "controllers": {
+      "fixed": {
+        "trials": 6,
+        "verified": 2,
+        "verified_rate": 0.3333333333333333,
+        "unverified_stops": 1,
+        "losses": 5,
+        "recoveries": 3,
+        "recovery_rate": 0.6
+      },
+      "pursuit": {
+        "trials": 6,
+        "verified": 5,
+        "verified_rate": 0.8333333333333334,
+        "unverified_stops": 0,
+        "losses": 2,
+        "recoveries": 1,
+        "recovery_rate": 0.5
+      }
+    },
+    "paired_arrivals": {
+      "both": 2,
+      "fixed_only": 0,
+      "pursuit_only": 3,
+      "neither": 1
+    },
+    "mean_pursuit_minus_fixed_s": -1.1333333333333329
+  },
+  "instruction_control": {
+    "fixed": {
+      "pairs": 6,
+      "changed_first_action": 6,
+      "mean_survey_wander_fraction": 1
+    },
+    "pursuit": {
+      "pairs": 6,
+      "changed_first_action": 6,
+      "mean_survey_wander_fraction": 1
+    }
+  },
+  "training": {
+    "torch": "2.8.0",
+    "corpus": "843c84528f6e5a5d54aaa0f252c6b12ee1c3151a0943846c6bc5a9c312e150ab",
+    "trainable": 2060,
+    "total": 5141
+  },
+  "scenes": {
+    "Cross left": {
+      "rule-fixed": {
+        "end_s": 14.333333333333334,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0708652493115927,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "rule-pursuit": {
+        "end_s": 11.066666666666666,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0821087929428144,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "approach-fixed": {
+        "end_s": 13.733333333333333,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0784540806637244,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "approach-pursuit": {
+        "end_s": 11.066666666666666,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0821087929428144,
+        "losses": 0,
+        "recoveries": 0
+      }
+    },
+    "Cross right": {
+      "rule-fixed": {
+        "end_s": 20.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.985737866884249,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "rule-pursuit": {
+        "end_s": 11.066666666666666,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0821087944911427,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "approach-fixed": {
+        "end_s": 20.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.983168497568165,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "approach-pursuit": {
+        "end_s": 11.066666666666666,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0821087944911427,
+        "losses": 0,
+        "recoveries": 0
+      }
+    },
+    "Small displacement": {
+      "rule-fixed": {
+        "end_s": 7.266666666666667,
+        "sensor_arrival": true,
+        "verified_arrival": false,
+        "final_distance_m": 1.3909723217950805,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "rule-pursuit": {
+        "end_s": 8.266666666666667,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0795985401154595,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "approach-fixed": {
+        "end_s": 7.266666666666667,
+        "sensor_arrival": true,
+        "verified_arrival": false,
+        "final_distance_m": 1.3909723217950805,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "approach-pursuit": {
+        "end_s": 8.266666666666667,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0795985401154595,
+        "losses": 0,
+        "recoveries": 0
+      }
+    },
+    "Reverse direction": {
+      "rule-fixed": {
+        "end_s": 20.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.113236017818723,
+        "losses": 1,
+        "recoveries": 0
+      },
+      "rule-pursuit": {
+        "end_s": 8.333333333333334,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0877668323811653,
+        "losses": 0,
+        "recoveries": 0
+      },
+      "approach-fixed": {
+        "end_s": 20.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.092575014087361,
+        "losses": 1,
+        "recoveries": 0
+      },
+      "approach-pursuit": {
+        "end_s": 8.333333333333334,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0877668323811653,
+        "losses": 0,
+        "recoveries": 0
+      }
+    },
+    "Temporary outage": {
+      "rule-fixed": {
+        "end_s": 8.4,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0820177577445036,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "rule-pursuit": {
+        "end_s": 8.8,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.085445479377051,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "approach-fixed": {
+        "end_s": 8.4,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.0820177577445036,
+        "losses": 1,
+        "recoveries": 1
+      },
+      "approach-pursuit": {
+        "end_s": 8.8,
+        "sensor_arrival": true,
+        "verified_arrival": true,
+        "final_distance_m": 1.085445479377051,
+        "losses": 1,
+        "recoveries": 1
+      }
+    },
+    "Track never returns": {
+      "rule-fixed": {
+        "end_s": 8.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.2535897533232774,
+        "losses": 1,
+        "recoveries": 0
+      },
+      "rule-pursuit": {
+        "end_s": 8.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.6000087095021396,
+        "losses": 1,
+        "recoveries": 0
+      },
+      "approach-fixed": {
+        "end_s": 8.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.261372735176626,
+        "losses": 1,
+        "recoveries": 0
+      },
+      "approach-pursuit": {
+        "end_s": 8.0,
+        "sensor_arrival": false,
+        "verified_arrival": false,
+        "final_distance_m": 2.6000087095021396,
+        "losses": 1,
+        "recoveries": 0
+      }
+    }
+  }
+}
