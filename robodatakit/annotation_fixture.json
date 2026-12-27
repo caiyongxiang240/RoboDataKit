@@ -1,0 +1,159 @@
+{
+  "runtime": "llama.cpp b13368",
+  "weights": "ggml-org/Qwen3-VL-2B-Instruct-GGUF@ea6a11058182570be6436b9a2e4ee7f7b49f908d",
+  "model": "qwen3-vl-2b",
+  "answer": {
+    "task": "pick up an orange cube",
+    "target": "orange cube",
+    "F0": {
+      "note": "gripper approaches cube, no contact",
+      "object": "supported",
+      "phase": "approach",
+      "anomaly": "none"
+    },
+    "F4": {
+      "note": "gripper closes on cube",
+      "object": "held",
+      "phase": "close",
+      "anomaly": "none"
+    },
+    "F7": {
+      "note": "gripper lifts cube",
+      "object": "held",
+      "phase": "lift",
+      "anomaly": "none"
+    },
+    "F14": {
+      "note": "gripper holds cube",
+      "object": "held",
+      "phase": "hold",
+      "anomaly": "none"
+    },
+    "F20": {
+      "note": "gripper releases cube",
+      "object": "held",
+      "phase": "release",
+      "anomaly": "none"
+    },
+    "F29": {
+      "note": "gripper holds cube",
+      "object": "held",
+      "phase": "hold",
+      "anomaly": "none"
+    },
+    "F34": {
+      "note": "gripper holds cube",
+      "object": "held",
+      "phase": "hold",
+      "anomaly": "none"
+    },
+    "F39": {
+      "note": "gripper holds cube",
+      "object": "held",
+      "phase": "hold",
+      "anomaly": "none"
+    }
+  },
+  "boxes": [
+    [
+      [
+        428,
+        584,
+        625,
+        888
+      ],
+      [
+        434,
+        584,
+        584,
+        884
+      ],
+      [
+        444,
+        612,
+        556,
+        850
+      ],
+      [
+        440,
+        612,
+        560,
+        840
+      ],
+      [
+        450,
+        430,
+        580,
+        650
+      ],
+      [
+        465,
+        225,
+        585,
+        480
+      ],
+      [
+        465,
+        225,
+        585,
+        480
+      ],
+      [
+        465,
+        225,
+        585,
+        480
+      ]
+    ],
+    [
+      [
+        428,
+        584,
+        625,
+        888
+      ],
+      [
+        434,
+        584,
+        584,
+        884
+      ],
+      [
+        444,
+        612,
+        556,
+        850
+      ],
+      [
+        440,
+        612,
+        560,
+        840
+      ],
+      [
+        450,
+        430,
+        580,
+        650
+      ],
+      [
+        450,
+        240,
+        580,
+        500
+      ],
+      [
+        450,
+        575,
+        625,
+        875
+      ],
+      [
+        450,
+        575,
+        625,
+        875
+      ]
+    ]
+  ]
+}
