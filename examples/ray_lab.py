@@ -17,6 +17,7 @@ def cli(*args):
         check=True,
         stdout=subprocess.PIPE,
         text=True,
+        timeout=300,
     )
     return result.stdout.strip()
 
@@ -66,7 +67,9 @@ def main():
         remote = S3Store(uri)
         remote.client.create_bucket(Bucket=remote.bucket)
         snapshot = cli("s3-stage", plan, "--store", uri)
-        node = dict(node_ip_address="127.0.0.1", include_dashboard=False)
+        # Match the address that Ray selects when a new driver joins on Linux.
+        # Only the S3 emulator requires an explicit loopback binding.
+        node = dict(include_dashboard=False)
         cluster.add_node(num_cpus=0, **node)
         original = cluster.add_node(num_cpus=2, **node)
         cluster.wait_for_nodes()
