@@ -45,6 +45,10 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
       NUMBA_NUM_THREADS: "1"
+      TF_NUM_INTRAOP_THREADS: "1"
+      TF_NUM_INTEROP_THREADS: "1"
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      TFDS_DISABLE_GCS: "1"
       MUJOCO_GL: osmesa
       PYOPENGL_PLATFORM: osmesa
     steps:
@@ -58,7 +62,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install package and test dependencies
         run: |
-          python -m pip install '.[analysis,curate,convert,dev]'
+          python -m pip install '.[analysis,curate,convert,rosbag2,dev]'
           if [ "${{ matrix.python }}" = "3.12" ]; then
             sudo apt-get update -qq
             sudo apt-get install -y libosmesa6 libglfw3
@@ -75,6 +79,12 @@ jobs:
           robodatakit check lab11/robot
           robodatakit convert lab11/robot --to hdf5 --output lab11/aligned.h5
           robodatakit verify-conversion lab11/source.h5 lab11/aligned.h5 --mapping lab11/mapping.json
+      - name: Read ROS 2 messages and check acquisition and recording times
+        run: |
+          python examples/make_interop_demo.py lab12
+          robodatakit convert lab12/bag --mapping lab12/bag.json --to lerobot --output lab12/robot --report lab12/bag-report.json
+          robodatakit convert lab12/robot --to rosbag2 --output lab12/again
+          robodatakit verify-conversion lab12/bag lab12/again --mapping lab12/bag.json
       - name: Exercise the installed CLI with synthetic data
         run: |
           python examples/make_curation_demo.py lab08
@@ -130,3 +140,15 @@ jobs:
           assert a["metrics"] == b["metrics"]
           assert a["rollout"] == b["rollout"]
           PY
+      - name: Verify RLDS episode endings with TFDS and round-trip both recording formats
+        if: matrix.python == '3.11'
+        run: |
+          python -m pip install '.[rlds]'
+          python -m pip check
+          python -c 'import tensorflow, tensorflow_datasets, importlib_resources'
+          python -m unittest tests.test_rlds tests.test_interop -v
+          python examples/make_rlds_demo.py lab12/records
+          robodatakit convert lab12/records/capture/1.0.0 --mapping lab12/records/mapping.json --to lerobot --output lab12/from-rlds
+          robodatakit convert lab12/from-rlds --to rosbag2 --output lab12/rlds-bag
+          robodatakit convert lab12/rlds-bag --to rlds --output lab12/rebuilt
+          robodatakit verify-conversion lab12/records/capture/1.0.0 lab12/rebuilt --mapping lab12/records/mapping.json
