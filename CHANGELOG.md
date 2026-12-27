@@ -1,53 +1,58 @@
-# 版本记录
+# Release history
+
+## 1.5.0
+
+- [Versioned batch conversion](INFRASTRUCTURE.md) adds `batch`, `batch-verify`, `batch-diff` and `batch-select`. Workers process independent recordings in bounded groups. A verified recording remains reusable if a later recording fails.
+- Cache keys include source and mapping contents, conversion settings, implementation and runtime. Readers can pin immutable manifests. The current version changes only after all recordings pass verification.
+- The [benchmark](reference/batch-benchmark.json) records three repetitions of serial and parallel conversion, a planned interruption, recovery and full cache reuse. The benchmark checks version equality before summarizing performance.
+- The [guide](GUIDE.md), tutorials, reports, examples, contributor instructions and GitHub templates now use English. The former localized guide moves to `GUIDE.md`. Existing recordings retain their task strings. Translated example labels and notes change fingerprints that include display text. The published grasp study retains the original observations and statistics.
 
 ## 1.4.0
 
-- [数据质量与训练效果](STUDY.md)从一次抬得更高却判为失败的抓取出发，比较状态清洗、相机对齐、闭合标注和示教筛选对两种视觉策略的影响。
-- `study` 逐个训练种子运行六组配对实验，记录训练曲线、验证误差和每个仿真场景的抓取结果。支持按种子并行。
-- `study-report` 从[逐场景记录](reference/study-grasp.json)复算配对差值、置信区间和多重比较校正结果。离线报告支持切换策略、核对单次抓取和导出配对数据。
-- 两个 Python 版本都重算参考实验，Python 3.12 还用小样本训练全部十二种策略与数据组合。
+- [Paired grasp experiments](STUDY.md) compare state correction, camera alignment, phase annotation and demonstration selection for two visual policies.
+- `study` runs six conditions per training seed, optionally in parallel. It records loss curves, validation errors and each simulated grasp.
+- `study-report` recomputes paired differences, confidence intervals and adjusted significance tests from [recorded outcomes](reference/study-grasp.json). The offline report supports trial inspection and paired data export.
+- Both Python checks recompute the reference experiment. Python 3.12 also trains all twelve policy and condition combinations on a miniature dataset.
 
 ## 1.3.0
 
-- [视觉语言模型辅助标注](ANNOTATION.md)用两次关节运动完全相同的抓取，解释怎样从双相机画面分辨抓稳和滑落。
-- `annotate` 选取关键帧，调用本机模型描述任务、划分动作阶段、定位物体并生成异常候选。示例可以离线回放保存的模型回答。
-- 在浏览器中逐帧核对目标框、修改阶段边界和异常区间。`finalize-annotation` 重新核对来源，单独保存审核结果。`annotation-stats` 汇总改写比例、阶段一致率和边界时间误差。
-- 两个 Python 版本都从安装包读取审核页面与示例回答。自动检查无需下载模型权重。
+- [Visual annotation](ANNOTATION.md) follows two identical gripper motions to different object outcomes. `annotate` selects keyframes and uses a local vision-language model to describe the task, propose phases, locate objects and flag anomalies.
+- Reviewers can correct boxes, phase boundaries and anomaly intervals. `finalize-annotation` checks provenance and saves the decision separately. `annotation-stats` reports edit frequency, phase agreement and boundary timing errors.
+- Both Python versions load the packaged review page and recorded model responses for offline tests.
 
 ## 1.2.0
 
-- [跨格式转换教程](INTEROP.md)从同一段抓取动作出发，解释 ROS 2 录包、强化学习数据集规范 RLDS 和 LeRobot v3 如何表达一次决策。`convert` 与 `verify-conversion` 可在三者和 HDF5 之间复用。
-- 读取 TFDS 的嵌套步骤，保留奖励、折扣、末次观测和轨迹结束方式。缺少真实末步时显式标记占位，裁剪掉轨迹结尾时更新截断标记。
-- 读取 SQLite3 和 MCAP 录包，导出 SQLite3。按关节名恢复列序，按消息头的整数纳秒选择画面，同时保留记录时间。报告列出未映射字段和主题，缺帧时指出失败位置。
-- 新增两个离线示例。GitHub Actions 在 Python 3.11 和 3.12 上验证录包往返，并在 3.11 上用 TensorFlow Datasets 检查末步和分区。
+- [Recording interoperability](INTEROP.md) extends `convert` and `verify-conversion` to ROS 2 bags and reinforcement learning datasets (RLDS).
+- The RLDS reader preserves rewards, discounts, final observations and episode endings. Exports identify placeholder observations and update truncation flags after trimming.
+- The ROS 2 adapter reads SQLite3 and MCAP, writes SQLite3, restores joint order and preserves both acquisition and recording clocks. Diagnostics identify unmapped fields, topics and missing samples.
+- Two offline examples cover round trips. Python 3.11 also verifies episode endings and splits with TensorFlow Datasets.
 
 ## 1.1.0
 
-- [统一数据模型与 HDF5 双向转换](CONVERSION.md)新增 `convert` 和 `verify-conversion`。通过 `.[convert]` 安装可选依赖，支持外部单轨迹字段映射、项目多轨迹 HDF5 和 LeRobot v3。
-- 以指令为时间基准，默认选取已经采到的最新状态和图像。最近邻模式报告未来观测数量。来源表保留原始时刻，清洗与筛选继续追溯到选中的源帧。
-- 回读验证覆盖轨迹边界、任务、轴顺序、单位、数值类型、逐帧时间和 RGB 像素。单通道状态和动作兼容标量及旧版单元素列表。
-- GitHub Actions 在 Python 3.11 与 3.12 上运行双相机往返示例和转换回归测试。
+- [HDF5 and LeRobot conversion](CONVERSION.md) introduces `convert` and `verify-conversion` with the optional `convert` dependencies. The adapters support external single-episode mappings, native multi-episode HDF5 and LeRobot v3.
+- The default alignment selects the latest available observations at each command. Nearest-neighbor alignment counts future observations. Provenance preserves original acquisition times through cleaning and selection.
+- Read-back checks cover boundaries, tasks, axis order, units, numeric types, timestamps and image pixels. One-dimensional states and actions accept scalar and legacy single-element list representations.
+- Both Python versions run the two-camera round trip.
 
 ## 1.0.0
 
-- 新增 `vision-prepare`、`grasp-demo`、`vision-train` 和 `vision-eval`，保留早期命令及模型格式。视觉检查点独立存储，仅支持推理和复评。
-- 图像采样同时检查重编码后的 PTS 和上次导出保存的相机源时钟，阻止未来画面进入当前观测。对应回归测试见 `tests/test_vision_data.py`。
-- 增加共享视觉编码器、相机顺序校验、状态查询注意力、视觉 ACT 与条件扩散。双路示教和闭环回放可在自包含 HTML 查看。
-- 新增 MuJoCo 笛卡尔平行夹爪、接触和连续抬升判据、配对场景、Wilson 区间、动作时序集成实验。
-- 这一版的视觉实验使用 LeRobot v3 数据。格式扩展见[路线图](ROADMAP.md)。
+- [Visual policy evaluation](VISION.md) adds `vision-prepare`, `grasp-demo`, `vision-train` and `vision-eval`. Separate visual checkpoints support inference and reevaluation.
+- Camera selection checks both the re-encoded presentation timestamp and the stored source time. Regression coverage appears in `tests/test_vision_data.py`.
+- A shared visual encoder supports ordered camera inputs, attention conditioned on state, visual action chunking and conditional diffusion. Standalone reports include demonstrations and closed-loop playback.
+- The MuJoCo environment introduces a Cartesian parallel gripper, contact and lift criteria, paired scenes, Wilson intervals and temporal ensembling experiments.
 
 ## 0.9.0
 
-- 引入可选 PyTorch 训练依赖，以及 `train`、`benchmark`、`evaluate` 三个命令。支持 MLP、Transformer、ACT 风格 CVAE 与条件扩散四种状态模型。
-- 增加轨迹内窗口、有效动作掩码、三种序列采样方式、配对随机种子、检查点复评及续训。`load_policy` 可加载完整动作块与单步策略。
-- 增加二维到达任务、目标位置偏移实验、固定预算数据对照和 SO-101 保持当前关节指令基线。提供离线交互报告与 JSON、JSONL。
-- 修复加载导出数据时没有复核机器人类型与跨分区相同数值轨迹的问题。见 `tests.test_training.Training.test_identical_stream_or_wrong_robot_after_export_rejected`。
-- 将 CPU 训练、断点续训与复评加入 Python 3.12 的 GitHub Actions 任务。保留不安装 PyTorch 的 3.11 测试路径。
+- [Training and evaluation](TRAINING.md) adds optional PyTorch support with `train`, `benchmark` and `evaluate`. Policies include a multilayer perceptron, Transformer, conditional variational action model and conditional diffusion.
+- Episode windows, validity masks, three replay modes, paired seeds and resumable checkpoints support controlled comparisons. `load_policy` exposes both chunks and single actions.
+- Examples cover planar reaching, shifted goals, fixed data budgets and a joint-state baseline on SO-101. Reports include interactive HTML, JSON and JSON Lines.
+- Dataset loading rechecks the robot type and identical streams across splits. See `tests.test_training.Training.test_identical_stream_or_wrong_robot_after_export_rejected`.
+- Python 3.12 exercises CPU training, resumption and reevaluation. Python 3.11 tests the installation without PyTorch.
 
 ## 0.8.0
 
-- 新增 `curate` 命令、固定尺度的数值近重复分组、同源与采集会话隔离、训练池内去重及六种预算选样方法。
-- 修正首版划分算法优先选择大组导致验证集重复样本偏多的问题。回归用例为 `tests.test_curate_select.Curation.test_groups_do_not_pack_duplicates_into_validation`。
-- 分别生成可独立读取的训练、验证目录。支持数值表与多相机视频，保留原始轨迹和帧的来源映射。
-- 新增可替换的离线模型、动作策略和经验回放，复制时保留配置并清空训练状态。测试覆盖默认设置与自定义嵌套参数。
-- 引入 GitHub Actions、Ruff 和 PR、缺陷反馈模板。v0.7 及更早的 CLI 命令仍可使用。
+- [Subset selection](CURATION.md) adds `curate`, fixed-scale grouping of near duplicates, source and session isolation, training-pool deduplication and six sampling methods.
+- The split algorithm avoids filling the validation set with large duplicate groups. See `tests.test_curate_select.Curation.test_groups_do_not_pack_duplicates_into_validation`.
+- Independent training and validation exports preserve episode and frame provenance for tables and multi-camera recordings.
+- Replaceable models, policies and replay components preserve nested configuration when copied and reset learned state.
+- GitHub Actions, Ruff, pull request templates and bug reports support the contribution workflow. Earlier commands remain available.

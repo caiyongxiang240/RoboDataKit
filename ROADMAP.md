@@ -1,23 +1,15 @@
-# Roadmap · 机器人数据工具箱
+# Roadmap
 
-## 从同一条记录出发
+## From a recorded command to a dataset version
 
-在 [v1.1 的双相机示例](CONVERSION.md)中，一条指令对应一次关节测量和两张照片。无论从 HDF5 还是 LeRobot v3 读取，程序都先还原这几项记录的含义和采集时刻，再核对导出的数值与图像。这样，新格式可以复用同一套时间对齐、来源追踪和往返检查。
+The [two-camera conversion](CONVERSION.md) starts with one decision. A command refers to a measured state and two images, each with its own acquisition time. The [recording adapters](INTEROP.md) preserve that evidence across HDF5, LeRobot, ROS 2 and reinforcement learning datasets, including the observation after the final action.
 
-[v1.2 的跨格式实验](INTEROP.md)把这条记录向两端延伸。ROS 2 录包保留了相机拍摄和消息写入的时刻，强化学习数据集规范 RLDS 还保留了最后一条动作之后的观测。现在可以沿着时间线找回第一条指令的输入，也能单独检查最后一条指令的结果。
+The [annotation workflow](ANNOTATION.md) follows the object through that decision. Two identical command sequences can lead to a stable grasp or a slip. The [paired study](STUDY.md) tests whether correcting timestamps or phase labels changes the outcome when policies train on equal demonstration budgets.
 
-## 知道物体去了哪里以后，怎样检验训练效果？
+Repeating those experiments requires an exact account of the input recordings. [Versioned conversion](INFRASTRUCTURE.md) checkpoints each verified recording, reconstructs an interrupted run and binds the results to an immutable manifest. A change to one field mapping can now be traced to a specific artifact.
 
-[v1.3 的双相机标注实验](ANNOTATION.md)在两段指令相同的视频中找到了方块滑落的证据。视觉语言模型提出任务和阶段，审核者可以修改边界，再比较逐帧标签、边界时间和结果，统计改写比例。
+## Next research question
 
-[v1.4 的配对实验](STUDY.md)让两种策略学习相同数量的示教，再把训练画面推迟两帧、改变闭合标签或调整状态清洗与选样。对每一步都可以从汇总差值追到某次训练、某个位置和一次接触。这样也能发现，覆盖更均匀的训练集未必让策略在固定场景里多抓住一个方块。
+How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.
 
-## 当记录增加到数万条
-
-重复实验需要认出哪些输入真的发生了变化。视觉编码器可以复用同一批图像和指令的训练结果。只要相机配对改变，就要重新提取特征。把这条规则推广到采集、转换和训练，就能明确一次修改后需要重跑哪些步骤。
-
-| 建议版本 | 要回答的问题 | 可验收的结果 |
-|---|---|---|
-| v1.5 数据基础设施 | 大批量转换中断后，怎样保证恢复结果一致？ | 支持分片并行、失败重试、缓存失效和版本清单。在同一台机器上报告每秒处理的轨迹数、峰值内存和恢复耗时 |
-
-[返回中文指南](GUIDE.zh-CN.md) · [版本记录](CHANGELOG.md)
+[Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

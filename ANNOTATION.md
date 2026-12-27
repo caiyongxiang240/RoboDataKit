@@ -1,18 +1,18 @@
-# RoboDataKit v1.3 · 夹爪还在高处，方块去哪了？
+# RoboDataKit v1.3 · The gripper is still raised. Where is the cube?
 
-[上一章](INTEROP.md)把两台相机的画面配给了同一条指令。现在让夹爪执行两次相同的动作。它向右下方靠近橙色方块，合拢两指，抬高 100 毫米，然后停住。两次记录里的位置、指间距离和控制指令逐项相等。只看这些曲线，你会给两次抓取打同样的分。
+The [previous chapter](INTEROP.md) matched two camera images to each command. Now repeat the same motion twice. The gripper moves down and to the right toward an orange cube, closes its fingers, rises 100 millimeters and stops. The position, jaw opening and command traces match exactly. Judging by the curves alone, the grasps appear equally successful.
 
-打开侧视视频，停在第二次抓取的第 34 帧。方块已经回到了桌面。画面下方，模型给这帧写的注释却是 `gripper holds cube`。哪一项证据能帮我们找到它看错的地方？
+Open the side view of the second grasp and pause at frame 34. The cube is back on the table. Below the image, the model has written `gripper holds cube`. Which evidence reveals where its account went wrong?
 
-![第 34 帧审核页。左侧的目标框落在桌面，夹爪仍在上方。右侧可以修改阶段起点。](docs/annotation-review.png)
+![Review at frame 34. The target box lies on the table below the raised gripper. The panel on the right allows the reviewer to edit phase boundaries.](docs/annotation-review.png)
 
-本章用**视觉语言模型**（Vision Language Model，简称 VLM）给画面写描述，再让它指出描述中的物体在哪里。把物体位置、夹爪运动和原始图像放在同一条时间线上，我们就能分别回答三个问题。机器人想做什么？它做到了哪一步？物体最后怎么样了？
+This chapter uses a **vision-language model (VLM)** to describe the recording and then locate the object named in that description. Comparing its object locations, the gripper motion and the original images on one timeline lets us answer three distinct questions. What was the intended task? How far did the gripper progress? What happened to the object?
 
-## 1. 先复现一次分歧
+## 1. Reproduce the disagreement
 
-我们把任务定为“拿起橙色方块，并保持到录像结束”。[示例脚本](examples/make_annotation_demo.py)按给定运动轨迹渲染侧视和斜俯视两路视频。每条轨迹有 40 帧，每秒 10 帧。下文用 F34 表示从零计数的第 34 帧，对应轨迹内的 3.4 秒。两次抓取的编号分别是 0 和 1。
+The task is to pick up the orange cube and retain it until the recording ends. The [example script](examples/make_annotation_demo.py) renders a side view and an oblique overhead view from a scripted trajectory. Episodes 0 and 1 each contain 40 frames at 10 frames per second. The index F34 denotes frame 34, counted from zero, or 3.4 seconds into the episode.
 
-在仓库根目录使用 Python 3.12。下面的命令安装 LeRobot 表格和视频读写依赖，生成数据，再回放随包保存的模型回答。已有本项目环境时可以跳过创建环境的两行。
+From the repository root, use Python 3.12 to install dependencies for LeRobot tables and video, generate the recordings and replay the bundled model responses. If you already have an active project environment, skip the first two lines.
 
 ```bash
 python3.12 -m venv .venv
@@ -25,11 +25,11 @@ robodatakit annotate lab13/robot --episode 0 --fixture --output lab13/ep0
 robodatakit annotate lab13/robot --episode 1 --fixture --output lab13/ep1
 ```
 
-用浏览器打开 `lab13/ep1/review.html`，点击下方的 **F29**，再点 **F34**。左图中青色框的位置变了，夹爪高度没有变。右侧切换到“动作阶段”，就能复现上图。打开 `lab13/ep0/review.html` 做同样的比较，会看见方块一直留在指间。
+Open `lab13/ep1/review.html` in a browser. Select **F29** and then **F34**. The teal box moves while the gripper stays at the same height. Select **Action phases** on the right to reproduce the image above. Repeat the comparison in `lab13/ep0/review.html`. Here the cube remains between the fingers.
 
-`--fixture` 只用于这份双相机示例。它读取[本地模型的实测回答与目标框](robodatakit/annotation_fixture.json)，重新执行选帧、阶段划分、结果判定和页面生成。第 3 节会用同一份视频重新调用模型。两种入口都产生待审核的 `draft.json`。旁边的 `review.html` 内嵌这条轨迹的全部预览画面，可离线逐帧核对。
+The `--fixture` option applies only to this two-camera example. It reads the [recorded local model responses and boxes](robodatakit/annotation_fixture.json), then repeats frame selection, phase segmentation, outcome assessment and report generation. Section 3 covers live inference on the same videos. Both paths produce a provisional `draft.json` and an offline `review.html` containing previews of every frame.
 
-先检查两次运动是否真的一致。后面的 Python 片段都可以在仓库根目录单独运行。
+First verify that both motions are identical. You can run each Python example independently from the repository root.
 
 ```python
 from robodatakit.replay import build_replay
@@ -41,39 +41,39 @@ print(b["axes"])   # ['x_mm', 'z_mm', 'gap_mm']
 print(b["q"][34])  # [0.0, 100.0, 52.0]
 ```
 
-`q` 是实测状态，`u` 是指令。三个状态量依次为水平位置、高度和指间开度，单位为毫米。第二次抓取时，脚本让方块从 F29 开始下滑，在 F34 落回桌面。脚本把起点、终点和阶段参考值放在视频目录外的 `lab13/reference.json`。标注程序只打开 `lab13/robot`，到第 6 节评测时才读参考值。
+The variable `q` holds measured states and `u` holds commands. The three state channels are horizontal position, height and jaw width in millimeters. In the second episode the cube starts slipping at F29 and returns to the table at F34. The script stores the reference boundaries and outcomes outside the recording directory in `lab13/reference.json`. Annotation reads only `lab13/robot`. Section 6 introduces the reference values for evaluation.
 
-## 2. 从 40 帧里选出值得看的 8 帧
+## 2. Select eight informative frames from forty
 
-每个时刻有两张图。若把相机各自变化最大的八张图拼起来，两张同列的图可能相隔几百毫秒。这里先沿用[同步回放](REPLAY.md)的做法，按视频显示时间戳（PTS）取出每条指令对应的各路画面，再以整组画面为单位选帧。
+Each instant has two images. Picking the eight largest changes independently in each view could place images hundreds of milliseconds apart in the same column. Following [synchronized replay](REPLAY.md), we first use each video's presentation timestamps (PTS) to find the views corresponding to one command. Selection then operates on complete groups of views.
 
-例如第二条轨迹的 F34 在轨迹内是 3.4 秒，在共用视频文件里是 7.4 秒。程序保留这两个时刻。遇到断行、缺图、无效或重复使用的显示时间戳时，它会停止，让读者先回到[格式转换](INTEROP.md)检查对齐。这里的播放时钟足以找到画面，研究设备延迟还要查看采集时钟。
+In the second episode, F34 occurs at 3.4 seconds locally and 7.4 seconds in the shared video file. The program retains both times. Gaps, missing images, invalid timestamps or repeated use of the same timestamp stop processing. Check [format conversion and alignment](INTEROP.md) before continuing. Playback times locate images, while device delay requires acquisition times.
 
-### 2.1 看画面变化，也看机械臂运动
+### 2.1 Combine image changes and robot motion
 
-把每张图缩小成 $32 \times 32$ 的红绿蓝三通道缩略图。记相机 $c$ 在帧 $i$ 的缩略图为 $I_{i,c}$。先算它与前一帧的平均绝对像素差，再取各相机中的最大值。这样，一路相机拍到的滑落不会被另一路的静止背景稀释。
+Resize each image to a $32 \times 32$ thumbnail with red, green and blue channels. Let $I_{i,c}$ denote the thumbnail from camera $c$ at frame $i$. Compute its mean absolute pixel difference from the preceding frame and take the maximum across cameras. A static background in one camera then cannot dilute a slip visible in the other.
 
 $$
 d_i=\max_c \operatorname{mean}\left|I_{i,c}-I_{i-1,c}\right|,\qquad
 V_i=\frac{d_i}{\max_j d_j}.
 $$
 
-轨迹中所有图像都静止时，令 $V_i=0$。相减前把像素转成有符号整数，以便正确表示从亮到暗的变化。
+If every image is stationary, set $V_i=0$. Convert pixels to signed integers before subtracting so a change from light to dark retains its sign.
 
-状态和指令的各个通道也有不同量程。把它们合记为 $x$，用每个通道在这段视频中的极差归一化相邻变化，忽略恒定通道。
+State and command channels also have different ranges. Denote their combined values by $x$. Divide each adjacent change by that channel's range within the recording and omit constant channels.
 
 $$
 M_i=\max_k\frac{|x_{i,k}-x_{i-1,k}|}{\max_j x_{j,k}-\min_j x_{j,k}},
 \qquad S_i=\frac{V_i+M_i}{2}.
 $$
 
-首帧没有前驱，两项取零。$S_i$ 只用来在一条轨迹内部排序。光线骤变也可能有很高的分数，因此分数本身不能说明发生了异常。
+Both components are zero for the first frame, which has no predecessor. The combined score $S_i$ ranks frames only within one episode. A sudden lighting change can score highly, so a high score alone cannot establish an anomaly.
 
-### 2.2 给平静的时段留几个位置
+### 2.2 Reserve samples for quiet intervals
 
-[`select_keyframes`](robodatakit/keyframes.py)先保留首尾。给定预算 $K$，最多再给变化峰值 $\lceil(K-2)/2\rceil$ 个位置。按 $S_i$ 从高到低选，只取高于所有相邻变化中位数的帧。每个候选离已选时刻至少要有半个平均采样间隔，即轨迹时长除以 $2(K-1)$。
+[`select_keyframes`](robodatakit/keyframes.py) retains the first and last frames. Given a budget $K$, it allocates at most $\lceil(K-2)/2\rceil$ additional positions to peaks. Candidates must exceed the median adjacent change score. The algorithm considers them in descending order of $S_i$ and requires a minimum separation from selected times equal to the duration divided by $2(K-1)$.
 
-余下的位置逐个填入。每次找出离最近的已选时刻最远的一帧，相同距离优先较早的帧。这与[v0.8 的最远点采样](CURATION.md)用的是同一个准则，这次距离直接用秒来算。预算足够时保留全部帧。
+Fill the remaining positions one at a time. Choose the frame farthest from its closest selected time, breaking ties in favor of the earlier frame. This uses the [farthest-point sampling rule from v0.8](CURATION.md) with distances in seconds. When the budget permits, retain every frame.
 
 ```python
 from robodatakit.keyframes import select_keyframes
@@ -86,21 +86,21 @@ for k in keys:
 assert [k["frame"] for k in keys] == [0, 4, 7, 14, 20, 29, 34, 39]
 ```
 
-| 选取原因 | 帧号 | 在这段录像中能看到什么 |
+| Selection criterion | Frame indices | Evidence in this recording |
 |---|---|---|
-| 起点与终点 | 0、39 | 方块起初和最后的位置 |
-| 变化较大 | 4、7、20 | 夹爪靠近和提起的过程 |
-| 补足时间覆盖 | 14、29、34 | 闭合中的手指、开始滑落的方块和落地后的空夹爪 |
+| Endpoints | 0, 39 | Initial and final cube locations |
+| Large changes | 4, 7, 20 | Approach and lift |
+| Temporal coverage | 14, 29, 34 | Closing fingers, onset of the slip and the empty gripper after the cube lands |
 
-F29 和 F34 的运动分数都是 0。两帧都靠时间覆盖入选。若只把运动幅度大的片段交给模型，恰好会错过解释失败所需的画面。
+Both F29 and F34 have motion scores of zero. Temporal coverage selects both. Sampling only large movements would miss the images needed to explain the failure.
 
-## 3. 让模型回答两个可以独立核对的问题
+## 3. Ask two independently verifiable questions
 
-### 3.1 整段录像在做什么？
+### 3.1 What task does the recording show?
 
-视觉编码器把图像分成小块，提取一组能描述形状、颜色和相对位置的向量。视觉投影层把这些向量映射到语言模型能接收的表示空间。模型在生成下一个词时，可以同时参考图像、帧号、文字问题和已经生成的内容。输入里若没有说明哪些图来自同一时刻，模型就可能把一次切换视角解释为一次运动。
+A visual encoder divides images into patches and extracts vectors describing shape, color and relative location. A projection layer maps these vectors into the language model's representation. Each generated token can depend on images, frame indices, the prompt and preceding tokens. Without explicit grouping by time, the model might interpret a change in viewpoint as motion.
 
-因此，[`request_body`](robodatakit/vlm.py)按时间先后组织输入。每组从帧号和秒数开始，接着逐路给出相机名和图像。最后附上所选时刻的关节状态与轴名。模型看到每帧的状态，原始任务名、轨迹编号和参考答案都留在本地数据表里。
+[`request_body`](robodatakit/vlm.py) therefore presents groups in chronological order. Each group starts with the frame index and time in seconds and pairs every camera name with its image. The request ends with joint readings and axis names for the selected times. The original task name, episode identifier and reference answers remain in local records.
 
 ```python
 from robodatakit.keyframes import select_keyframes
@@ -116,13 +116,13 @@ print(body["response_format"]["json_schema"]["schema"]["required"])
 # ['task', 'target', 'F0', 'F4', 'F7', 'F14', 'F20', 'F29', 'F34', 'F39']
 ```
 
-程序用 JSON Schema 约定回答的结构。`task` 是一句任务描述，`target` 是用于下一步定位的短名称。每个帧号下面有四项。`note` 描述可见线索，`object` 描述物体状态，`phase` 描述夹爪动作，`anomaly` 提出可疑行为。[`observations`](robodatakit/annotation_labels.py)逐一核对键名、枚举和帧号。少一帧、多一帧或同一个键写两遍都会导致本次标注停止。
+A JSON Schema specifies the response. The `task` field contains one sentence and `target` names the object to locate next. Each frame has four fields. The `note` records visible evidence, `object` describes the target state, `phase` describes the gripper motion and `anomaly` flags suspicious behavior. [`observations`](robodatakit/annotation_labels.py) validates keys, allowed values and frame indices. A missing or extra frame or a duplicate key stops annotation.
 
-这套检查可以保证 F34 的回答不会被错配到 F39。至于回答是否符合画面，还需要下一步。
+This check prevents an answer for F34 from being assigned to F39. Determining whether the answer agrees with the image requires a second question.
 
-### 3.2 描述里的物体在哪里？
+### 3.2 Where is the object in the description?
 
-两段录像的第一次推理都给出了 `pick up an orange cube`，目标名是 `orange cube`。第二次抓取的 F34 被写成了下面这样。
+The first inference for both recordings returns `pick up an orange cube` and the target name `orange cube`. For F34 of the second grasp, the response reads as follows.
 
 ```json
 {
@@ -133,7 +133,7 @@ print(body["response_format"]["json_schema"]["schema"]["required"])
 }
 ```
 
-现在把目标名和一张侧视图单独交给同一个模型，只问它方块在哪里。这一次[定位请求](robodatakit/vlm.py)没有带上刚才的阶段判断。模型用一个矩形框回答，四个数字依次表示左、上、右、下。左上角为原点，横纵坐标各自缩放到 0 至 1000。物体不可见时可以返回空值。越界、倒置或非有限的坐标会触发校验错误。
+Give the same model the target name and one side image and ask only where the cube is. The [localization request](robodatakit/vlm.py) omits the earlier phase prediction. The model returns a rectangle in left, top, right, bottom order. The origin is the upper left and both axes run from 0 to 1000. The model may return a null value if the object is invisible. Out-of-bounds, reversed or nonfinite coordinates fail validation.
 
 ```python
 import json
@@ -147,13 +147,13 @@ for ep in (0, 1):
             print(row["frame"], row["object"], row["box"])
 ```
 
-F34 的侧视图里，第二次抓取的框是 `[450, 575, 625, 875]`。它的下沿已接近画面底部。点击“显示模型框”可以检查矩形是否跟着橙色方块。两次提问共用一个模型，框也可能标错，这就是页面保留两路原画面供人逐帧回看的原因。
+At F34 in the second grasp the box is `[450, 575, 625, 875]`. Its lower edge lies near the bottom of the image. Toggle **Show model boxes** to inspect how closely the rectangle tracks the cube. The same model answers both questions and can also misplace the box. The review page retains both original views for inspection.
 
-### 3.3 用本机模型重新跑一遍
+### 3.3 Run the model locally
 
-已经有离线回放的读者可以直接进入第 4 节。想重跑推理时，先准备[本次使用的 llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368)，把解压目录中的 `llama-server` 加到搜索路径。示例采用 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) 的[固定版本权重](https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/tree/ea6a11058182570be6436b9a2e4ee7f7b49f908d)。第一个文件包含语言模型，第二个文件为图像编码和投影提供权重。
+Readers using the bundled responses can proceed to Section 4. To repeat inference, install [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) and put the extracted `llama-server` executable on your path. The example uses [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) with [pinned weights](https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/tree/ea6a11058182570be6436b9a2e4ee7f7b49f908d). The first file contains the language model and the second supplies the image encoder and projection weights.
 
-在第一个终端里下载两个文件并启动服务。模型只监听本机地址，以下命令的端口号要和客户端一致。
+In one terminal, download the two files and start the server. It listens only on the local machine. Use the same port for the client.
 
 ```bash
 mkdir -p lab13/models
@@ -167,7 +167,7 @@ llama-server --host 127.0.0.1 --port 18313 \
   --alias qwen3-vl-2b --ctx-size 12288 --parallel 1
 ```
 
-等服务加载完成，在另一个终端进入同一仓库并激活环境。
+Once the model loads, open a second terminal in the repository and activate the same environment.
 
 ```bash
 source .venv/bin/activate
@@ -179,29 +179,29 @@ for ep in 0 1; do
 done
 ```
 
-每条轨迹发出一次整段请求和八次单图定位请求。`--side-camera` 指定固定的侧视相机，`--axes` 依次指出高度轴和开度轴。下一节解释这两项设置如何影响结果。试验结束后，在运行服务的终端按 Ctrl+C 关闭它。
+Each episode requires one sequence request and eight individual localization requests. The `--side-camera` option identifies the fixed side view. The `--axes` option specifies the height and jaw-width channels in that order. The next section explains how these inputs affect the result. Press Ctrl+C in the server terminal when finished.
 
-[客户端](robodatakit/vlm.py)只连接 `127.0.0.1` 的 `/v1/chat/completions`，不跟随重定向。替换模型时，服务需要支持多图输入、结构化回答和上述坐标约定。若服务离线、回答被截断或结构有误，程序会报错。`backend` 为 `local` 表示实际推理，`fixture` 表示回放。不同权重或运行环境可能给出不同文字和坐标，后续数值都以随包回放为准。
+The [client](robodatakit/vlm.py) connects only to `/v1/chat/completions` at `127.0.0.1` and refuses redirects. An alternative server must support multiple images, structured responses and the same coordinate convention. An unavailable server, truncated answer or invalid response structure raises an error. The `backend` field distinguishes `local` inference from `fixture` replay. Model weights and runtime differences can change the text and coordinates. Subsequent measurements use the bundled responses.
 
-## 4. 从八次观察还原连续动作
+## 4. Reconstruct continuous motion from eight observations
 
-### 4.1 “合拢手指”和“拿住物体”分开标
+### 4.1 Separate the gripper phase from the object state
 
-回看模型对 F34 的回答。`hold` 描述夹爪仍在高处保持姿势，这一项符合画面。`held` 描述方块仍在两指之间，这一项需要纠正。代码把夹爪阶段和物体状态放在不同字段里，正是为了可以单独修改其中一项。
+In the response for F34, `hold` describes the correct gripper posture. The label `held` claims that the cube remains between the fingers. That claim needs correction. Separate fields let a reviewer revise either judgment independently.
 
-| 描述对象 | 可选值 | 对应问题 |
+| Quantity | Allowed values | Question |
 |---|---|---|
-| 夹爪阶段 `phase` | `approach`、`close`、`lift`、`hold`、`release`、`retreat`、`unknown` | 夹爪在靠近、闭合、提起、保持、松开、撤回，还是难以确定？ |
-| 目标状态 `object` | `supported`、`held`、`falling`、`obscured` | 目标在支撑面上、被夹起、正在掉落，还是看不清？ |
+| Gripper `phase` | `approach`, `close`, `lift`, `hold`, `release`, `retreat`, `unknown` | What movement is the gripper performing? |
+| Target `object` | `supported`, `held`, `falling`, `obscured` | Is the object resting on a surface, in the grasp, falling or hidden? |
 
-有明确的高度和开度读数时，可以给模型的阶段判断加一项检查。示例中 `z_mm` 变大代表上升，`gap_mm` 变大代表张开。[`pose_phases`](robodatakit/annotation_labels.py)给每轴设置该轴整段极差的 1% 作为变化阈值，优先判断手指，再判断高度。
+Measured height and opening width provide an additional check on the predicted phase. In this example increasing `z_mm` means upward motion and increasing `gap_mm` means opening. [`pose_phases`](robodatakit/annotation_labels.py) uses 1% of each channel's range as its change threshold and considers jaw motion before height.
 
-1. 开度变化超过阈值时，减小表示闭合，增大表示松开。
-2. 开度稳定、高度变化超过阈值时，上升表示提起，下降表示靠近。
-3. 两轴都稳定，高度超过本段高低点的中值，开度接近最小时，标为保持。
-4. 其余时刻沿用模型判断。省略 `--axes` 时，阶段完全来自模型。
+1. If the change in jaw width exceeds its threshold, a decrease indicates closing and an increase indicates release.
+2. If width is stable and height changes beyond its threshold, upward motion indicates a lift and downward motion an approach.
+3. If both axes are stable, height exceeds the midpoint of its range and the opening is near its minimum, the phase is a hold.
+4. Other instants retain the model prediction. Omitting `--axes` leaves all phases to the model.
 
-使用这组规则的前提是机械臂先从上方靠近，再垂直提起。换成以关节角表示状态的机械臂，应先借助运动学求出末端高度，或省略这组选项。一个关节的正转不一定让末端升高。
+These rules assume a downward approach and a vertical lift. For a robot reporting joint angles, compute end-effector height from its kinematics first or omit these options. A positive joint rotation need not raise the end effector.
 
 ```python
 import json
@@ -215,13 +215,13 @@ hints = pose_phases(data, d["axes"])
 for row in d["observations"]:
     i = row["frame"]
     print(i, row["phase"], hints.get(i, row["phase"]))
-# F14 的模型判断为 hold，开度仍在减小，因此阶段改为 close。
-# F20 的模型判断为 release，开度稳定且高度上升，因此改为 lift。
+# At F14 the model predicts hold, but the narrowing gap gives close.
+# At F20 the model predicts release, but the stable gap and rising height give lift.
 ```
 
-### 4.2 边界落在哪一帧？
+### 4.2 Locate the phase boundary
 
-F7 还在靠近，F14 已经闭合到一半。我们只知道变化发生在这两个时刻之间。为了给每一帧一个初始标签，[`_timeline`](robodatakit/annotation_labels.py)把帧分配给时间上最近的关键帧，再合并相邻的同名阶段。新阶段从严格晚于两个采样时刻中点的第一帧开始，正好相等时归到前一段。
+At F7 the gripper is approaching. At F14 it is already partway through closing. The transition lies somewhere between them. To initialize labels for every frame, [`_timeline`](robodatakit/annotation_labels.py) assigns the nearest keyframe in time and merges adjacent identical phases. A new phase starts at the first frame strictly after the midpoint between samples. A tie belongs to the earlier phase.
 
 ```python
 from bisect import bisect_right
@@ -234,41 +234,41 @@ print(bisect_right(t, (t[7] + t[14]) / 2))  # 11
 print(d["labels"]["phases"])
 ```
 
-| 阶段 | 初稿覆盖的帧，含两端 | 脚本参考 | 起点相差 |
+| Phase | Draft frames, inclusive | Scripted reference | Start error |
 |---|---:|---:|---:|
-| 靠近 | 0–10 | 0–9 | 0 |
-| 闭合 | 11–16 | 10–15 | 晚 1 帧 |
-| 提起 | 17–24 | 16–25 | 晚 1 帧 |
-| 保持 | 25–39 | 26–39 | 早 1 帧 |
+| Approach | 0–10 | 0–9 | 0 |
+| Close | 11–16 | 10–15 | 1 frame late |
+| Lift | 17–24 | 16–25 | 1 frame late |
+| Hold | 25–39 | 26–39 | 1 frame early |
 
-计算使用表里原有的时间戳。F14 和 F20 的中点约为 1.699999988 秒，F17 约为 1.700000048 秒。显示时都舍入成 1.7 秒，比较时 F17 仍落在中点之后。这也是复现边界时要保留原时钟的原因。
+The implementation uses the original timestamps. The midpoint between F14 and F20 is approximately 1.699999988 seconds, while F17 occurs at approximately 1.700000048 seconds. Both display as 1.7 seconds, yet F17 falls strictly after the midpoint. Retaining the source clock preserves this boundary.
 
-## 5. 怎样从方块的位置判断抓取结果？
+## 5. Determine grasp outcome from object position
 
-### 5.1 先选定成功条件
+### 5.1 Define success before assigning labels
 
-上一节可以确定夹爪在保持姿势。现在要判断它保持的东西还在不在。对这次垂直提起实验，假设侧视相机固定，物体起初在桌面上，目标的远近变化较小。令 $b_i$ 为侧视框下沿的纵坐标。图像坐标向下增加，因此向上移动的量是
+The gripper holds its posture. Does it still hold the object? For this vertical lift we assume a fixed side camera, an object initially on the table and little variation in depth. Let $b_i$ denote the vertical coordinate of the lower box edge in the side view. Image coordinates increase downward, so upward displacement is
 
 $$
 h_i=b_0-b_i.
 $$
 
-这个量以画面高度的千分之一为单位。它反映画面位移，换算实际毫米数还需要相机标定和深度。以 F0 的 888 为基线，回放两条轨迹就得到下表。
+Displacement is measured in thousandths of the image height. Converting it to millimeters requires calibration and depth. Using the F0 coordinate of 888 as the baseline yields the following measurements.
 
-| 轨迹 | F29 下沿 / 上移量 | F34 下沿 / 上移量 | F39 下沿 / 上移量 |
+| Episode | F29 lower edge / rise | F34 lower edge / rise | F39 lower edge / rise |
 |---|---|---|---|
 | 0 | 480 / 408 | 480 / 408 | 480 / 408 |
 | 1 | 500 / 388 | 875 / 13 | 875 / 13 |
 
-[`_result`](robodatakit/annotation_labels.py)把上移至少 120 视为明显离开桌面，把距初始高度不超过 60 视为回到桌面附近。中间留出一段不作肯定判断的范围。120 和 60 分别对应图像高度的 12% 和 6%，是这组固定机位实验的参数。部署到新场景时，要用本机位的人工样本检查透视、框抖动和遮挡对阈值的影响。
+[`_result`](robodatakit/annotation_labels.py) treats a rise of at least 120 as clearly elevated and a distance of at most 60 from the initial height as near the table. The intermediate range remains ambiguous. These thresholds correspond to 12% and 6% of the image height for this fixed camera. Before transferring them, check perspective, box jitter and occlusion against manually labeled examples from the new viewpoint.
 
-从最后一帧往前找，直到覆盖至少 0.2 秒的末段。首帧留作基线。示例里 F34 到 F39 覆盖 0.5 秒。如果每隔 0.1 秒就有一个采样，程序会继续向前取，检查窗口内的所有采样点。
+Work backward from the last frame until the final interval covers at least 0.2 seconds. Reserve the first frame for the baseline. Here F34 through F39 span 0.5 seconds. With denser samples every 0.1 seconds the algorithm includes enough preceding points to cover the interval and tests every sample within it.
 
-- **成功**。窗口内目标持续处于高位，模型在这些帧都看见物体被夹住，且未提出异常。夹爪处于提起或保持阶段，最后已经保持，期间没有测得松开。
-- **失败**。一种情况是曾经高位夹持，之后夹爪继续提起或保持，目标却回到桌面附近。另一种情况是从未见到高位，模型在结尾指出空抓，目标仍在桌面附近。
-- **无法确定**。缺少固定侧视图、首帧基线不清楚、末段定位不全、遮挡或观测无法支持上述判断时，保留 `unknown`。
+- **Success** requires a consistently elevated object, a held label and no anomaly at each sampled time in the final window. The gripper must lift or hold, finish in a hold and show no measured release during the window.
+- **Failure** can follow an elevated grasp when the target returns near the table as the gripper continues lifting or holding without a release. A second case occurs when the target never appears elevated, remains near the table and the model identifies a missed grasp at the end with no measured release.
+- **Unknown** covers a missing fixed side view, an unclear initial reference, incomplete final localization, occlusion or any observations insufficient to establish either outcome.
 
-当框和文字有分歧时，可以重算一次来查看每项证据。下面先复现滑落判断，再模拟末帧目标被遮住。两次都只改内存中的副本。
+When the text and boxes disagree, recompute the result to isolate the evidence. The next example reproduces the slip and then simulates an occluded final target. Both changes use in-memory copies.
 
 ```python
 import json
@@ -286,21 +286,21 @@ rows[-1]["box"] = None
 print(propose(task, rows, d["times"], hints)["outcome"])  # unknown
 ```
 
-### 5.2 为什么要把滑落标成一个区间？
+### 5.2 Why mark a slip as an interval?
 
-F29 能看见方块在高处，F34 看见它回到桌面。中间的时刻没有逐帧定位。因此系统提出一个包含两端的候选区间 **F29–F34**，供审核者回放。即使这次恰好对上脚本中的滑落区间，也不能由两个框断言物体在 F29 已经完全脱离夹爪。
+The cube appears elevated at F29 and back on the table at F34. The intervening frames have no individual localization results. The program therefore proposes the inclusive interval **F29–F34** for review. Its agreement with the scripted interval does not establish the precise instant when the cube separated from the fingers.
 
-[`_flags`](robodatakit/annotation_labels.py)还有一条来自模型的异常线索。相邻采样都报告同类异常时，程序把它们合为一个区间。单次命中就保留一个点。模型提出的滑落与位置推断出的滑落相交时，程序避免再加一份相同候选。
+[`_flags`](robodatakit/annotation_labels.py) also gathers anomalies proposed directly by the model. It merges adjacent samples with the same anomaly into an interval and retains isolated hits as points. An existing slip that overlaps a slip inferred from position prevents duplicate proposals.
 
-| 候选 | 回看视频时要找什么 | 常见混淆 |
+| Candidate | Visual evidence to inspect | Possible alternative |
 |---|---|---|
-| `slip` 滑落 | 手指仍闭合，物体相对手指下移 | 主动放置 |
-| `miss` 空抓 | 手指合拢，物体仍留在支撑面 | 接触后尚未抬升 |
-| `collision` 碰撞 | 画面中有意外接触或障碍物位移 | 正常接触目标 |
-| `stall` 受阻 | 机械臂动作受阻，结合指令检查 | 任务要求的静止等待 |
-| `other` 其他 | 保留模型指出的可见异常及理由 | 视角切换或遮挡 |
+| `slip` | The target moves down relative to closed fingers | Intentional placement |
+| `miss` | The fingers close while the target remains on its support | Contact before lifting |
+| `collision` | Unexpected contact or movement of an obstacle | Intended contact with the target |
+| `stall` | The arm appears obstructed despite a movement command | A deliberate pause |
+| `other` | Another visible anomaly identified in the model's explanation | A change of view or occlusion |
 
-如果在 F29 和 F34 之间主动张开过手指，方块回到桌面就有另一种解释。提供开度轴时，程序会逐帧检查两次定位之间的开度变化。可以在完整的观察序列上插入一次松开，验证规则是否会撤回滑落判断。
+Opening the fingers between F29 and F34 would offer another explanation for the cube's return to the table. When jaw width is available, the program checks every intermediate frame for a release. Introduce a release in the full observation sequence to verify that the rule withdraws the slip judgment.
 
 ```python
 import json
@@ -315,20 +315,20 @@ result = propose(d["labels"]["task"], d["observations"], d["times"], hints)
 assert result["outcome"] == "unknown" and result["anomalies"] == []
 ```
 
-这个反例也说明了任务目标的重要性。若任务本来就是把积木放入盒子，末帧空手完全可能符合预期。要判断放置成功，还需定义容器区域并核对物体落点。下面先把提起实验的证据交给审核者。
+This counterexample also illustrates why the task matters. If the goal is to place a brick in a box, ending with an empty gripper may be correct. Assessing placement requires a defined container region and a check of the landing point. For now, review the evidence for the vertical lift.
 
-## 6. 让人修正初稿，再量化修正了多少
+## 6. Review the draft and measure the corrections
 
-### 6.1 完成一次审核
+### 6.1 Complete a review
 
-打开 `lab13/ep1/review.html`。页面沿用[v0.4 的同步回放和来源校验](REVIEW.md)，本章一次审核整条轨迹的语义标签。可按空格播放或暂停，用左右键逐帧移动。
+Open `lab13/ep1/review.html`. The page uses [synchronized replay and provenance checks from v0.4](REVIEW.md) to support a review of the semantic labels for one episode. Press Space to play or pause and use the arrow keys to move one frame at a time.
 
-1. 在“任务与结果”中读任务描述。结合实验目标，可以把描述改成“拿起橙色方块，保持到录像结束”。核对结果、证据帧和依据。遇到模型未选中的关键瞬间，可以把当前帧补为证据。
-2. 点击“滑落 F29–34”，检查 F29 到 F34 的侧视图和斜俯视图。在“异常行为”中可以增删候选或调整区间。缩略图下的原始判断会保留，便于对照。
-3. 打开“动作阶段”。展开“核对当前帧的关节读数与指令”，比较 F9 与 F10 的开度、F15 与 F16 的高度、F25 与 F26 的运动。把闭合、提起、保持的起始帧依次改成 **10、16、26**，每次按回车确认。
-4. 填写审核人或代号，在备注里说明改动依据。选择“确认修改”，再点“导出 JSON”。将下载文件保存为 `lab13/review.json`。要继续工作，可以在同一份页面内重新导入它。关闭页面前请先导出。
+1. Read **Task and outcome**. A more precise description is "Pick up the orange cube and hold it until the recording ends." Check the outcome, evidence frames and rationale. Add the current frame as evidence if the model omitted an important instant.
+2. Select the slip at F29–F34. Compare the side and overhead views throughout the interval. Under **Anomalies**, adjust the interval or add and remove candidates. The thumbnails retain the original judgments for comparison.
+3. Open **Action phases** and expand **Compare measured states and commands at this frame**. Compare jaw width at F9 and F10, height at F15 and F16, and motion at F25 and F26. Change the starts of closing, lifting and holding to **10, 16 and 26** respectively. Press Enter after each edit.
+4. Enter the reviewer's name or identifier and explain the edits in the notes. Choose **Approve edits**, then **Export JSON**. Save the download as `lab13/review.json`. Import it into the same page to continue later. Export before closing the page.
 
-如果初稿完全正确，选择“接受原稿”。如果整段被遮挡，缺少可信判断，可以说明原因并“拒绝原稿”。“结果无法确定”与“拒绝原稿”含义不同。前者仍可以保留准确的动作阶段，后者不会输出可用标签。
+Choose **Accept draft** when the original labels are correct. If the entire recording is obscured, explain why and choose **Reject draft**. An unknown outcome can coexist with accurate phase labels. Rejecting the draft excludes all labels from the final output.
 
 ```bash
 robodatakit finalize-annotation lab13/robot \
@@ -337,13 +337,13 @@ robodatakit finalize-annotation lab13/robot \
 robodatakit annotation-stats lab13/final.json
 ```
 
-[`finalize`](robodatakit/annotation.py)核对初稿内容摘要、审核文件中的初稿编号、原视频与状态序列、相机时间和已有的来源帧映射。程序会拒绝把另一段视频的审核记录套到当前轨迹上，也会拒绝将改过的标签标成“接受原稿”。审核通过时，`final.json` 保留人审标签、来源、审核人、备注和比较结果。拒绝时 `labels` 与 `comparison` 都为空。
+[`finalize`](robodatakit/annotation.py) checks the draft digest and identifier, original video and state sequence, camera timing and any existing source-frame mapping. It rejects reviews for a different recording and edited labels marked as accepted without changes. For accepted or edited drafts, `final.json` stores the reviewed labels, provenance, reviewer, notes and comparison. Rejection produces null `labels` and `comparison`.
 
-原始示教和 `draft.json` 保持不变。这里的异常是行为候选，不能直接交给[v0.5 的裁剪命令](CLEAN.md)。一次滑落也可能正是学习失败恢复所需要的样本。
+The original demonstration and `draft.json` remain unchanged. These behavioral candidates cannot directly drive the [v0.5 trimming command](CLEAN.md). A slip may be valuable training material for a recovery policy.
 
-### 6.2 三处各差一帧，总共影响多大？
+### 6.2 Measure the effect of three one-frame errors
 
-下面直接与脚本参考对比。没有运行浏览器审核也能复现实验。这里比较的是含可选状态修正和时间插值的完整初稿，单独的模型输出留在 `observations` 中。
+Compare the draft with the scripted reference directly. This test works without a browser review. It evaluates the complete draft including optional state corrections and temporal interpolation. The original model responses remain available under `observations`.
 
 ```python
 import json
@@ -361,33 +361,33 @@ for ref in reference["episodes"]:
     assert abs(result["boundary_mae_s"] - 0.1) < 1e-6
 ```
 
-[`compare_labels`](robodatakit/annotation_metrics.py)先把每个阶段展开成逐帧标签。两段各有 37 帧与脚本一致，合计 **74/80，阶段准确率为 92.5%**。错开的三帧是 F10、F16 和 F25。两个抓取结果也分别与脚本一致。这组数据专门用来检查管线，两条示教共享同一条运动轨迹，不能据此估计真实机器人上的成功判定准确率。
+[`compare_labels`](robodatakit/annotation_metrics.py) first expands phases to individual frames. Each episode matches the script on 37 frames, giving **74/80 correct phase labels, or 92.5%**. The disagreements occur at F10, F16 and F25. Both grasp outcomes match the script. The two episodes share the same motion and serve as a pipeline check. Estimating physical grasp classification accuracy would require independent real recordings.
 
-边界误差需要先明确比较的是哪一次转变。例如重复尝试抓取时，可能出现两次“靠近 → 闭合”。[`_align`](robodatakit/annotation_metrics.py)用动态规划按顺序一对一匹配方向相同的转变。每次可以跳过一侧的边界，也可以配对。先让配对数量最多，再让总时间差最小。设匹配集合为 $P$，边界时间平均绝对误差为
+A boundary comparison must identify which transition to match. For example, a retry can produce two approach-to-close transitions. [`_align`](robodatakit/annotation_metrics.py) uses dynamic programming to match transitions of the same direction one to one in temporal order. Each step can skip either boundary or match the pair. The objective first maximizes the number of matches and then minimizes total timing error. For matched pairs $P$, the mean absolute boundary error is
 
 $$
 \operatorname{MAE}=\frac{1}{|P|}\sum_{(i,j)\in P}|t_i^{\mathrm{draft}}-t_j^{\mathrm{ref}}|.
 $$
 
-三处各差约 0.1 秒，平均也约为 **0.1 秒**。多余和漏掉的转变分别记入 `extra` 和 `missed`，没有配对时误差为 `null`。因此一份漏掉全部阶段的初稿不会获得零误差。
+Each boundary differs by about 0.1 seconds, so the mean is also **0.1 seconds**. Unmatched transitions count as `extra` or `missed`. With no matched boundaries, the error is `null`. A draft missing all phases therefore cannot receive a perfect timing score.
 
-`annotation-stats` 可以接收多个定稿文件。它把修改过的份数除以全部审核决定数，得到 `edit_fraction`。如果只导入刚才修改过的这一份，改写比例就是 1。逐帧一致率按帧数汇总，边界误差按配对数汇总，结果一致率按有定稿标签的轨迹数汇总。拒绝的轨迹只进入审核计数。审核者看过模型初稿，所以这里报告的是人机一致程度。要独立评估模型，可让另一位标注者先在看不到初稿的条件下制作参考。
+`annotation-stats` accepts multiple finalized files. It divides the number of edited reviews by all review decisions to obtain `edit_fraction`. With only the edited example above, this fraction is 1. Frame agreement weights frames equally, boundary error weights matched transitions equally and outcome agreement weights episodes with final labels equally. Rejections contribute only to review counts. Since reviewers see the draft, these metrics describe agreement with the reviewer. Independent assessment requires a reference prepared without seeing model predictions.
 
-## 7. 回到 SO-101 的第 126 帧
+## 7. Return to frame 126 of the SO-101 recording
 
-[中文指南](GUIDE.zh-CN.md)开头，SO-101 机械臂在第 126 帧触发了两条运动告警。现在可以比较它附近的原始画面和模型解释。先按指南下载[固定版本的公开示教](reference/SO101-NOTICE.md)，并按第 3 节启动本机服务。已有 `so101-full` 时直接复用。
+The [guide](GUIDE.md) opens with two motion alerts at frame 126 of an SO-101 demonstration. Compare the images surrounding that frame with the model's description. Follow the guide to download the [pinned public recording](reference/SO101-NOTICE.md), or reuse `so101-full`, and start the local server from Section 3.
 
 ```bash
 robodatakit annotate so101-full --episode 1 --model qwen3-vl-2b \
   --port 18313 --output lab13/so101
 ```
 
-这次保留两路视频。数据记录了关节角，任务要求把积木放进盒子。因此这里省略专用于垂直抓持实验的轴名和侧视高度判据，保留任务与阶段建议，并把抓稳结果留作 `unknown`。
+Retain both videos. The source records joint angles and the objective is to place a brick in a box. Omit the height and opening axes and the fixed side-view test specific to vertical lifts. Retain the proposed task and phases and leave the grasp outcome `unknown`.
 
-实测从 266 帧选出了 F0、F49、F97、F145、F177、F209、F237 和 F265。模型生成了 `pick up a red block`。打开 `lab13/so101/review.html`，在 F97 与 F145 之间逐帧移到 **F126**。从俯视图可以看到手指已经靠近积木，到了 F145，侧视图能看到积木离开了桌面。再看最后一帧，积木已经出现在透明盒里。
+The run selected F0, F49, F97, F145, F177, F209, F237 and F265 from 266 frames. The model generated `pick up a red block`. Open `lab13/so101/review.html` and step from F97 toward F145 until **F126**. The overhead view shows the fingers near the brick. By F145 the side view shows the brick above the table. In the last frame it is inside a transparent box.
 
-原始任务表写的是 `pink lego brick into the transparent box`。模型提到了拿起积木，却漏掉了放入透明盒的目标，颜色描述也有出入。审核时应补上放置目标，检查最后的落点，并把接触附近的画面补为证据。仅凭夹爪减速或模型写出的“提起”，都无法定位第一次物理接触。
+The source task table specifies `pink lego brick into the transparent box`. The model identifies the pickup but omits the destination and describes a different color. Restore the placement goal, check the landing point and add evidence near contact. Neither deceleration nor the word "lift" identifies the first instant of physical contact.
 
-回看开头的两次抓取，F34 的夹爪姿势相同，方块位置却不同。保留画面、时间和每项判断的来源，让人能指出具体是哪一项出了错。现在把闭合标签向后移四帧，让模型多看几次抬升、少看几次闭合。用同样数量的示教训练，夹爪还能抓得一样稳吗？
+At F34 in the opening pair of grasps the gripper pose is identical and the cube positions differ. Keeping images, timestamps and the source of each judgment makes the discrepancy traceable. Suppose a label moves closing four frames later, so the policy practices more lifts and fewer closures. With the same number of demonstrations, will it still grasp as reliably?
 
-[中文指南](GUIDE.zh-CN.md) · [上一章的跨格式转换](INTEROP.md) · [下一章的配对抓取实验](STUDY.md)
+[Guide](GUIDE.md) · [Cross-format conversion](INTEROP.md) · [Paired grasp experiments](STUDY.md)

@@ -1,12 +1,12 @@
-# RoboDataKit v0.4 · 异常定位与人工审核
+# RoboDataKit v0.4 · Locating and reviewing motion anomalies
 
-[上一节的回放](REPLAY.md)里，SO-101 机械臂的夹爪正在闭合。播放到第 126 帧，夹爪速度低于设定的下限，加速度却高于上限。两条告警落在同一幅画面上。假如审核人已经确认闭合速度正常，还想回看接触瞬间的减速过程，应该怎样保存这两个判断？
+At frame 126 in the [SO-101 replay](REPLAY.md), the gripper is closing. Its velocity falls below the negative limit while its acceleration exceeds the positive limit. Suppose a reviewer considers the closing speed normal but wants to inspect the deceleration near contact. How can the reviewer record both judgments against the same image?
 
-RoboDataKit 把每次规则命中称为一个**事件**。速度和加速度各产生一个事件，即使它们出现在同一帧。播放游标决定当前显示的画面，选中的事件决定这次审核的对象，审核记录保存对该事件的判断。这样，审核人可以前后拖动视频，随时补充原来那条事件的备注。
+RoboDataKit treats each rule occurrence as an **event**. Velocity and acceleration produce separate events even when they share a frame. The playback cursor determines which image is visible. The selected event determines which judgment and notes the reviewer edits. This separation lets the reviewer inspect surrounding footage without losing the original selection.
 
-## 1. 在同一帧上分别审核两条告警
+## 1. Review two warnings at one frame
 
-先用两路带帧号的合成视频做一次实验。位置和指令都有已知的变化，适合核对事件的数量和落点。以下命令在仓库根目录运行，适用于 macOS 和 Linux。输出请使用新路径。
+Start with two synthetic videos that display frame numbers. Known changes in position and commands provide a check on event counts and locations. Run these commands from the repository root on macOS or Linux with new output paths.
 
 ```bash
 python3 -m venv .venv
@@ -16,50 +16,50 @@ python examples/make_review_demo.py review-data
 python -m robodatakit review review-data --episode 1 --trajectory examples/review_demo.json --output review.html
 ```
 
-打开 `review.html`，在右侧列表选中第 6 帧的速度告警。下文用 F6 表示这条轨迹中编号为 6 的帧，编号从 0 开始。
+Open `review.html` and select the speed warning at frame 6 in the event list. In this chapter, F6 denotes frame 6 within the episode. Numbering starts at zero.
 
-| 轨迹 1 的位置 | 规则 | 测量值与配置 | 验收目的 |
+| Location in episode 1 | Rule | Measurement and limit | Expected behavior |
 |---|---|---|---|
-| F2、F9、F12 | 动作突跳 | Y 轴分别为 +0.8、−0.8、+0.8，绝对上限 0.5 | 同一规则不同帧分开审核 |
-| F5、F6 | 加速度超限 | X 轴约 +60、−60，绝对上限 25 | 加速度归中间帧 |
-| F6 | 速度超限 | X 轴约 7，绝对上限 4 | 同帧不同规则各自保留 |
-| F14–19 | 静止片段 | 共 0.5 秒，位置范围为 0 | 文件最后一个片段也要结算 |
+| F2, F9, F12 | Command jump | Y changes by +0.8, −0.8 and +0.8, with a magnitude limit of 0.5 | Separate events for different frames |
+| F5, F6 | Acceleration | X reaches about +60 and −60, with a magnitude limit of 25 | Each result appears on the middle frame |
+| F6 | Speed | X reaches about 7, with a magnitude limit of 4 | Two rules remain distinct at one frame |
+| F14–19 | Stationary segment | Zero position range for 0.5 s | The final segment closes at the end of the file |
 
-表中共 7 个自动检测事件。把 F6 的速度标为“误报”，再选择 F6 的加速度。画面仍是同一帧，加速度事件却保留“待审核”状态。点击“回放前后”可以查看事件前后各 0.5 秒的画面，点击“定位”就能回到事件所在帧。
+These rows describe seven automatic events. Mark the speed warning at F6 as **Dismissed**, then select the acceleration warning at F6. The image stays in place, but the acceleration event remains **Pending**. Select **Preview** to replay half a second on either side, then **Go to event** to return to its start.
 
-如果画面里还有一段值得复查的动作，可以手动补标。选定关节，拖到 F3，点击“标记区间”，再拖到 F8，点击“结束区间”。添加备注后把审核记录导出为结构化文本文件（JSON 格式）。用另一个浏览器打开同一回放，导入该文件，应能恢复 7 个自动事件和 1 个手动区间。
+To add an observation, select a joint, choose **+ Mark range** at F3 and **End range from F3** at F8. Enter a note and export the review as a JSON file. Open the same replay in another browser and import the file. The restored review should contain seven automatic events and one manual interval.
 
-### 打开第 126 帧的实拍画面
+### Inspect the recorded grasp at F126
 
-已有 [SO-101 双相机数据](reference/SO101-NOTICE.md)时直接运行第二行。打开 `robot-review.html` 后选择夹爪位置 `gripper.pos`，定位到 F126。
+If the [SO-101 two-camera dataset](reference/SO101-NOTICE.md) is available, run only the second command. Open `robot-review.html`, select `gripper.pos` and seek to F126.
 
 ```bash
 sh examples/fetch_so101.sh so101-full --video
 python -m robodatakit review so101-full --episode 1 --trajectory examples/so101_review.json --width 512 --output robot-review.html
 ```
 
-[固定版本的 SO-101 抓取记录](https://huggingface.co/datasets/lerobot/svla_so101_pickplace/tree/f641879e22172be7e8161d5e6c1503c2d2feb657)包含约 85.7 MB 的双路视频。按[演示配置](examples/so101_review.json)扫描轨迹 1 的 266 行数值，得到 14 个候选事件，其中两段是持续静止。阈值按记录中的原始单位设置，用来筛查需要回看的时刻。第 7 节将结合画面解释开头的两条读数。
+The [pinned recording](https://huggingface.co/datasets/lerobot/svla_so101_pickplace/tree/f641879e22172be7e8161d5e6c1503c2d2feb657) contains approximately 85.7 MB of video. The [example configuration](examples/so101_review.json) identifies 14 candidate events in the 266 rows of episode 1, including two stationary segments. Its thresholds use the original recording units. Section 7 returns to the two readings at F126.
 
-## 2. 从一次扫描得到可审核的事件
+## 2. Turn a scan into a review
 
-[轨迹检测](TRAJECTORY.md)已经能识别速度、加速度、指令突跳和持续静止。审核还要保留每次命中的原始证据，把它定位到画面，并允许审核人带着结论重新打开同一份记录。
+The [trajectory detector](TRAJECTORY.md) already identifies speed, acceleration, abrupt commands and sustained pauses. A reviewer also needs the evidence for every occurrence, a link to the footage and a way to reopen previous decisions.
 
-| 环节 | 实现 | 输出 |
+| Stage | Implementation | Result |
 |---|---|---|
-| 指定检测条件 | `cli.py` 的 `review` 子命令 | 阈值配置和相机匹配参数 |
-| 生成曲线与告警 | [`replay.py`](robodatakit/replay.py) 的 `_traces` | 完整轨迹读数和全部命中记录 |
-| 对齐画面 | `_camera`、`_attach_review` | 各路画面、匹配时刻和原始视频分片的内容标识 |
-| 组织事件 | [`review.py`](robodatakit/review.py) 的 `prepare_review` | 校验后的帧范围、测量值和事件标识 |
-| 联动回放 | [`player.html`](robodatakit/player.html)、[`review.js`](robodatakit/review.js) | 共用游标、图上标记、队列、跳转和补标 |
-| 保存判断 | [`review_store.js`](robodatakit/review_store.js) 的 `ReviewBook` | 可导出和恢复的审核快照 |
+| Configure detection | `review` in `cli.py` | Thresholds and camera matching parameters |
+| Collect traces and warnings | `_traces` in [`replay.py`](robodatakit/replay.py) | All measurements and rule occurrences |
+| Align images | `_camera`, `_attach_review` | Images, matched times and fingerprints of source video shards |
+| Create events | `prepare_review` in [`review.py`](robodatakit/review.py) | Validated frame ranges, measurements and identifiers |
+| Coordinate playback | [`player.html`](robodatakit/player.html), [`review.js`](robodatakit/review.js) | Shared cursor, plot markers, event list, navigation and manual annotations |
+| Save decisions | `ReviewBook` in [`review_store.js`](robodatakit/review_store.js) | Portable review snapshots |
 
-`review.html` 与 `review.css` 定义侧栏及控件。命令行用 `review` 启用审核，Python 调用 `build_replay` 时传入 `review_config` 即可。若基础数据存在结构错误，先用 `check` 定位问题，再回放相应轨迹。
+`review.html` and `review.css` define the sidebar and controls. Use the `review` command or pass `review_config` to `build_replay` in Python. Resolve structural data errors with `check` before reviewing the affected episode.
 
-## 3. 如何给每个事件分配稳定的标识
+## 3. Give each event a stable identity
 
-### 3.1 一个检测器，两个数据出口
+### Collect measurements and warnings separately
 
-`check` 的汇总报告只为每条规则保留前 10 个定位示例。审核必须覆盖第 11 次及以后的命中。因此 `_traces` 在扫描时直接接收 `TrajectoryMonitor` 发出的两类数据。下面的两个回调分别收集命中记录和画曲线所需的完整测量值。
+The `check` summary retains only the first ten examples per rule. Review requires every occurrence. During scanning, `_traces` receives two streams from `TrajectoryMonitor` through the following callbacks.
 
 ```python
 flags = []
@@ -77,11 +77,11 @@ def collect(rule, sample, value):
         du[slot] = value.tolist()
 ```
 
-`collect` 把带正负号的速度 `v`、加速度 `a` 和相邻指令差 `du` 写到对应的数组位置。速度标在区间右端，加速度标在中间帧，指令差按步计算。`flag` 只保存命中规则的事件。读到文件末尾还要调用 `motion.reset()`，让 `IdleWindow.close()` 结算一直延续到末帧的静止区间。
+`collect` stores signed velocity `v`, acceleration `a` and command difference `du` at their assigned positions. Velocity belongs to the right endpoint, acceleration to the middle frame and command changes to individual steps. `flag` records only threshold violations. At the end of the file, `motion.reset()` calls `IdleWindow.close()` to finalize any stationary segment that reaches the final frame.
 
-### 3.2 帧号、数组位置和时间戳
+### Map frame numbers to array positions and times
 
-设原始帧号为 `[0, 1, 2, 4, 5]`。第 4 帧落在数组下标 3。若直接访问 `images[4]`，将看到第 5 帧。`review.py` 先把帧号映射到数组位置。下面的 `flag` 表示从 `flags` 取出的一条记录。
+For source frames `[0, 1, 2, 4, 5]`, frame 4 occupies position 3. Reading `images[4]` would show frame 5. The following excerpt maps a record from `flags` to the correct positions.
 
 ```python
 slots = {frame: i for i, frame in enumerate(data["frames"])}
@@ -91,52 +91,52 @@ start_s = data["times"][left]
 end_s = data["times"][right]
 ```
 
-单帧事件的左右端点相同。持续事件用闭区间，`F14–19` 包含第 14 和第 19 帧。原始帧号用于展示和导出，slot 是访问图像和曲线数组的下标，时间戳用于计算屏幕坐标。`review.py` 还会验证清单一致性，拒绝倒序端点或跨缺帧的自动静止区间。
+A point event has identical endpoints. Intervals include both endpoints, so F14–19 includes F14 and F19. Source frame numbers identify records in the interface and export. Array positions index images and traces. Timestamps locate markers on screen. `review.py` also checks manifest consistency and rejects reversed endpoints and automatic stationary intervals spanning missing frames.
 
-### 3.3 同一帧上的两个事件如何区分
+### Distinguish two rules at the same frame
 
-添加手动标记或筛掉已审核项都会改变列表序号。单用帧号又无法区分 F6 的速度和加速度。程序给一次检测分配批次标识 `run_id`，再与轨迹号、起止帧和规则名组合，得到自动事件的唯一标识 `event_id`。
+Manual annotations and filters change list positions. A frame number alone cannot distinguish velocity from acceleration. The detector combines the run identifier `run_id` with the episode, endpoints and rule to form a unique automatic event identifier.
 
 ```python
 event_id = f"{run_id}:{episode}:{frame}:{end_frame}:{rule}"
 ```
 
-`run_id` 取决于规则版本、阈值、数值、时间戳、通道名、相机来源和时间对齐结果。移动文件、调整预览图宽度或改变相机排列时，批次标识保持不变。更换相机子集、修改阈值、替换视频分片或变更数值时，标识随之改变。导入时比对批次，能防止把旧结论套到另一份数据上。
+`run_id` depends on the rule version, thresholds, measurements, timestamps, channel names, camera sources and alignment. Relocating files, resizing previews or reordering cameras preserves it. Changing the camera subset, thresholds, source video content or numeric data changes the identifier. Import checks prevent applying an old decision to different evidence.
 
-若同一帧的多个轴同时触发同一规则，`prepare_review` 按轴号顺序保存 `axes`、`axis_names`、`values` 和 `limits`，审核人对这个事件作一次判断。连续多帧的命中仍逐帧保留。同一帧上的速度和加速度则由规则名区分。
+When multiple axes trigger one rule on one frame, `prepare_review` stores `axes`, `axis_names`, `values` and `limits` in axis order. The reviewer makes one decision for that event. Consecutive frames remain distinct, as do different rules at the same frame.
 
-## 4. 如何把事件投影到视频、图表和时间轴
+## 4. Show each event on video, traces and timeline
 
-画面、曲线和标签共用同一个数组下标。播放器等各路相机解码完成后，再一起更新画面、游标和标签。快速跳转时，播放器用递增的请求编号 `ticket` 丢弃过时结果。
+Images, traces and labels share one array position. The player waits for all cameras to decode before updating them together. An increasing request number, `ticket`, excludes stale results during rapid navigation.
 
-### 4.1 视频上的文字标签
+### Label the video
 
 ```javascript
 const active = events.filter(e => e.slot <= i && i <= e.end_slot)
 ```
 
-当前下标 `i` 落在某个事件的起止范围内时，视频上就显示它的规则和审核状态。F6 可以同时显示两种标签。标签描述动作发生的时间和通道，若要在图像上圈出夹爪的位置，还需要图像坐标。
+An event's rule and status appear while position `i` lies within its endpoints. F6 can display both labels. These identify the time and channel of the event. Drawing a box around the gripper would additionally require image coordinates.
 
-### 4.2 曲线上的菱形与区间
+### Mark points and intervals on the plots
 
-横轴统一使用轨迹原始时间，纵轴由当前曲线的量纲和范围决定。
+Each plot uses the original episode time on the horizontal axis and the selected measurement's range on the vertical axis.
 
 ```javascript
 const x = left + (t - first) / (last - first) * (right - left)
 const y = bottom - (value - low) / (high - low) * height
 ```
 
-位置曲线 `q` 用色带标出静止区间。速度、加速度和指令突跳分别在 `v`、`a`、`du` 上用菱形标出命中值。测量值保留方向，阈值按绝对值比较，图中用虚线标出可见的正负上限。选择事件时，四张图同时突出对应时刻，菱形只出现在命中规则对应的通道上。
+A shaded band marks a stationary segment on the position trace `q`. Diamonds mark signed values on `v`, `a` and `du` for speed, acceleration and command jumps respectively. Dashed lines show the positive and negative magnitude limits when visible. Selecting an event highlights its time on all four plots, with a diamond only on the affected channel and trace.
 
-状态和指令可能有不同的维度或通道名。指令变化曲线有独立的选轴框。只有两组通道能按名称唯一匹配时，页面才联动切换，避免仅凭相同的数组下标把两个不同的关节配到一起。
+State and command vectors can differ in length or channel names. The command plot has its own axis selector. The page links selectors only when names match uniquely, avoiding accidental associations between unrelated axes with identical indices.
 
-### 4.3 单独的事件轨道
+### Separate events on the timeline
 
-时间轴为每条规则提供独立的横行。菱形代表单帧，色带代表区间。审核只改变判定状态，保留原始规则。紧挨的候选可能在屏幕上重叠，指针按最近时间选择，右侧列表保留每个候选作为精确入口。
+Each rule has its own row, with diamonds for point events and bands for intervals. A decision updates the status and preserves the original rule. Close markers can overlap on screen. The pointer selects the nearest time, while the list provides direct access to every event.
 
-## 5. 回看相邻画面时，备注写到哪里
+## 5. Keep notes attached while replaying adjacent frames
 
-`review.js` 的 `selectEvent(e)` 先暂停播放，选择命中轴，更新右侧详情，再调用 `seek(e.slot)`。同一套逻辑被列表、曲线菱形和时间轴调用。回放前后 0.5 秒时使用原始采集秒数，而非固定帧数。
+`selectEvent(e)` pauses playback, selects the affected axis, updates the details panel and calls `seek(e.slot)`. The list, plot diamonds and timeline all use this function. The surrounding replay window uses half a second of acquisition time on either side of the event.
 
 ```javascript
 const s = nearest(selected.start_s - 0.5)
@@ -145,26 +145,28 @@ clipEnd = nearest(selected.end_s + 0.5)
 if (clipEnd !== s) toggle()
 ```
 
-`nearest` 将起止点限制在可播放范围内。以 F6 的加速度为例，回放经过 F9 时，视频上的标签会变成 F9 的指令突跳。右侧详情仍显示 F6 的加速度，此时输入的备注也归入 F6 的加速度事件。点击“定位”即可回到右侧标题对应的画面。
+`nearest` confines both endpoints to the available recording. Select acceleration at F6 and let the replay reach F9. The video now labels the command jump at F9, while the details panel still shows acceleration at F6. A note entered here belongs to the F6 acceleration event. Select **Go to event** to return to that frame.
 
-## 6. 保存审核结论并在另一台机器上恢复
+## 6. Restore a review on another machine
 
-| 内部值 | 状态 | 计入已判定 |
+| Stored value | Status | Resolved |
 |---|---|---|
-| pending | 待审核 | 否 |
-| confirmed | 确认异常 | 是 |
-| dismissed | 误报 | 是 |
-| uncertain | 存疑 | 否 |
+| `pending` | Pending | No |
+| `confirmed` | Confirmed anomaly | Yes |
+| `dismissed` | Dismissed | Yes |
+| `uncertain` | Uncertain | No |
 
-“下一待审”只寻找 pending。要查看证据不足的项目，切换到“存疑”筛选。结论可更改或重置，重置保留备注。单帧和区间补标使用当前状态通道。区间以第一次点击时选定的通道为准，反向标记时自动整理端点。同一状态轴的同一手工区间只保存一条记录。删除手工标记需要确认，自动候选不能删除。
+Navigation to the next pending event skips uncertain events. Filter by **Uncertain** to revisit cases with insufficient evidence. Resetting a decision preserves its notes.
 
-`ReviewBook` 分别保存原始检测项、手工标记和每个事件标识对应的最新结论。每次修改状态或输入备注都会更新本地缓存。浏览器对[本地文件存储](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)的支持有差异。若缓存受限，页面会提示当前记录仅在本页有效。**换浏览器或交给另一位审核人前，请先导出 JSON 快照。**
+Manual points use the current state axis. An interval retains the axis selected at its start and sorts its endpoints when marked in reverse. The same manual interval on a given state axis is stored once. Deleting a manual annotation requires confirmation. Automatic candidates remain in the record.
 
-导出的 JSON 文件用 `schema` 标明格式版本，`run_id`、`episode` 和 `config` 记录批次、轨迹号和配置，`exported_at` 记录导出时间。`events` 数组中每个事件都有 `review` 字段，包含判定 `status`、备注 `note` 与修改时间 `updated_at`。未编辑时，修改时间为 `null`。文件保留测量值、阈值和备注，画面仍在回放文件中。
+`ReviewBook` stores the original detections, manual annotations and the latest judgment per event identifier. Edits update a local cache. Browsers differ in their support for [local storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) on local files. When storage is restricted, the page warns that edits persist only in the current session. **Export a JSON snapshot before switching browsers or reviewers.**
 
-导入时，程序先建立临时 `ReviewBook`，核对版本、批次、轨迹、自动事件标识、原始帧号、规则、轴、重复项和结论字段。自动事件的测量证据取自当前回放。整份文件通过检查后，导入的快照会替换当前结果。有本地修改时，页面会要求确认。单人审核时建议只打开一个编辑窗口，以免多个窗口分别保存不同版本。
+The snapshot records the format version in `schema`, detection context in `run_id`, `episode` and `config`, and export time in `exported_at`. Each entry in `events` has a `review` containing `status`, `note` and `updated_at`. Untouched events have a `null` edit time. The snapshot includes measurements, thresholds and notes. Images stay in the replay file.
 
-### Python 读取导出结果
+Import first creates a temporary `ReviewBook` and checks schema, run, episode, automatic event identifiers, frame numbers, rules, axes, duplicates and decision fields. The current replay supplies the automatic measurements. Only a fully validated snapshot can replace the current review. The page requests confirmation if local edits exist. Keep one editing window open to avoid competing versions.
+
+### Inspect an exported review in Python
 
 ```python
 from collections import Counter
@@ -179,29 +181,29 @@ for e in doc["events"]:
               e["rule"], e["axis_names"], e["review"]["note"])
 ```
 
-将 `review.json` 换成实际导出的文件名。统计检测效果时，手动补标与自动候选应分开计算。“存疑”和“待审核”仍是未决状态。要估计漏报率，还需要独立标注没有触发告警的时间段。
+Replace `review.json` with the exported filename. When evaluating detection performance, count manual annotations separately from automatic candidates. Pending and uncertain decisions remain unresolved. Estimating missed detections also requires independent labels on intervals with no warnings.
 
-## 7. SO-101 第 126 帧的真实案例
+## 7. Interpret the two readings at F126
 
-在浏览器里选择加速度超限 F126，确认当前通道为 gripper.pos。局部时刻约 4.2 秒，两个相机的片段起点均为 10.1 秒，匹配视频时间为 14.3 秒。此时有两个不同的筛查事件。
+Select the acceleration event at F126 and verify that the active channel is `gripper.pos`. The sample occurs about 4.2 seconds into the episode. Both camera segments start at 10.1 seconds, placing the matched images at 14.3 seconds.
 
-| 指标 | 读数 | 演示绝对上限 | 判定 |
+| Measurement | Reading | Magnitude limit | Result |
 |---|---:|---:|---|
-| 速度 | −159.061 | 145 | 触发候选 |
-| 加速度 | +3382.557 | 2100 | 触发候选 |
-| 指令变化 | −1.159 | 7.2 | 未触发 |
+| Velocity | −159.061 | 145 | Flagged |
+| Acceleration | +3382.557 | 2100 | Flagged |
+| Command change | −1.159 | 7.2 | Within limit |
 
-这两个符号恰好描述了夹爪怎样减速。到达 F126 前，速度约为 −159.061，接下来的区间只有 −46.309。运动方向仍为负，速度之差却为正。将这段速度变化量除以两区间中点的时间差（约 1/30 秒），就得到约 +3382.557 的加速度。
+The opposite signs describe deceleration. The gripper moves at approximately −159.061 over the interval ending at F126 and −46.309 over the next. Motion continues in the negative direction, but the velocity difference is positive. Dividing by the midpoint spacing of about 1/30 second gives acceleration near +3382.557.
 
-审核时可以从 F122 较早的指令变化开始回放，观察夹爪何时接触物体，再判断减速是否符合抓取的预期。把两次测量分别保留下来，审核人就能对速度和加速度给出不同结论。
+Replay from the earlier command change at F122. Observe when the gripper appears to contact the object and consider whether the deceleration fits the grasp. Separate event records allow different conclusions for speed and acceleration.
 
-## 8. 验证审核记录能否完整恢复
+## 8. Verify that the review survives export and import
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-可选的浏览器测试使用 Playwright。已有 Chrome 时可把可执行文件完整路径作为模块最后一个参数传入。否则先安装 Playwright 的 Chromium。
+The optional browser tests use Playwright. Supply a full Chrome executable path as the final module argument to use an existing installation. Otherwise install Playwright's Chromium build.
 
 ```bash
 python -m pip install playwright
@@ -209,10 +211,10 @@ python -m playwright install chromium
 python -m tests.browser_review
 ```
 
-[事件测试](tests/test_review_model.py)检查标识与帧号映射，[集成测试](tests/test_review_integration.py)验证 7 个合成候选、同帧多规则、缺帧和超过 10 个候选的情况。[浏览器测试](tests/browser_review.py)还会检查刷新、导入、错误文件保护、人工区间和缓存受限时的行为。
+[Model tests](tests/test_review_model.py) cover identifiers and frame mapping. [Integration tests](tests/test_review_integration.py) verify seven synthetic candidates, multiple rules per frame, missing frames and more than ten occurrences. [Browser tests](tests/browser_review.py) cover reloads, imports, invalid files, manual intervals and restricted storage.
 
-审核完成后，原始数值表和视频保持不变。假设审核人确认了 F125 的速度和 F126 的两条告警，是否应该剪掉三帧？下一篇[从审核记录重建数据集](CLEAN.md)用这个例子解释，为什么事件数与裁去的帧数会不同。
+Review leaves the original tables and videos intact. Suppose the reviewer confirms the speed warning at F125 and both warnings at F126. Should cleaning remove three frames? [Rebuilding a dataset from review records](CLEAN.md) explains how the number of events relates to the number of frames removed.
 
 ---
 
-[返回 RoboDataKit 中文指南](GUIDE.zh-CN.md)
+[Return to the RoboDataKit guide](GUIDE.md)

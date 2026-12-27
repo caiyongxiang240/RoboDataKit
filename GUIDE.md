@@ -1,0 +1,97 @@
+# RoboDataKit guide · From one anomalous frame to a reproducible grasp experiment
+
+A [public SO-101 dataset](reference/SO101-NOTICE.md) contains 50 pick-and-place demonstrations. All 11,939 frames have ordered timestamps and valid joint readings and commands. Yet the gripper in episode 1 triggers both a velocity alert and an acceleration alert at frame 126. **Should that frame stay in the training set?**
+
+In this recording, the gripper reading falls as the fingers close. Around frame 126, its rate of change rises from approximately −159 to −46 recorded units per second. The fingers are slowing down. This explains how velocity can be negative while acceleration is positive. To decide whether the slowdown is appropriate, we need to see the object at that instant.
+
+The first four chapters follow this observation from the table to the camera views. The next four extend the decision to a collection of demonstrations. The remaining chapters test the resulting policies, reconstruct the observations behind individual commands and preserve the exact data used for each experiment.
+
+## Where does the alert come from?
+
+An **episode** records one demonstration. Each frame associates a time with a measured state and a command. Multiple episodes can share a storage file, so an episode boundary matters whenever two consecutive rows enter a calculation.
+
+| Chapter | Question | Evidence to inspect |
+|---|---|---|
+| [v0.1 · Dataset checks](AUDIT.md) | Which row belongs to which episode? | A repeated timestamp within an episode is an error. A new episode can restart its clock. |
+| [v0.2 · Trajectory anomalies](TRAJECTORY.md) | How do three measurements yield two velocities and one acceleration? | The same change can trigger alerts one frame apart. |
+| [v0.3 · Synchronized playback](REPLAY.md) | Which image corresponds to a command? | A common cursor links camera frames, joint readings and derivatives. |
+| [v0.4 · Human review](REVIEW.md) | Do simultaneous alerts describe the same problem? | Reviewers can record a distinct decision and rationale for each event. |
+
+## Which demonstrations should enter training?
+
+Joining the frames on opposite sides of a removed interval creates a new discontinuity. Keeping the fragments in different splits can also place nearly identical motion in training and validation. Preserve their common origin through every subsequent decision.
+
+| Chapter | Decision | Evidence to inspect |
+|---|---|---|
+| [v0.5 · Cleaning and export](CLEAN.md) | Retain both continuous fragments or remove the episode? | Compare the video cuts, rebuilt indices and original frame numbers. |
+| [v0.6 · Quality scoring](QUALITY.md) | Which high-scoring episodes still warrant review? | Inspect the measurements behind seven quality dimensions. |
+| [v0.7 · Distribution and diversity](DISTRIBUTION.md) | Do demonstrations of the same task follow the same path? | Compare three task labels with four motion patterns. |
+| [v0.8 · Subset selection](CURATION.md) | Which 16 demonstrations best cover the training pool? | Compare six methods against a fixed holdout and check for shared sources and near duplicates. |
+
+## Can the policy perform the task?
+
+During offline evaluation, the expert has already moved toward the target. During execution, the policy must choose its own first move. [v0.9 · Learning from demonstrations](TRAINING.md) compares the two settings on a planar reaching task. [v1.0 · Visual grasping](VISION.md) adds a physical simulator and two cameras. The resulting trials distinguish accurate predictions, contact and sustained lift.
+
+## What did the robot observe before it acted?
+
+A photo taken 20 milliseconds after a command is closer in time than one taken 30 milliseconds before it. Only the earlier photo was available when the robot acted. [v1.1 · HDF5 and LeRobot](CONVERSION.md) reconstructs that choice from two camera clocks.
+
+A recorder may write a frame after the command even when the camera captured it earlier. A final observation may have no subsequent action. [v1.2 · ROS 2 and RLDS](INTEROP.md) explains how 31 messages and seven recorded steps can each describe six valid decisions.
+
+## Did the object stay between the fingers?
+
+[v1.3 · Visual annotation](ANNOTATION.md) compares two identical command sequences. Follow the object from frame 29 to frame 34 to identify a slip. Then return to frame 126 of the SO-101 recording to check whether the model described the destination as well as the initial grasp.
+
+[v1.4 · Paired experiments](STUDY.md) asks what happens when training views lag commands by two frames. Inspect each matched grasp before comparing 12 training seeds. The same design tests state corrections, phase labels and demonstration selection.
+
+## Can another run recover the same data?
+
+A delayed camera can change what a policy learns. An interrupted conversion can change which episodes it sees. [v1.5 · Data infrastructure](INFRASTRUCTURE.md) follows one recording through a parallel conversion, a restart and a mapping correction. Verify the published version before comparing throughput or training a policy.
+
+## Reproduce the SO-101 investigation
+
+Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install ".[replay,clean,score]"
+sh examples/fetch_so101.sh so101-full --video
+robodatakit check so101-full --json so101-check.json
+robodatakit check so101-full --trajectory examples/stats.json --json so101-motion.json
+```
+
+Each episode lacks a predecessor for its first frame. Subtracting 50 boundaries from 11,939 frames leaves 11,889 valid adjacent pairs. Compare the [dataset report](reference/so101.json) and [motion statistics](reference/so101-motion.json).
+
+```bash
+robodatakit replay so101-full --episode 1 --output so101-replay.html
+robodatakit review so101-full --episode 1 \
+  --trajectory examples/so101_review.json --width 512 --output so101-review.html
+```
+
+Open `so101-replay.html`. Frame numbers start at zero. At 30 frames per second, frame 126 occurs 4.2 seconds into the episode. Both video segments start at 10.1 seconds, so both views should show 14.3 seconds on their respective video clocks. In `so101-review.html`, select the gripper velocity alert at frame 126. Step through adjacent frames and compare the command with `gripper.pos`.
+
+The [simulated review](reference/so101-simulated-review.json) marks one alert at frame 125 and two at frame 126 as confirmed for this exercise. The task context determines how a real reviewer should classify them.
+
+```bash
+robodatakit clean so101-full \
+  --review reference/so101-simulated-review.json --pad 1 --dry-run
+robodatakit score so101-full --profile examples/quality_so101.json \
+  --review reference/so101-simulated-review.json \
+  --html so101-quality.html --json so101-quality.json \
+  --note "Episode 1 uses a simulated review. The other 49 episodes have no review."
+```
+
+The dry run merges three decisions into two affected frames. One frame of padding on each side excludes frames 124 through 127. The original 266 frames yield two continuous segments of 124 and 138 frames. Open `so101-quality.html` to inspect the same two affected frames before padding. Episodes without a review have less supporting evidence.
+
+## Compare controlled experiments
+
+| Experiment | Input | Result to reproduce |
+|---|---|---|
+| [Coverage and deduplication](CURATION.md) | 72 original episodes and 12 additional copies, variants or damaged recordings | Exclude 3, reserve 16 for validation, remove 9 training duplicates and select 16 from the remaining 56. |
+| [Planar reaching](TRAINING.md) | 64 independent training candidates | Hold the model and test goals fixed while varying the number of demonstrations. |
+| [Cube grasping](VISION.md) | 96 simulated training demonstrations and 16 validation demonstrations | Match policies on 20 scenes inside and 20 outside the training region. |
+| [Data quality study](STUDY.md) | 48 demonstrations per condition | Compare matched outcomes and separate training variation from repeated scene evaluations. |
+| [Batch conversion](INFRASTRUCTURE.md) | Independent two-camera HDF5 recordings | Check that restarted and uninterrupted runs produce identical verified outputs. |
+
+[Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
