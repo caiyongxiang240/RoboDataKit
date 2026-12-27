@@ -37,7 +37,9 @@ class ConversionLineage(unittest.TestCase):
         self.source = self.root / "converted"
         mapping = json.loads((folder / "mapping.json").read_text(encoding="utf-8"))
         recording = read_hdf5(folder / "source.h5", mapping)
-        ep = recording.episodes[0]
+        ep = replace(
+            recording.episodes[0], events={"end": "terminal", "reward": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]}
+        )
         second = replace(ep, source_episode=9, action=ep.action + 1)
         meta = dict(recording.meta, splits={"train": "0:2"})
         dataset, _ = align(Dataset(meta, [ep, second]), "nearest")
@@ -78,6 +80,9 @@ class ConversionLineage(unittest.TestCase):
         clean_dataset(self.source, review, cleaned, unreviewed="keep")
         export_subsets(cleaned, subsets, self.plan)
         train = subsets / "train"
+        self.assertEqual(
+            read_lerobot(train).episodes[0].events, {"end": "terminal", "reward": [2.0, 3.0, 4.0, 5.0]}
+        )
         rows = pq.read_table(train / MAP)
         self.assertEqual(rows["source_frame"].to_pylist(), [0, 1, 2, 3])
         self.assertEqual(rows["origin_frame"].to_pylist(), [2, 3, 4, 5])
