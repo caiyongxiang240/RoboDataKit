@@ -85,6 +85,31 @@ jobs:
           robodatakit convert lab12/bag --mapping lab12/bag.json --to lerobot --output lab12/robot --report lab12/bag-report.json
           robodatakit convert lab12/robot --to rosbag2 --output lab12/again
           robodatakit verify-conversion lab12/bag lab12/again --mapping lab12/bag.json
+      - name: Replay recorded vision responses and check grasp evidence offline
+        run: |
+          python examples/make_annotation_demo.py lab13
+          robodatakit check lab13/robot
+          for ep in 0 1; do
+            robodatakit annotate lab13/robot --episode "$ep" --fixture --output "lab13/ep$ep"
+          done
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          from robodatakit.annotation_metrics import compare_labels
+
+          root = Path("lab13")
+          truth = json.loads((root / "reference.json").read_text())["episodes"]
+          for ep, ref in enumerate(truth):
+              folder = root / f"ep{ep}"
+              draft = json.loads((folder / "draft.json").read_text())
+              assert draft["backend"] == "fixture"
+              assert '___ANNOTATION_PAYLOAD___' not in (folder / "review.html").read_text()
+              metrics = compare_labels(draft["labels"], ref, draft["times"])
+              assert metrics["outcome_agreement"] and metrics["matching_frames"] == 37
+              assert metrics["matched"] == 3 and abs(metrics["boundary_mae_s"] - 0.1) < 1e-6
+              events = draft["labels"]["anomalies"]
+              assert [{k: a[k] for k in ("kind", "start", "end")} for a in events] == ref["anomalies"]
+          PYTHON
       - name: Exercise the installed CLI with synthetic data
         run: |
           python examples/make_curation_demo.py lab08
