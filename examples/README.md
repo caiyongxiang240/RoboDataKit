@@ -1,0 +1,67 @@
+# Running the examples
+
+[Overview](../README.md) · [Command reference](../docs/README.md) · [Architecture](../docs/architecture.md) · [Experiment records](../reference/README.md)
+
+Run these commands from the repository root in a Python 3.12 environment. The [installation steps](../README.md#installation) install the base package. Use fresh output paths to preserve previous results. Each example below generates its own inputs except where a sequence explicitly reuses earlier outputs.
+
+## Start with a local experiment
+
+The base package can validate a small recording, recompute the statistics of a completed study or simulate new trajectories. Choose one of the following entry points.
+
+| Question | Run | Inspect |
+|---|---|---|
+| What does a failed check identify? | `python examples/make_demo.py demo-bad --broken` followed by `robodatakit check demo-bad` | A nonfinite action and a repeated timestamp. The expected exit code is 1. [Dataset checks](../AUDIT.md) |
+| How did camera timing affect the grasp? | `robodatakit study-report reference/study-grasp.json --output lab14/reference` | `lab14/reference/report.html` contains the matched trials. [Study design](../STUDY.md) |
+| How does the same comparison vary by training seed? | `python examples/plot_alignment.py --output alignment.svg` | Compare the generated figure with the [reference chart](../reference/grasp-alignment.svg). |
+| Can the robot find the person again? | `robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules` | Open `lab22-rules/scene-05.html` and select **Next loss**. [Recovery rules](../CLOSED_LOOP.md) |
+
+## Prepare a training set
+
+The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.
+
+| Step | Input generator or plan | Extras | Inspect |
+|---|---|---|---|
+| Convert recordings | [Two-camera arrays](make_conversion_demo.py), [robot messages](make_interop_demo.py), [episode steps](make_rlds_demo.py) | `convert`, plus `rosbag2` or `rlds` for the corresponding format | [Image acquisition times](../CONVERSION.md) and [final observations](../INTEROP.md) |
+| Find unusual motion | [Joint trajectory](make_motion_demo.py) and [axis limits](motion.json) | Base | [Intervals and thresholds](../TRAJECTORY.md) |
+| Inspect an event | [Camera replay](make_replay_demo.py) and [review workspace](make_review_demo.py) | `replay` | [Synchronized frames](../REPLAY.md) and [review decisions](../REVIEW.md) |
+| Trim reviewed episodes | [Two reviews](make_clean_demo.py) | `clean` | [Retained intervals and frame origins](../CLEAN.md) |
+| Score and compare episodes | [Quality profiles](make_quality_demo.py) and [motion patterns](make_distribution_demo.py) | `score`, `analysis` | [Quality evidence](../QUALITY.md) and [coverage](../DISTRIBUTION.md) |
+| Select demonstrations | [Training pool](make_curation_demo.py) and [selection plan](curate_demo.json) | `curate` | [Source groups and selected trajectories](../CURATION.md) |
+| Describe a grasp | [Stable and interrupted grasps](make_annotation_demo.py) | `convert` | [Keyframes, annotations and review](../ANNOTATION.md) |
+
+To inspect measured joint states and video, use the [SO-101 walkthrough](../GUIDE.md#reproduce-the-so-101-investigation). It downloads a pinned revision of a public dataset. The [data notice](../reference/SO101-NOTICE.md) distinguishes original observations from simulated review decisions.
+
+## Train and evaluate a policy
+
+| Experiment | Entry point | Evidence |
+|---|---|---|
+| Planar reaching | [Generate the reach task](make_reach_demo.py) and [train on eight demonstrations](../TRAINING.md#1-train-a-model-on-eight-demonstrations). | Compare offline prediction with the final distance and speed of the robot. |
+| Visual grasping | Follow the [rendering setup](../VISION.md#set-up-simulation-and-training) and run the [paired camera comparison](paired_grasp.py). | Compare the same cube positions across camera configurations and training seeds. |
+| Data quality | Start with the [small plan](study_smoke.json) before the [full study](study_grasp.json). | [Retrain the policies](../STUDY.md#7-repeat-the-training-experiment) and compare individual outcomes with the saved records. |
+| Language and action | Install `.[vla,sim,replay]` and run `OMP_NUM_THREADS=1 python examples/vla_lab.py lab21`. | Compare `lab21/results.json` with the [reference policy](../reference/vla-lab.json). Grasp trials require the rendering setup above. |
+| Mobile tracking | Install `.[vla,replay]` and run `OMP_NUM_THREADS=1 python examples/scenario_lab.py lab22`. | Compare six synchronized pages in `lab22/comparison` with the [recorded results](../reference/scenario-lab.json). |
+
+The language and tracking examples train a small CPU policy. For pretrained models, use the separate [OpenVLA and SmolVLA environments](../VLA.md). Each integration requires its own versions of PyTorch and Transformers. To test measured body motion, follow the [Go2 conversion steps](../CLOSED_LOOP.md#reproduce-the-measured-orientation-experiment) with [`jeplo_motion.py`](jeplo_motion.py).
+
+## Scale the data pipeline
+
+| Experiment | Extras | Run and verify |
+|---|---|---|
+| [Restart a conversion](../INFRASTRUCTURE.md) | `convert,performance` | [Generate a batch](make_batch_demo.py), interrupt the plan and compare the published version with an uninterrupted run. |
+| [Replace a worker](../DISTRIBUTED.md) | `convert,distributed,emulator` | `python examples/ray_lab.py lab16` restores a verified collection in `lab16/restored`. |
+| [Train with two processes](../STREAMING.md) | `convert,streaming,emulator` | `python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5` records how the workers share 24 decisions in `lab17/two-ranks/report.json`. |
+
+## From training to monitoring
+
+These three examples form one experiment. Install their dependencies together in a fresh environment, then keep the generated directories in place. The scripts use a local MLflow registry and run Weights & Biases offline.
+
+```bash
+python -m pip install ".[convert,streaming,experiments,deploy,feedback]"
+python examples/experiment_lab.py lab18
+python examples/deployment_lab.py lab18 lab19
+python examples/feedback_lab.py lab18 lab19 lab20
+```
+
+1. [Register and reproduce](../EXPERIMENTS.md) two policy versions. Open `lab18/comparison/index.html` to inspect the repeated run.
+2. [Export and verify](../DEPLOYMENT.md) the registered versions. Check `lab19/results.json` for prediction differences after switching versions and rolling back.
+3. [Review and retrain](../FEEDBACK.md) from the second release. Compare the candidate with its parent in `lab20/results.json` using two separate validation sessions.
