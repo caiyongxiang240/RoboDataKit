@@ -58,6 +58,8 @@ lab18/
 lab19/
 lab20/
 lab21/
+lab22/
+lab22-*/
 .venv-*/
 **/trajectory.npz
 feedback-inbox/

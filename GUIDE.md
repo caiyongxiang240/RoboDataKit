@@ -62,6 +62,10 @@ What if the camera order is correct, but the side view becomes brighter? [v2.0 �
 
 A reviewer needs the intended task to decide whether a command is appropriate. [v2.1 · Language-conditioned policies](VLA.md) gives the policy that instruction, adapts a small set of weights and checks whether a grasp survives the lift. The [mobile simulation](SCENARIO.md) then changes only the instruction in the first frame. Follow the two resulting paths to see when the person leaves the camera view and how the robot finds them again.
 
+## Can the robot keep the person in view?
+
+Choosing to approach still leaves a steering decision. [v2.2 · Closed-loop evaluation](CLOSED_LOOP.md) compares two ways to make that decision on the same six paths. Inspect the moment a turn keeps the person in view, then follow a sensor outage through loss and recovery. Replay measured body motion to see whether a reported arrival still agrees with the distance in the scene.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -114,5 +118,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Online monitoring](FEEDBACK.md) | Six new two-camera sessions and 24 original decisions | Recover one incident per session, exclude a rejected clip, train with reviewed corrections and compare both releases on the same held-out commands. |
 | [Language and action](VLA.md) | 16 training grasps and four validation grasps | Compare physical command errors with contact and lift in 24 new scenes. |
 | [Mobile simulation](SCENARIO.md) | Two instructions at each of three starting distances | Test both requests at a fourth distance and replay the resulting camera trajectories. |
+| [Tracking and recovery](CLOSED_LOOP.md) | Six scenes with paired controllers and two instructions | Identify an early stop, time the return of a lost track and count the losses that persist until timeout. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

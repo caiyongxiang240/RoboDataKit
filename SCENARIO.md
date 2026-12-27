@@ -2,7 +2,7 @@
 
 A robot sees a person three meters ahead. Five seconds into the approach, the person moves two meters to the left. The robot can still finish the task if it turns to search. A policy that waits indefinitely sees an empty view at every subsequent decision.
 
-A recorded video would give both policies the same next image. A **closed-loop simulation** updates the robot's pose after each decision and computes the next view from that pose. This preview of the v3.0 simulator applies that idea to one person and a mobile robot. The [vision, language and action experiment](VLA.md) uses the same environment to ask whether a learned policy changes its behavior when the instruction changes.
+A recorded video would give both policies the same next image. A **closed-loop simulation** updates the robot's pose after each decision and computes the next view from that pose. The mobile simulator applies that idea to one person and a mobile robot. The [vision, language and action experiment](VLA.md) uses the same environment to ask whether a learned policy changes its behavior when the instruction changes.
 
 ## Follow one recovery
 
@@ -42,7 +42,7 @@ for policy in (recover, lambda observation, history: "approach"):
 
 The second run reaches the 20-second timeout with no recovery. The simulator honors the requested activity throughout. An approach needs a valid range and a target direction before the robot can advance. A search can move without either measurement.
 
-Each call to `policy(observation, history)` returns `"wander"`, `"approach"` or `"wait"`. The history holds the earlier observation and decision pairs in order. A new approach fixes its direction from the first available bearing. It turns toward that direction at up to 1.2 radians per second. It starts translating when the heading error falls below 0.04 radians. Missing measurements pause translation. Switching activity or losing the track clears the direction.
+Each call to `policy(observation, history)` returns `"wander"`, `"approach"` or `"wait"`. The history holds the earlier observation and decision pairs in order. Under the default fixed controller, a new approach fixes its direction from the first available bearing. It turns toward that direction at up to 1.2 radians per second. It starts translating when the heading error falls below 0.04 radians. Missing measurements pause translation. Switching activity or losing the track clears the direction.
 
 For a search with speed $v$, turn rate $\omega$ and heading $\theta$, one motion update advances the planar pose by
 
@@ -138,3 +138,5 @@ for frame, image in zip(trace["frames"], render_views(trace)):
 The [training adapter](robodatakit/vla_scenario.py) adds the time since the last track and pairs each view with a language instruction. It reserves both instructions at one initial distance for validation. The [VLA chapter](VLA.md) follows these demonstrations through fine-tuning and a fresh rollout. The separate [grasp experiment](VISION.md) uses physical contacts to evaluate a different action space.
 
 Run `python -m unittest tests.test_scenario` to verify the two clocks, the policy comparison, the sensor experiments and pixel equality between live and reconstructed observations.
+
+A successful recovery still costs time. Could the robot keep the person in view throughout the turn? [v2.2 · Closed-loop evaluation](CLOSED_LOOP.md) holds the scene and the policy fixed and updates the steering direction after each observation.
