@@ -56,6 +56,8 @@ Once the training processes agree on the data, can another run recover the same 
 
 The same weights can produce different actions if a client reverses the two cameras. [v1.9 · Policy deployment](DEPLOYMENT.md) sends the views in reverse key order, verifies the returned commands and switches the running service to the second policy. Roll back to the first version, then compare inference time with the time the client waits for a response.
 
+What if the camera order is correct, but the side view becomes brighter? [v2.0 · Online monitoring and policy updates](FEEDBACK.md) returns to the question that opened this guide. A flagged frame needs context before anyone can decide whether to train on it. Follow six incidents through review, compare the updated policy on separate sessions and restore the original release.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -105,5 +107,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Streaming and training](STREAMING.md) | Five archives with 24 decisions shared by two training processes | Account for 14 and 10 decisions across four updates. Compare cold and repeat reads on a larger stream. |
 | [Experiment tracking](EXPERIMENTS.md) | The same 24 decisions, two learning rates and one replay | Retrieve both registered policies and reproduce the second policy’s batch order, loss history and weights. |
 | [Policy deployment](DEPLOYMENT.md) | Two registered policies and 24 paired observations | Compare 192 action values per version, reject a stale request and recover the original predictions after rollback. |
+| [Online monitoring](FEEDBACK.md) | Six new two-camera sessions and 24 original decisions | Recover one incident per session, exclude a rejected clip, train with reviewed corrections and compare both releases on the same held-out commands. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

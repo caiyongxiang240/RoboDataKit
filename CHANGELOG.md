@@ -1,5 +1,13 @@
 # Release history
 
+## 2.0.0
+
+- [Online monitoring and policy updates](FEEDBACK.md) connect a verified policy to timestamped joint readings and camera frames in ROS 2. A separate topic carries predictions for inspection.
+- The `feedback` extra adds Prometheus metrics. A [local monitoring stack](monitoring/compose.yaml) provisions a Grafana dashboard and five alert rules.
+- `feedback-profile` records a reference distribution. `feedback-ros` saves bounded windows around persistent changes, command jumps and slow predictions. `feedback-inspect` and `feedback-review` preserve the link between each incident and its expert decision.
+- `feedback-train` combines accepted corrections with previous decisions, evaluates a candidate on held-out sessions and offers a verified ONNX release after the error criterion passes. Activation remains explicit.
+- The [two-camera experiment](examples/feedback_lab.py) and [recorded results](reference/feedback-lab.json) demonstrate the complete cycle. Existing stream, checkpoint and release formats remain compatible.
+
 ## 1.9.0
 
 - [Policy deployment](DEPLOYMENT.md) exports a stream training run or a numbered local MLflow version to a self-contained ONNX graph. A release records its source, input schema, verified predictions and artifact digests.

@@ -56,6 +56,9 @@ lab16/
 lab17/
 lab18/
 lab19/
+lab20/
+**/trajectory.npz
+feedback-inbox/
 *.onnx
 *.plan
 *.engine

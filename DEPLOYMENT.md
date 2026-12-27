@@ -253,4 +253,6 @@ The client sees a different interval. Over one persistent local connection, 120 
 
 The model's median prediction took 0.116 ms inside a much longer request path. For this client, measuring image serialization and validation separately would help locate the next improvement. The paired observations still serve as the acceptance test. An optimization earns its place when the client receives the same commands and the measured request time improves.
 
+So far the camera images have stayed fixed. [Online monitoring and policy updates](FEEDBACK.md) changes one camera’s lighting and asks how a running policy can reveal which observations deserve another review.
+
 [Guide](GUIDE.md) · [Experiments and model versions](EXPERIMENTS.md) · [Roadmap](ROADMAP.md)

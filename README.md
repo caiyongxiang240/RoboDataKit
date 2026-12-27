@@ -41,6 +41,7 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Stream decisions to training processes | `stream-pack`, `stream-publish`, `stream-train`, `stream-benchmark` | [Shards, prefetch and gradient averaging](STREAMING.md) |
 | Track, compare and reproduce policies | `stream-train --experiment`, `experiment-compare`, `experiment-reproduce` | [Experiment tracking and model versions](EXPERIMENTS.md) |
 | Export, verify and serve a policy | `deploy-export`, `deploy-verify`, `deploy-benchmark`, `deploy-serve` | [Policy deployment and inference](DEPLOYMENT.md) |
+| Monitor a policy and learn from corrections | `feedback-profile`, `feedback-ros`, `feedback-inspect`, `feedback-review`, `feedback-train` | [Online monitoring and policy updates](FEEDBACK.md) |
 
 ## Resume a conversion
 
@@ -97,6 +98,17 @@ python examples/deployment_lab.py lab18 lab19
 
 Compare the [recorded measurements](reference/deployment-lab.json) with `lab19/results.json`. The example times model execution and the full local request separately. The guide also shows how to compile and verify a TensorRT engine on an NVIDIA graphics processor.
 
+## Follow a change in camera lighting
+
+A model can pass every conversion check and still see a different scene after deployment. The [monitoring guide](FEEDBACK.md) changes the lighting in one camera, saves the affected decisions and trains a candidate on reviewed commands. Continue from the two examples above.
+
+```bash
+python -m pip install ".[feedback]"
+python examples/feedback_lab.py lab18 lab19 lab20
+```
+
+The [recorded experiment](reference/feedback-lab.json) holds out two complete synthetic sessions. Their average command error falls from 0.1415 to 0.0597 radians. The guide then connects the same monitor to Robot Operating System 2 (ROS 2), collects metrics with Prometheus and displays them in Grafana.
+
 ## Reproduce the grasp experiment
 
 Use an OpenGL-capable environment. See the [setup guide](VISION.md) for headless Linux. The default benchmark trains small CPU models on generated demonstrations.
@@ -129,4 +141,4 @@ python -m ruff check .
 python -m ruff format --check .
 ```
 
-The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12. The 3.12 job also runs CPU training and MuJoCo rendering. Tests for missing optional dependencies skip automatically. Data provenance and licensing for the SO-101 examples are documented [separately](reference/SO101-NOTICE.md).
+The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12. The 3.12 job also runs CPU training, MuJoCo rendering and a live ROS 2 prediction. A separate job verifies alert rules and the Grafana dashboard. Tests for missing optional dependencies skip automatically. Data provenance and licensing for the SO-101 examples are documented [separately](reference/SO101-NOTICE.md).
