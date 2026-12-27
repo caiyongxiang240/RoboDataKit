@@ -198,6 +198,7 @@ def main(argv=None):
         deploy_cli,
         distributed_cli,
         experiment_cli,
+        feedback_cli,
         stream_cli,
         study,
         vision_cli,
@@ -206,6 +207,7 @@ def main(argv=None):
     annotation.register(commands)
     batch.register(commands)
     deploy_cli.register(commands)
+    feedback_cli.register(commands)
     distributed_cli.register(commands)
     stream_cli.register(commands)
     experiment_cli.register(commands)
@@ -214,6 +216,8 @@ def main(argv=None):
     vision_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in feedback_cli.COMMANDS:
+            return feedback_cli.dispatch(args)
         if args.command in deploy_cli.COMMANDS:
             return deploy_cli.dispatch(args)
         if args.command in experiment_cli.COMMANDS:
