@@ -31,6 +31,17 @@ jobs:
         run: python -m ruff check .
       - name: Check Python formatting
         run: python -m ruff format --check .
+      - name: Reproduce the README examples without optional robotics packages
+        run: |
+          python examples/make_demo.py demo-ok
+          robodatakit check demo-ok
+          robodatakit study-report reference/study-grasp.json --output lab14/reference
+          python examples/plot_alignment.py --output lab14/reference/alignment.svg
+          cmp reference/grasp-alignment.svg lab14/reference/alignment.svg
+          robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules
+          test -s lab14/reference/report.html
+          test -s lab22-rules/scene-01.html
+          python -m unittest tests.test_documentation -v
 
   monitoring:
     name: Prometheus and Grafana
