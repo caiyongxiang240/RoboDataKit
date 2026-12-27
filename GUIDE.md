@@ -50,6 +50,8 @@ A delayed camera can change what a policy learns. An interrupted conversion can 
 
 Now remove the machine that wrote the first checkpoint. [v1.6 · Distributed processing](DISTRIBUTED.md) moves the recording and its evidence to shared storage. Follow a replacement worker as it decides what to reuse, then compare its output with a local conversion of the same observations.
 
+A verified collection can still reach the optimizer in the wrong proportions. [v1.7 · Streaming and distributed training](STREAMING.md) follows 24 decisions across five archives. Predict what happens when one of two training processes runs out of data, then check the last update against a single-process reference.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -96,5 +98,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Data quality study](STUDY.md) | 48 demonstrations per condition | Compare matched outcomes and separate training variation from repeated scene evaluations. |
 | [Batch conversion](INFRASTRUCTURE.md) | Independent two-camera HDF5 recordings | Check that restarted and uninterrupted runs produce identical verified outputs. |
 | [Distributed conversion](DISTRIBUTED.md) | Two camera views per command, a shared input snapshot and a replacement worker | Reuse two checkpoints on new nodes and verify that the restored version matches the local baseline. |
+| [Streaming and training](STREAMING.md) | Five archives with 24 decisions shared by two training processes | Account for 14 and 10 decisions across four updates. Compare cold and repeat reads on a larger stream. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

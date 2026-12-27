@@ -1,6 +1,6 @@
 # Roadmap
 
-## From a recorded command to a dataset version
+## From a recorded command to a trained policy
 
 The [two-camera conversion](CONVERSION.md) starts with one decision. A command refers to a measured state and two images, each with its own acquisition time. The [recording adapters](INTEROP.md) preserve that evidence across HDF5, LeRobot, ROS 2 and reinforcement learning datasets, including the observation after the final action.
 
@@ -9,6 +9,8 @@ The [annotation workflow](ANNOTATION.md) follows the object through that decisio
 Repeating those experiments requires an exact account of the input recordings. [Versioned conversion](INFRASTRUCTURE.md) checkpoints each verified recording, reconstructs an interrupted run and binds the results to an immutable manifest. A change to one field mapping can now be traced to a specific artifact.
 
 A checkpoint becomes useful across machines when a replacement worker can verify it independently. [Distributed conversion](DISTRIBUTED.md) puts the input snapshot, verified outputs and version manifest in a shared store. A training job can retrieve the same version after the original worker leaves the cluster.
+
+[Streaming and distributed training](STREAMING.md) connects that version to a policy checkpoint. The stream records exactly which training decisions, camera frames and normalization statistics entered the run. Each process owns a disjoint set of shards, and each update accounts for its actual batch size.
 
 ## Next research question
 

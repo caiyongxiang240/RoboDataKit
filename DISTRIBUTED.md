@@ -222,4 +222,6 @@ Keep the input snapshot, recipe and shard size fixed when varying concurrency. C
 
 The two recordings from the opening example survive the loss of their worker because each has independently verifiable evidence. The complete version carries that evidence into a training run, where the observations behind a result can be identified and checked again.
 
+What happens when a training process reaches the end of its share of the data before its peers? [Streaming and distributed training](STREAMING.md) follows one command across a shard boundary and into a synchronized update.
+
 [Guide](GUIDE.md) · [Local batch processing](INFRASTRUCTURE.md) · [Roadmap](ROADMAP.md)

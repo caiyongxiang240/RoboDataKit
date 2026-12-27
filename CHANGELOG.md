@@ -1,5 +1,12 @@
 # Release history
 
+## 1.7.0
+
+- [Streaming and distributed training](STREAMING.md) adds `stream-pack`, `stream-publish`, `stream-train` and `stream-benchmark`. The optional `streaming` extra installs PyTorch, WebDataset and the S3 client. Packing also uses `convert`.
+- A new stream manifest binds a dataset version to causal training windows, optional camera images, channel statistics and verified shards. Existing collections and split assignments retain their formats.
+- PyTorch workers prefetch disjoint shards and share a bounded local cache. Distributed training weights uneven batches by decision count and records an epoch checkpoint for recovery.
+- The [two-process example](examples/stream_lab.py) checks an uneven training epoch. The [loader benchmark](reference/stream-benchmark.json) measures startup, later batch waits and throughput on a single host with emulated S3.
+
 ## 1.6.0
 
 - [Distributed processing](DISTRIBUTED.md) adds `s3-stage`, `ray-batch`, `s3-verify` and `s3-fetch`. A replacement worker can resume from shared recording checkpoints without access to the original files.

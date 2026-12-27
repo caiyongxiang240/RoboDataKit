@@ -38,6 +38,7 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Measure training effects | `study`, `study-report` | [Matched grasp trials and paired inference](STUDY.md) |
 | Publish a versioned collection | `batch`, `batch-verify`, `batch-diff`, `batch-select` | [Parallel processing, recovery and benchmarks](INFRASTRUCTURE.md) |
 | Recover on another machine | `s3-stage`, `ray-batch`, `s3-verify`, `s3-fetch` | [Shared checkpoints and distributed scheduling](DISTRIBUTED.md) |
+| Stream decisions to training processes | `stream-pack`, `stream-publish`, `stream-train`, `stream-benchmark` | [Shards, prefetch and gradient averaging](STREAMING.md) |
 
 ## Resume a conversion
 
@@ -60,6 +61,17 @@ python -m pip install ".[convert,distributed,emulator]"
 python examples/ray_lab.py lab16
 robodatakit batch-verify lab16/restored
 ```
+
+## Train from a shared collection
+
+The [streaming example](STREAMING.md) follows 24 decisions from a verified collection to two training processes. One process receives 14 decisions and the other receives 10. Inspect `lab17/two-ranks/report.json` to see how they complete four synchronized updates.
+
+```bash
+python -m pip install ".[convert,streaming,emulator]"
+python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5
+```
+
+The [loader benchmark](reference/stream-benchmark.json) compares cold and repeat reads with different prefetch settings. Each pass checks that every decision appears exactly once.
 
 ## Reproduce the grasp experiment
 
