@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="404" viewBox="0 0 1000 404" role="img" aria-labelledby="title description">
+  <title id="title">Training loss across five epochs</title>
+  <desc id="description">At a learning rate of 0.001, training loss ends at 0.82152. At 0.005 it ends at 0.05371. A fresh execution reproduces the second trajectory and exact weights.</desc>
+  <rect x="1" y="1" width="998" height="402" rx="16" fill="#f4f8f7" stroke="#d3e3df"/>
+  <g font-family="Arial, sans-serif" fill="#14323d">
+    <text x="36" y="46" font-size="25" font-weight="bold">Training loss by epoch</text>
+    <text x="36" y="75" font-size="16" fill="#506973">Two cameras · 24 decisions per epoch · 30 updates · Seed 17</text>
+    <path d="M36 95H962M640 116V336" stroke="#cee0dd"/>
+    <svg x="12" y="102" width="615" height="248" viewBox="0 0 590 238" role="img" font-size="13" aria-label="Training loss by epoch"><path d="M90 18.00h476" stroke="#dce6e6"/><text x="80" y="22.00" text-anchor="end">1.1353</text><path d="M90 60.00h476" stroke="#dce6e6"/><text x="80" y="64.00" text-anchor="end">0.85147</text><path d="M90 102.00h476" stroke="#dce6e6"/><text x="80" y="106.00" text-anchor="end">0.56765</text><path d="M90 144.00h476" stroke="#dce6e6"/><text x="80" y="148.00" text-anchor="end">0.28382</text><path d="M90 186.00h476" stroke="#dce6e6"/><text x="80" y="190.00" text-anchor="end">0</text><text x="90.00" y="207" text-anchor="middle">1</text><text x="209.00" y="207" text-anchor="middle">2</text><text x="328.00" y="207" text-anchor="middle">3</text><text x="447.00" y="207" text-anchor="middle">4</text><text x="566.00" y="207" text-anchor="middle">5</text><text x="328" y="233" text-anchor="middle">Epoch</text><g fill="#007a69"><title>1 · baseline</title><polyline points="90.00,31.22 209.00,38.59 328.00,45.61 447.00,53.45 566.00,64.43" fill="none" stroke="#007a69" stroke-width="3" stroke-linejoin="round"/><circle cx="90.00" cy="31.22" r="4"><title>baseline · Epoch 1 · 1.045991</title></circle><circle cx="209.00" cy="38.59" r="4"><title>baseline · Epoch 2 · 0.9961424</title></circle><circle cx="328.00" cy="45.61" r="4"><title>baseline · Epoch 3 · 0.9487065</title></circle><circle cx="447.00" cy="53.45" r="4"><title>baseline · Epoch 4 · 0.8957627</title></circle><circle cx="566.00" cy="64.43" r="4"><title>baseline · Epoch 5 · 0.8215224</title></circle></g><g fill="#ac4924"><title>2 · candidate</title><polyline points="90.00,41.75 209.00,90.55 328.00,146.04 447.00,173.59 566.00,178.05" fill="none" stroke="#ac4924" stroke-width="3" stroke-linejoin="round"/><circle cx="90.00" cy="41.75" r="4"><title>candidate · Epoch 1 · 0.9748283</title></circle><circle cx="209.00" cy="90.55" r="4"><title>candidate · Epoch 2 · 0.6450022</title></circle><circle cx="328.00" cy="146.04" r="4"><title>candidate · Epoch 3 · 0.2700298</title></circle><circle cx="447.00" cy="173.59" r="4"><title>candidate · Epoch 4 · 0.08383608</title></circle><circle cx="566.00" cy="178.05" r="4"><title>candidate · Epoch 5 · 0.05371212</title></circle></g></svg>
+    <text x="672" y="136" font-size="14" font-weight="bold" fill="#506973" letter-spacing="1">LEARNING RATE</text>
+    <text x="958" y="136" font-size="14" font-weight="bold" fill="#506973" text-anchor="end" letter-spacing="1">FINAL LOSS</text>
+    <path d="M672 172h30" stroke="#007a69" stroke-width="3"/><circle cx="687" cy="172" r="5" fill="#007a69"/>
+    <text x="714" y="178" font-size="18">0.001</text>
+    <text x="958" y="178" font-size="20" font-weight="bold" text-anchor="end">0.82152</text>
+    <path d="M672 217h30" stroke="#ac4924" stroke-width="3"/><circle cx="687" cy="217" r="5" fill="#ac4924"/>
+    <text x="714" y="223" font-size="18">0.005</text>
+    <text x="958" y="223" font-size="20" font-weight="bold" text-anchor="end">0.05371</text>
+    <rect x="665" y="249" width="301" height="86" rx="10" fill="#dcf1eb"/>
+    <text x="682" y="276" font-weight="bold" fill="#006b5e" font-size="16">Replay at 0.005</text>
+    <text x="682" y="299" font-size="15">All five losses and the final weights</text>
+    <text x="682" y="319" font-size="15">match the original run exactly.</text>
+    <text x="36" y="376" fill="#506973" font-size="15">RoboDataKit v1.8 · Two-camera reaching experiment · Synthetic demonstrations on one CPU host</text>
+  </g>
+</svg>
