@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "1.7.0"
+version = "1.8.0"
 description = "Audit, convert and annotate robot demonstrations, then measure their effect on imitation learning"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -18,6 +18,7 @@ vision = ["torch>=2.6,<3", "torchvision>=0.21", "pandas>=2","av>=12","Pillow>=10
 sim = ["mujoco>=3.3.7,<4", "Pillow>=10.1"]
 train = ["torch>=2.6,<3", "pandas>=2"]
 curate = ["pandas>=2", "scipy>=1.9", "scikit-learn>=1.3,<1.8", "av>=12", "Pillow>=10.1"]
+experiments = ["mlflow==3.19.0", "wandb==0.32.0"]
 streaming = ["torch>=2.6,<3", "webdataset==1.0.2", "boto3>=1.40,<2"]
 distributed = ["ray==2.61.0", "boto3>=1.40,<2"]
 emulator = ["moto[server,s3]>=5.2.7,<6"]
@@ -35,7 +36,7 @@ robodatakit = "robodatakit.cli:main"
 packages = ["robodatakit"]
 
 [tool.setuptools.package-data]
-robodatakit = ["study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
+robodatakit = ["experiments.html", "study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
 
 
 [tool.ruff]

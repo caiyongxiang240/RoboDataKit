@@ -39,6 +39,7 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Publish a versioned collection | `batch`, `batch-verify`, `batch-diff`, `batch-select` | [Parallel processing, recovery and benchmarks](INFRASTRUCTURE.md) |
 | Recover on another machine | `s3-stage`, `ray-batch`, `s3-verify`, `s3-fetch` | [Shared checkpoints and distributed scheduling](DISTRIBUTED.md) |
 | Stream decisions to training processes | `stream-pack`, `stream-publish`, `stream-train`, `stream-benchmark` | [Shards, prefetch and gradient averaging](STREAMING.md) |
+| Track, compare and reproduce policies | `stream-train --experiment`, `experiment-compare`, `experiment-reproduce` | [Experiment tracking and model versions](EXPERIMENTS.md) |
 
 ## Resume a conversion
 
@@ -72,6 +73,17 @@ python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5
 ```
 
 The [loader benchmark](reference/stream-benchmark.json) compares cold and repeat reads with different prefetch settings. Each pass checks that every decision appears exactly once.
+
+## Trace a model version to its training run
+
+What changes when a policy takes a larger optimization step? The [experiment guide](EXPERIMENTS.md) uses the same 24 decisions to train two policies at different learning rates. It registers both versions in a local MLflow database, records the measurements with Weights & Biases in offline mode and repeats the second run from its original seed.
+
+```bash
+python -m pip install ".[convert,streaming,experiments]"
+python examples/experiment_lab.py lab18
+```
+
+Open `lab18/comparison/index.html` to inspect the loss curves, the one setting that changed and the weights shared by the candidate and its replay. The [recorded results](reference/experiment-lab.json) include prediction checks for both model versions.
 
 ## Reproduce the grasp experiment
 

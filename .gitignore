@@ -54,6 +54,11 @@ lab14/
 lab15/
 lab16/
 lab17/
+lab18/
+wandb/
+mlruns/
+mlartifacts/
+mlflow.db*
 *.gguf
 annotation-review-*.json
 *.annotation.json
