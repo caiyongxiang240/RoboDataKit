@@ -140,3 +140,5 @@ The [training adapter](robodatakit/vla_scenario.py) adds the time since the last
 Run `python -m unittest tests.test_scenario` to verify the two clocks, the policy comparison, the sensor experiments and pixel equality between live and reconstructed observations.
 
 A successful recovery still costs time. Could the robot keep the person in view throughout the turn? [v2.2 · Closed-loop evaluation](CLOSED_LOOP.md) holds the scene and the policy fixed and updates the steering direction after each observation.
+
+[Guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md)

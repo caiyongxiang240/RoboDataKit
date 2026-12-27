@@ -1,4 +1,4 @@
-# RoboDataKit guide · From one anomalous frame to a reproducible grasp experiment
+# RoboDataKit guide · From a recorded frame to a policy decision
 
 A [public SO-101 dataset](reference/SO101-NOTICE.md) contains 50 pick-and-place demonstrations. All 11,939 frames have ordered timestamps and valid joint readings and commands. Yet the gripper in episode 1 triggers both a velocity alert and an acceleration alert at frame 126. **Should that frame stay in the training set?**
 
@@ -53,6 +53,8 @@ Now remove the machine that wrote the first checkpoint. [v1.6 · Distributed pro
 A verified collection can still reach the optimizer in the wrong proportions. [v1.7 · Streaming and distributed training](STREAMING.md) follows 24 decisions across five archives. Predict what happens when one of two training processes runs out of data, then check the last update against a single-process reference.
 
 Once the training processes agree on the data, can another run recover the same policy? [v1.8 · Experiments and model versions](EXPERIMENTS.md) changes one learning rate, traces two registered versions to their training histories and repeats the second run. Compare the weights even when the checkpoint files differ.
+
+## Does the deployed policy preserve the decision?
 
 The same weights can produce different actions if a client reverses the two cameras. [v1.9 · Policy deployment](DEPLOYMENT.md) sends the views in reverse key order, verifies the returned commands and switches the running service to the second policy. Roll back to the first version, then compare inference time with the time the client waits for a response.
 
@@ -120,4 +122,4 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Mobile simulation](SCENARIO.md) | Two instructions at each of three starting distances | Test both requests at a fourth distance and replay the resulting camera trajectories. |
 | [Tracking and recovery](CLOSED_LOOP.md) | Six scenes with paired controllers and two instructions | Identify an early stop, time the return of a lost track and count the losses that persist until timeout. |
 
-[Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

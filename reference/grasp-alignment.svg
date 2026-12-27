@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="332" viewBox="0 0 1000 332" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">ACT grasp outcomes by training seed</title>
+  <desc id="desc">Each pair compares training with aligned images and a delay of 2 frames. The policies share 12 standard cube positions per training seed.</desc>
+  <rect width="1000" height="332" fill="#f5f9fa" rx="14" />
+  <text x="30" y="38" fill="#15333f" font-size="21" font-weight="700" text-anchor="start">Successful grasps out of 12</text>
+  <line x1="698" y1="26" x2="698" y2="306" stroke="#d3e1e3" stroke-width="1" />
+  <text x="730" y="38" fill="#15333f" font-size="21" font-weight="700" text-anchor="start">Overall success</text>
+  <text x="46" y="260.0" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">0</text>
+  <line x1="60" y1="254.0" x2="665" y2="254.0" stroke="#d3e1e3" stroke-width="1" />
+  <text x="46" y="215.0" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">3</text>
+  <line x1="60" y1="209.0" x2="665" y2="209.0" stroke="#d3e1e3" stroke-width="1" />
+  <text x="46" y="170.0" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">6</text>
+  <line x1="60" y1="164.0" x2="665" y2="164.0" stroke="#d3e1e3" stroke-width="1" />
+  <text x="46" y="125.0" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">9</text>
+  <line x1="60" y1="119.0" x2="665" y2="119.0" stroke="#d3e1e3" stroke-width="1" />
+  <text x="46" y="80.0" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">12</text>
+  <line x1="60" y1="74.0" x2="665" y2="74.0" stroke="#d3e1e3" stroke-width="1" />
+  <line x1="85.20833333333333" y1="134.0" x2="85.20833333333333" y2="149.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="85.20833333333333" cy="134.0" r="7" fill="#00776c" />
+  <rect x="78.20833333333333" y="142.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="85.20833333333333" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">101</text>
+  <line x1="135.625" y1="74.0" x2="135.625" y2="239.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="135.625" cy="74.0" r="7" fill="#00776c" />
+  <rect x="128.625" y="232.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="135.625" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">102</text>
+  <line x1="186.04166666666669" y1="179.0" x2="186.04166666666669" y2="194.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="186.04166666666669" cy="179.0" r="7" fill="#00776c" />
+  <rect x="179.04166666666669" y="187.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="186.04166666666669" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">103</text>
+  <line x1="236.45833333333334" y1="134.0" x2="236.45833333333334" y2="239.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="236.45833333333334" cy="134.0" r="7" fill="#00776c" />
+  <rect x="229.45833333333334" y="232.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="236.45833333333334" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">104</text>
+  <line x1="286.875" y1="89.0" x2="286.875" y2="239.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="286.875" cy="89.0" r="7" fill="#00776c" />
+  <rect x="279.875" y="232.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="286.875" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">105</text>
+  <line x1="337.2916666666667" y1="104.0" x2="337.2916666666667" y2="209.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="337.2916666666667" cy="104.0" r="7" fill="#00776c" />
+  <rect x="330.2916666666667" y="202.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="337.2916666666667" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">106</text>
+  <line x1="387.7083333333333" y1="149.0" x2="387.7083333333333" y2="149.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="378.7083333333333" cy="149.0" r="7" fill="#00776c" />
+  <rect x="389.7083333333333" y="142.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="387.7083333333333" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">107</text>
+  <line x1="438.125" y1="104.0" x2="438.125" y2="194.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="438.125" cy="104.0" r="7" fill="#00776c" />
+  <rect x="431.125" y="187.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="438.125" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">108</text>
+  <line x1="488.5416666666667" y1="134.0" x2="488.5416666666667" y2="119.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="488.5416666666667" cy="134.0" r="7" fill="#00776c" />
+  <rect x="481.5416666666667" y="112.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="488.5416666666667" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">109</text>
+  <line x1="538.9583333333333" y1="119.0" x2="538.9583333333333" y2="89.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="538.9583333333333" cy="119.0" r="7" fill="#00776c" />
+  <rect x="531.9583333333333" y="82.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="538.9583333333333" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">110</text>
+  <line x1="589.375" y1="134.0" x2="589.375" y2="254.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="589.375" cy="134.0" r="7" fill="#00776c" />
+  <rect x="582.375" y="247.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="589.375" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">111</text>
+  <line x1="639.7916666666666" y1="89.0" x2="639.7916666666666" y2="179.0" stroke="#90a6b0" stroke-width="3" />
+  <circle cx="639.7916666666666" cy="89.0" r="7" fill="#00776c" />
+  <rect x="632.7916666666666" y="172.0" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="639.7916666666666" y="283" fill="#47616c" font-size="16" font-weight="400" text-anchor="middle">112</text>
+  <text x="362" y="313" fill="#15333f" font-size="17" font-weight="400" text-anchor="middle">Training seed</text>
+  <circle cx="738" cy="78" r="7" fill="#00776c" />
+  <text x="757" y="84" fill="#15333f" font-size="18" font-weight="400" text-anchor="start">Aligned images</text>
+  <text x="730" y="136" fill="#15333f" font-size="40" font-weight="700" text-anchor="start">74.3%</text>
+  <text x="966" y="134" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">107 of 144</text>
+  <rect x="731" y="197" width="14" height="14" rx="2" fill="#ffffff" stroke="#b64c1c" stroke-width="3" />
+  <text x="757" y="210" fill="#15333f" font-size="18" font-weight="400" text-anchor="start">Delay of 2 frames</text>
+  <text x="730" y="262" fill="#15333f" font-size="40" font-weight="700" text-anchor="start">36.8%</text>
+  <text x="966" y="260" fill="#47616c" font-size="17" font-weight="400" text-anchor="end">53 of 144</text>
+  <line x1="730" y1="167" x2="966" y2="167" stroke="#d3e1e3" stroke-width="1" />
+</svg>

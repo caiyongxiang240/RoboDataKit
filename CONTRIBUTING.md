@@ -61,6 +61,8 @@ Compare `check08.html` with `subsets/curation.json`. Verify the budget, the vali
 | [Mobile simulation](SCENARIO.md) | Run `python -m unittest tests.test_scenario`. Check the sensing and motion clocks, the tracker and the reconstructed camera images. Use synthetic motion for public fixtures. |
 | [Closed-loop evaluation](CLOSED_LOOP.md) | Run `python -m unittest discover -s tests -p 'test_scenario*.py'` and `python -m unittest tests.test_jeplo_motion`. With `.[vla,replay]`, run `OMP_NUM_THREADS=1 python examples/scenario_lab.py lab22`. Check the failed distance verification in scene 03 and the unresolved loss in scene 06. |
 
+Keep the [command index](docs/README.md) and [user guide](GUIDE.md) in sync when adding a command or chapter. Run `python -m unittest tests.test_documentation` to check local links, chapter coverage, command names and the grasp results in the overview. If the paired study changes, regenerate the [figure](reference/grasp-alignment.svg) from the verified [trial records](reference/README.md) and review the new counts before replacing it.
+
 Browser tests require Playwright and Chromium. Run `python -m tests.browser_review`, `python -m tests.browser_annotation` and `python -m tests.browser_study` as applicable. Each accepts an optional path to a Chromium executable. Inspect mobile and desktop layouts, keyboard controls, import, export and error messages.
 
 ## Releases

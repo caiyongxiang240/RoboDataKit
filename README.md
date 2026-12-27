@@ -1,158 +1,110 @@
-# RoboDataKit
+# ![](docs/mark.svg) RoboDataKit
 
-**Robot demonstration quality, curation and policy evaluation for LeRobot v3.**
+[![Continuous integration](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml)
+[User guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md) · [Experiment records](reference/README.md)
 
-Trace an anomalous action back to its camera frames, review it, rebuild the affected episodes and compare policies on held-out demonstrations and simulated grasps. Start with a local dataset. When a collection spans machines, distribute the conversion across workers and preserve the same dataset version.
+RoboDataKit is a Python package for **preparing robot demonstrations and testing how data quality affects learned behavior**. A demonstration records what a robot observed and what it did next. A policy uses those observations to choose an action.
 
-[User guide](GUIDE.md) · [Batch processing](INFRASTRUCTURE.md) · [Distributed conversion](DISTRIBUTED.md) · [Data curation](CURATION.md) · [Vision and simulation](VISION.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+- **Prepare training data.** Align images with commands, review unusual motion and build LeRobot v3 datasets that preserve the source of each frame.
+- **Evaluate policies.** Change one aspect of the data, hold the training budget fixed and compare the resulting policies in identical simulated scenes.
 
-![MuJoCo grasp evaluation showing synchronized top and oblique cameras, object height, contact history and success rates](docs/grasp-evaluation.png)
+[Experimental results](#experimental-results) · [Installation](#installation) · [Getting started](#getting-started) · [Architecture](#architecture) · [Contributing](#contributing)
 
-## Try a dataset check
+## Experimental results
 
-Run these commands from the repository root with Python 3.12 on macOS or Linux. The example creates a small synthetic dataset. No camera, GPU or credentials are required.
+A camera can capture an image before a command and write it to disk afterward. Matching images by write time can give a policy an older view of the object. **How much does a two-frame delay affect grasp success?**
+
+We ran a [grasp study](STUDY.md) in the MuJoCo physics simulator. For each model, we trained one policy with images aligned by capture time and another with images from 200 milliseconds earlier. Each pair shared the same 48 demonstrations, initial weights and training budget.
+
+We repeated training with 12 random seeds and tested each policy at the same 12 cube positions. A grasp counted as successful if both fingers stayed in contact after grasping the cube and the cube remained at least 8 cm above its starting height for the final 0.4 seconds.
+
+| Policy | Delayed images | Aligned images | Difference |
+|---|---:|---:|---:|
+| Action Chunking Transformer (ACT) | 53/144 (36.8%) | 107/144 (74.3%) | **+37.5 percentage points** |
+| Diffusion Policy | 0/144 (0.0%) | 15/144 (10.4%) | **+10.4 percentage points** |
+
+For ACT, the effect varied across training runs. Alignment produced 11 more successful grasps with seed 102 and two fewer with seed 110.
+
+[![ACT grasp counts for 12 paired training seeds. Aligned images lead in nine pairs, delayed images lead in two and one pair ties.](reference/grasp-alignment.svg)](STUDY.md)
+
+The [statistical analysis](STUDY.md#6-how-stable-is-a-gap-of-375-percentage-points) treats each training seed as one independent repetition. After correction for eight planned comparisons, the adjusted p-values were 0.0820 for ACT and 0.0625 for Diffusion Policy. Both exceed the 0.05 significance threshold.
+
+## Installation
+
+Use Python 3.12 on macOS or Linux. Run the examples from the repository root.
 
 ```bash
+git clone https://github.com/caiyongxiang240/RoboDataKit.git
+cd RoboDataKit
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
+```
+
+The base package uses NumPy and PyArrow. All three examples below run on a local CPU. Use fresh output paths when repeating them. The [examples guide](examples/README.md) lists the additional packages for video, training, simulation and deployment.
+
+## Getting started
+
+### Recompute the grasp results
+
+```bash
+robodatakit study-report reference/study-grasp.json --output lab14/reference
+```
+
+Open `lab14/reference/report.html`. Select **ACT**, **Standard** and **Camera lag of 2 frames**. Each row represents one training seed. Select a cell to inspect contact and lift for one matched pair. The command verifies the [saved trials](reference/study-grasp.json) and recomputes the statistics. To train the policies again, follow the [training protocol](STUDY.md#7-repeat-the-training-experiment).
+
+### Check a dataset
+
+```bash
 python examples/make_demo.py demo-ok
 robodatakit check demo-ok
 ```
 
-Expect three episodes, 18 frames and zero errors. To see a failure, run `python examples/make_demo.py demo-bad --broken` and then `robodatakit check demo-bad`. It identifies a nonfinite action and a repeated timestamp. The validator returns `0` for a completed check with no errors, `1` for data errors and `2` for an incomplete scan or output failure.
+The example creates three LeRobot v3 demonstrations. The validator checks metadata and numeric frame tables. You can read the same report in Python.
 
-## From raw data to a policy
+```python
+from robodatakit import check
 
-| Task | Commands | Implementation notes |
-|---|---|---|
-| Check tables and motion | `check`, `check --trajectory` | [Time series and anomaly detection](TRAJECTORY.md) |
-| Review events against camera frames | `replay`, `review` | [Synchronized replay](REPLAY.md) · [Human review](REVIEW.md) |
-| Trim and rebuild episodes | `clean` | [Video segments, indices and frame lineage](CLEAN.md) |
-| Measure quality and coverage | `score`, `analyze` | [Quality dimensions](QUALITY.md) · [Trajectory diversity](DISTRIBUTION.md) |
-| Select training data | `curate` | [Deduplication, grouped holdouts and sampling](CURATION.md) |
-| Train state policies | `train`, `benchmark`, `evaluate` | [Sequence replay, checkpoints and validation](TRAINING.md) |
-| Compare visual policies | `grasp-demo`, `vision-prepare`, `vision-train`, `vision-eval` | [Causal RGB alignment, ACT and diffusion](VISION.md) |
-| Convert recordings | `convert`, `verify-conversion` | [HDF5 and LeRobot](CONVERSION.md) · [ROS 2 and RLDS](INTEROP.md) |
-| Annotate video | `annotate`, `finalize-annotation`, `annotation-stats` | [Keyframes and human review](ANNOTATION.md) |
-| Measure training effects | `study`, `study-report` | [Matched grasp trials and paired inference](STUDY.md) |
-| Publish a versioned collection | `batch`, `batch-verify`, `batch-diff`, `batch-select` | [Parallel processing, recovery and benchmarks](INFRASTRUCTURE.md) |
-| Recover on another machine | `s3-stage`, `ray-batch`, `s3-verify`, `s3-fetch` | [Shared checkpoints and distributed scheduling](DISTRIBUTED.md) |
-| Stream decisions to training processes | `stream-pack`, `stream-publish`, `stream-train`, `stream-benchmark` | [Shards, prefetch and gradient averaging](STREAMING.md) |
-| Track, compare and reproduce policies | `stream-train --experiment`, `experiment-compare`, `experiment-reproduce` | [Experiment tracking and model versions](EXPERIMENTS.md) |
-| Export, verify and serve a policy | `deploy-export`, `deploy-verify`, `deploy-benchmark`, `deploy-serve` | [Policy deployment and inference](DEPLOYMENT.md) |
-| Monitor a policy and learn from corrections | `feedback-profile`, `feedback-ros`, `feedback-inspect`, `feedback-review`, `feedback-train` | [Online monitoring and policy updates](FEEDBACK.md) |
-| Adapt a policy to instructions | `vla-train`, `vla-predict`, `vla-grasp` | [OpenVLA, SmolVLA and low-rank adaptation](VLA.md) |
-| Test search and recovery | `scenario`, `scenario-replay`, `vla-scenario-demo`, `vla-scenario` | [Closed-loop simulation](SCENARIO.md) |
-
-## Resume a conversion
-
-Each recording has its own checkpoint. The example creates eight small two-camera recordings. Process two of the four shards, then run the full plan. The second run verifies and reuses the first four conversions before publishing a version of the complete collection.
-
-```bash
-python -m pip install ".[convert]"
-python examples/make_batch_demo.py lab15/input
-robodatakit batch lab15/input/plan.json --store lab15/store --workers 2 --shard-size 2 --max-shards 2
-robodatakit batch lab15/input/plan.json --store lab15/store --workers 2 --shard-size 2
-robodatakit batch-verify lab15/store
+report = check("demo-ok")
+print(report["status"], report["episodes_seen"], report["rows_read"])
+# PASS 3 18
 ```
 
-The [infrastructure chapter](INFRASTRUCTURE.md) shows how to replace one field mapping, inspect the resulting change and recover a previous version. The included [benchmark](reference/batch-benchmark.json) records elapsed time, throughput and memory use for serial and parallel conversion, restart and cache reuse.
+A valid table can still contain unusual motion. The [user guide](GUIDE.md) follows two gripper alerts at frame 126 of a [public SO-101 robot arm recording](reference/SO101-NOTICE.md) through synchronized camera views and a simulated review.
 
-What happens if the original worker disappears with its local disk? The [distributed example](DISTRIBUTED.md) replaces a worker after two conversions. Ray assigns the remaining work to new nodes. The workers retrieve verified results from shared object storage and reproduce the local version. The example runs on one machine with an emulated Amazon Simple Storage Service (S3) endpoint.
+### Run a closed-loop comparison
 
-```bash
-python -m pip install ".[convert,distributed,emulator]"
-python examples/ray_lab.py lab16
-robodatakit batch-verify lab16/restored
-```
-
-## Train from a shared collection
-
-The [streaming example](STREAMING.md) follows 24 decisions from a verified collection to two training processes. One process receives 14 decisions and the other receives 10. Inspect `lab17/two-ranks/report.json` to see how they complete four synchronized updates.
+In a closed loop, the robot observes the consequences of each action before choosing the next one. The [mobile simulator](CLOSED_LOOP.md) compares a robot that keeps its initial heading with one that turns as a person moves.
 
 ```bash
-python -m pip install ".[convert,streaming,emulator]"
-python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5
+robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules
 ```
 
-The [loader benchmark](reference/stream-benchmark.json) compares cold and repeat reads with different prefetch settings. Each pass checks that every decision appears exactly once.
+Open `lab22-rules/scene-01.html` and select **Next loss**. At 5.80 seconds the first robot loses the person. The second keeps the person in view.
 
-## Trace a model version to its training run
+Across [six simulated scenes](reference/scenario-lab.json), the fixed controller passed the stopping distance check in two scenes and the pursuit controller in five. Replaying [measured robot body tilt](reference/scenario-gait.json) in the same simulation changed those counts to two and four.
 
-What changes when a policy takes a larger optimization step? The [experiment guide](EXPERIMENTS.md) uses the same 24 decisions to train two policies at different learning rates. It registers both versions in a local MLflow database, records the measurements with Weights & Biases in offline mode and repeats the second run from its original seed.
+## Architecture
 
-```bash
-python -m pip install ".[convert,streaming,experiments]"
-python examples/experiment_lab.py lab18
-```
+The unit of data is a **decision**. It links a command to the state and camera observations available when the robot acted. An episode groups decisions from one demonstration. The package preserves episode boundaries when it selects examples, assembles training sequences and evaluates predictions.
 
-Open `lab18/comparison/index.html` to inspect the loss curves, the one setting that changed and the weights shared by the candidate and its replay. The [recorded results](reference/experiment-lab.json) include prediction checks for both model versions.
+| Modules in `robodatakit` | Responsibility |
+|---|---|
+| [`conversion`](robodatakit/conversion.py) | Align camera frames and commands across [recording formats](CONVERSION.md) and [verify each exported decision](INTEROP.md). |
+| [`audit`](robodatakit/audit.py) · [`review`](robodatakit/review.py) | Locate suspect frames and show the corresponding motion and camera evidence. |
+| [`clean`](robodatakit/clean.py) · [`curation`](robodatakit/curation.py) | Rebuild continuous episodes and keep fragments of the same source in one split. |
+| [`training`](robodatakit/training.py) · [`visual`](robodatakit/visual.py) | Train PyTorch policies from joint states or synchronized camera views. |
+| [`vision_corpus`](robodatakit/vision_corpus.py) · [`vla`](robodatakit/vla.py) | Adapt vision-language-action models such as [OpenVLA and SmolVLA](VLA.md) to predict actions from images and instructions. |
+| [`study`](robodatakit/study.py) · [`scenario_eval`](robodatakit/scenario_eval.py) | Compare matched grasps or evaluate tracking, loss and recovery. |
+| [`batch`](robodatakit/batch.py) · [`streaming`](robodatakit/streaming.py) | Publish versioned collections and distribute training examples across PyTorch workers. |
+| [`deployment`](robodatakit/deployment.py) · [`feedback`](robodatakit/feedback.py) | Verify a stream-trained policy, serve a release and collect incidents for review. |
 
-## Verify a policy before switching versions
+The [architecture guide](docs/architecture.md) traces the files that connect these modules. To follow one policy from training to deployment, [run the three linked examples](examples/README.md#from-training-to-monitoring). They track dataset versions and training parameters with MLflow and Weights & Biases, verify an exported model and evaluate a candidate trained on reviewed corrections.
 
-Does the deployed policy still predict the same actions? Use the two versions registered above. The [deployment guide](DEPLOYMENT.md) exports each policy to the Open Neural Network Exchange (ONNX) format, checks every predicted command against PyTorch and switches a running FastAPI service between the two versions.
+### Processing larger collections
 
-```bash
-python -m pip install ".[deploy]"
-python examples/deployment_lab.py lab18 lab19
-```
+Workers can convert recordings on one machine or share verified results through [Ray and object storage](DISTRIBUTED.md). In a [local benchmark](INFRASTRUCTURE.md#6-measure-the-cost-of-recovery), four workers processed 256 recordings in a median of 4.26 seconds, compared with 10.15 seconds for one worker. Both produced the same dataset version. The [measurements](reference/batch-benchmark.json) cover three repetitions per configuration on one Apple Silicon machine.
 
-Compare the [recorded measurements](reference/deployment-lab.json) with `lab19/results.json`. The example times model execution and the full local request separately. The guide also shows how to compile and verify a TensorRT engine on an NVIDIA graphics processor.
+## Contributing
 
-## Follow a change in camera lighting
-
-A model can pass every conversion check and still see a different scene after deployment. The [monitoring guide](FEEDBACK.md) changes the lighting in one camera, saves the affected decisions and trains a candidate on reviewed commands. Continue from the two examples above.
-
-```bash
-python -m pip install ".[feedback]"
-python examples/feedback_lab.py lab18 lab19 lab20
-```
-
-The [recorded experiment](reference/feedback-lab.json) holds out two complete synthetic sessions. Their average command error falls from 0.1415 to 0.0597 radians. The guide then connects the same monitor to Robot Operating System 2 (ROS 2), collects metrics with Prometheus and displays them in Grafana.
-
-## Reproduce the grasp experiment
-
-Use an OpenGL-capable environment. See the [setup guide](VISION.md) for headless Linux. The default benchmark trains small CPU models on generated demonstrations.
-
-```bash
-python -m pip install -c reference/vision-py312.txt ".[vision,sim,curate]"
-robodatakit grasp-demo --output lab10
-robodatakit vision-train lab10 --plan examples/vision_grasp.json --output runs/grasp
-python examples/paired_grasp.py lab10 > runs/paired.json
-```
-
-Open `runs/grasp/report.html` locally to inspect one training seed, frame by frame. The paired experiment compares the following ACT-style policies over **three training seeds** using the same 20 scenes per domain. A successful grasp requires bilateral contact and at least 8 cm of lift throughout the final 0.4 seconds, with no contact loss after acquisition.
-
-| Policy input | In-domain success | Shifted object positions |
-|---|---:|---:|
-| Joint state and control phase | 21.7% | 0.0% |
-| State, phase and top camera | 93.3% | 40.0% |
-| State, phase and both cameras | 95.0% | 25.0% |
-
-The top view supplied object position information missing from the initial joint state. The second camera gave little improvement in-domain and lower mean success on shifted positions. The direction of the difference varied across seeds. See the [experimental protocol and limitations](VISION.md) before interpreting the results.
-
-These figures come from a simulated Cartesian gripper lifting a cube. The separate [SO-101 data example](reference/SO101-NOTICE.md) measures offline action prediction only. The repository contains code, configuration and example summaries. Raw videos, training snapshots and model weights are excluded.
-
-## Change the instruction
-
-What should a robot do when the person it was approaching walks out of view? The [language experiment](VLA.md) starts two trials with identical observations and different instructions. The [simulator](SCENARIO.md) recomputes what the robot sees after each move. Replay the first trial with the path and tracking state beside the camera view.
-
-```bash
-python -m pip install ".[vla,sim,replay]"
-OMP_NUM_THREADS=1 python examples/vla_lab.py lab21
-robodatakit scenario-replay lab21/approach.json --overview --output lab21/approach.mp4
-```
-
-The example trains a small CPU policy. The guide shows how to use local OpenVLA and SmolVLA checkpoints with the same observations and evaluation protocol.
-
-## Development
-
-```bash
-python -m pip install -c reference/vision-py312.txt ".[analysis,curate,convert,rosbag2,train,vision,sim,dev]"
-python -m unittest discover -s tests
-python -m ruff check .
-python -m ruff format --check .
-```
-
-The [CI workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12. The 3.12 job also runs CPU training, MuJoCo rendering and a live ROS 2 prediction. Separate jobs verify alert rules, query the Grafana dashboard and exercise OpenVLA and SmolVLA with miniature models. Tests for missing optional dependencies skip automatically. Data provenance and licensing for the SO-101 examples are documented [separately](reference/SO101-NOTICE.md).
+Start with the [contributor guide](CONTRIBUTING.md) for environment setup, regression tests and pull requests. The [release history](CHANGELOG.md) describes compatibility across versions. The [roadmap](ROADMAP.md) outlines the next experiments.

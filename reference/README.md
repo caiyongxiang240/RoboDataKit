@@ -1,0 +1,47 @@
+# Experiment records
+
+[Overview](../README.md) · [Run the examples](../examples/README.md) · [Command reference](../docs/README.md)
+
+The repository includes measurements that you can inspect before training a model. Start with the outcome you want to verify. The records distinguish physical observations, simulated tasks and measurements of the software itself.
+
+## Camera timing and simulated grasp success
+
+The [study plan](../examples/study_grasp.json) specifies two policy architectures, six data conditions and 12 training seeds. The [recorded study](study-grasp.json) contains 144 training runs, each evaluated at 12 standard and 12 edge positions in MuJoCo. This yields 3,456 simulated grasps. The scripted controls are separate.
+
+To verify the timing comparison in the [overview](../README.md#experimental-results), run these commands from the repository root after installing the base package.
+
+```bash
+robodatakit study-report reference/study-grasp.json --output lab14/check
+python examples/plot_alignment.py --output lab14/check/alignment.svg
+```
+
+1. The [analysis code](../robodatakit/study.py) verifies the fingerprint of the observations. It recomputes `stats.comparisons` in `lab14/check/report.json`.
+2. Select `variant = lagged` and `domain = in_domain`. Each model has 12 pairs of training runs. Within each pair, the aligned and delayed policies face the same cube positions.
+3. For the Action Chunking Transformer (ACT), 69 matched trials favor alignment, 15 favor delay and 60 tie. The difference is (69 − 15) / 144, or 37.5 percentage points. The [chart](grasp-alignment.svg) shows all 12 seed pairs.
+4. The [paired analysis](../STUDY.md) uses whole training runs for inference. The field `p_holm` accounts for all eight planned comparisons. The edge positions provide a separate test of behavior outside the training region.
+
+## Robot recordings and simulated tasks
+
+| Evidence | How to interpret it |
+|---|---|
+| [SO-101 tables](so101.json) and [motion statistics](so101-motion.json) | The public robot arm recording contains 50 episodes and 11,939 frames. Excluding episode boundaries leaves 11,889 adjacent pairs. |
+| [SO-101 review](so101-simulated-review.json) | The [guide](../GUIDE.md) uses simulated review decisions to demonstrate trimming. See the [recording notice](SO101-NOTICE.md) for provenance and licensing. |
+| [Example errors](broken.json) and [motion events](motion.json) | Generated datasets illustrate how [structural checks](../AUDIT.md) and [trajectory checks](../TRAJECTORY.md) locate different faults. |
+| [Language-conditioned grasping](vla-lab.json) | A small CPU policy predicts continuous gripper commands. The [experiment](../VLA.md) also trains a separate mobile activity policy. |
+| [Mobile comparison](scenario-lab.json) and [recorded gait](scenario-gait.json) | The [six scenarios](../examples/scenario_plan.json) use simulated people and robot routes. Only the second experiment replays measured Go2 body tilt. |
+| [SmolVLA outage trial](scenario-smolvla.json) | Eight training updates and one [outage scene](../examples/scenario_outage.json) exercise the pretrained model. Both approaches time out after losing the person. [Inspect the failure](../CLOSED_LOOP.md#check-a-pretrained-model-on-one-outage). |
+
+## Processing and deployment
+
+| Experiment | Reproduction check |
+|---|---|
+| [Batch conversion](batch-benchmark.json) | Compare `runs` across three repetitions. One and four workers publish the same version. A restart reuses 128 of 256 recordings. [Protocol](../INFRASTRUCTURE.md) |
+| [Distributed conversion](distributed-benchmark.json) | The recorded benchmark uses Ray processes on one host and a local object storage emulator. [Worker replacement](../DISTRIBUTED.md) |
+| [Streaming](stream-benchmark.json) | Compare first-batch latency and steady throughput for cold and repeat reads under the same cache budget. [Loader settings](../STREAMING.md) |
+| [Experiment tracking](experiment-lab.json) and [loss curves](experiment-loss.svg) | The second policy and its replay share the same batch order, loss history and weights. [Run comparison](../EXPERIMENTS.md) |
+| [Deployment](deployment-lab.json) | Each version produces 192 action values on 24 observations. Compare the exported predictions with PyTorch, then check rollback. [Service verification](../DEPLOYMENT.md) |
+| [Reviewed feedback](feedback-lab.json) | Mean absolute command error falls from 0.1415 to 0.0597 radians across two held-out synthetic sessions. This measures prediction accuracy for a reaching task. [Session split](../FEEDBACK.md) |
+
+## Recreate an environment
+
+The Python 3.12 constraint files record dependency versions for [analysis](analysis-py312.txt), [curation](curation-py312.txt), [state training](training-py312.txt), [visual training](vision-py312.txt) and the [grasp study](study-py312.txt). Use the matching file with the installation command in the corresponding chapter. For example, `python -m pip install -c reference/study-py312.txt ".[vision,sim]"` prepares the grasp study environment.
