@@ -1,0 +1,10 @@
+{
+  "rgb_hz": 30,
+  "depth_hz": 10,
+  "decision_hz": 15,
+  "rgb_delay_ms": 25,
+  "depth_delay_ms": 75,
+  "inference_ms": 40,
+  "command_ms": 15,
+  "arrival_overrides": [["rgb", 157, 175]]
+}
