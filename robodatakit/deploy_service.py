@@ -97,7 +97,7 @@ def create_app(store, version, *, backend="onnx", admin_token=None):
 
     active = _Activation(store, version, backend)
     lock = Lock()
-    app = FastAPI(title="RoboDataKit policy inference", version="2.1.0")
+    app = FastAPI(title="RoboDataKit policy inference", version="2.2.0")
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):

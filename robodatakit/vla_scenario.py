@@ -64,7 +64,20 @@ def scenario_demo(output, *, size=48):
     )
 
 
-def run_mobile(policy, instruction, scenario, *, motion=None, camera=None):
+def run_mobile(
+    policy,
+    instruction,
+    scenario,
+    *,
+    motion=None,
+    camera=None,
+    controller="fixed",
+    tuning=None,
+    decision_stride=1,
+):
+    """Hold an activity across sensor updates while the low-level controller keeps observing."""
+    if type(decision_stride) is not int or decision_stride < 1:
+        raise ValueError("decision_stride must be a positive integer")
     spec = policy.spec
     if (
         spec["kind"] != "scenario"
@@ -75,12 +88,29 @@ def run_mobile(policy, instruction, scenario, *, motion=None, camera=None):
     ):
         raise ValueError("expected an activity policy trained on the scenario corpus")
 
+    proposals = []
+
     def decide(obs, history):
+        if len(history) % decision_stride:
+            proposals.append(None)
+            return history[-1][1]
         images, state = _observe(obs, history, spec["size"])
-        scores = policy.predict(images, state, instruction)[0]
+        scores = np.asarray(policy.predict(images, state, instruction)[0], dtype=float)
+        if scores.shape != (len(ACTIONS),) or not np.isfinite(scores).all():
+            raise ValueError("expected one finite score per mobile activity")
+        proposals.append(scores.tolist())
         return ACTIONS[int(scores.argmax())]
 
     policy.reset()
-    trace = run_scenario(scenario, decide, motion=motion, camera=camera)
-    trace["policy"] = dict(instruction=instruction, version=policy.report["version"])
+    trace = run_scenario(
+        scenario, decide, motion=motion, camera=camera, controller=controller, tuning=tuning
+    )
+    for row, proposal in zip(trace["frames"], proposals):
+        row["scores"] = proposal
+    trace["policy"] = dict(
+        instruction=instruction,
+        version=policy.report["version"],
+        decision_stride=decision_stride,
+        actions=list(ACTIONS),
+    )
     return trace

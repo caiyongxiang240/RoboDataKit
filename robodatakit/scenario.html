@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tracking and recovery · RoboDataKit</title>
+<style>
+:root{
+  --ink:#142e3d;--muted:#506779;--line:#d6e1e5;--paper:#f2f6f7;
+  --sea:#006c65;--active:#16877f;--absent:#d8e2e7;--mask:#e59652;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,figure,dl,dd{margin:0}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:1px solid #cad8de;border-radius:7px;background:white;padding:6px 10px;font-weight:570;min-height:35px}
+button:hover:not(:disabled),select:hover{background:#eef6f5;border-color:#8fb9b5}
+button:disabled{color:#8496a2;cursor:default;background:#f6f8f9}
+:focus-visible{outline:3px solid #e78b3a;outline-offset:2px}
+[hidden]{display:none!important}
+header{border-bottom:1px solid var(--line);background:white}
+header>div,main{width:min(1376px,94%);margin:auto}
+.row,.cluster,.key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header>div{min-height:58px;padding:8px 0}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--sea)}
+.brand span{font-size:14px;color:var(--muted);font-weight:500;border-left:1px solid var(--line);margin-left:7px;padding-left:16px;letter-spacing:0}
+small,.meta,figcaption,.note,footer,.scale,.lanes{font-size:12px;color:var(--muted)}
+#clock{font:12px var(--mono)}
+h1{font-size:clamp(23px,2vw,30px);line-height:1.3;letter-spacing:-.7px}
+.lead{margin:19px 0 15px}
+.lead p{color:var(--muted);margin-top:3px;font-size:13px}
+.key{gap:6px}
+.legend{gap:16px;font-size:12px}
+#sensor{font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--active)}
+.dot.target{background:#f2af45;border:1px solid #c88222}
+#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body.single main{max-width:880px}
+body.single #panels{grid-template-columns:1fr}
+.panel,.controls{border-radius:13px;overflow:hidden;background:white;box-shadow:0 2px 6px #15293604;border:1px solid var(--line)}
+.head{padding:12px 16px 10px}
+.which{flex:1;min-width:115px;flex-wrap:nowrap}
+.panel select{min-width:0;width:100%;text-overflow:ellipsis;font-size:15px}
+.tag{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;font:650 13px var(--mono);border-radius:6px;background:var(--tone);color:white}
+.a{--tone:#00776c}
+.b{--tone:#4055a7}
+.outcome{border-radius:5px;background:#edf2f5;color:#455f70;padding:5px 8px;font-weight:590;font-size:12px}
+.unverified{background:#fff0d6;color:#893d00}
+.arrived{background:#ddf4ee;color:#006959}
+.meta{margin-top:8px;gap:4px 10px;overflow-wrap:anywhere}
+.scene{text-transform:capitalize}
+.surface{background:#112536;color:#ebf6f8;position:relative;display:grid;grid-template-columns:1fr 1fr}
+figure{min-width:0}
+figcaption{padding:9px 12px 4px;font-size:11px;text-transform:uppercase;font-weight:580;letter-spacing:1.1px;color:#b8d4df}
+canvas{width:100%;display:block;aspect-ratio:4/3}
+figure+figure{background:#0c1d2c;border-left:1px solid #2a4352}
+.frozen{position:absolute;bottom:0;left:0;right:0;background:#0d1d2cee;padding:5px;text-align:center;font-size:12px;color:white}
+.readings{padding:12px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 10px}
+dt{color:var(--muted);font-size:12px}
+dd{font:540 14px/1.45 var(--mono);margin-top:2px;overflow-wrap:anywhere}
+dd.activity{font-family:inherit;font-weight:650;color:var(--tone);text-transform:capitalize}
+dd.missing{color:#885019}
+.instruction{border-top:1px solid var(--line);padding:8px 16px;color:var(--muted);overflow-wrap:anywhere;font-size:13px}
+.controls{margin:16px 0 12px;padding:14px 18px}
+.transport,.tools{gap:7px}
+#play{background:var(--sea);color:white;border-color:var(--sea);width:88px;justify-content:center}
+#play:hover{background:#00544f}
+#prev,#next{display:grid;place-items:center;width:35px;padding:0}
+#time{font:600 16px var(--mono);padding-left:7px}
+#end{font:12px var(--mono);color:var(--muted)}
+#event{color:#8e4c17;font-weight:630;font-size:13px}
+.tools button,.transport select{font-size:13px}
+.lanes{display:grid;grid-template-columns:32px 56px minmax(0,1fr);align-items:center;margin:9px 7px 0 0;row-gap:2px}
+.lanes .tag{grid-row:span 3}
+#frame,.scale{grid-column:3}
+#frame{width:100%;margin:0;height:22px;accent-color:var(--sea)}
+.scale{display:flex;justify-content:space-between;font:11px var(--mono);margin-bottom:2px}
+.scale span{white-space:nowrap}
+.channel{position:relative;height:11px;background:repeating-linear-gradient(-45deg,#f2f5f6,#f2f5f6 3px,#e7edef 3px,#e7edef 5px);cursor:crosshair}
+.segment{position:absolute;height:100%;background:var(--absent)}
+.live{background:var(--active)}
+.off{background:var(--mask)}
+.cursor{position:absolute;z-index:1;left:var(--pos);top:-4px;bottom:-4px;width:2px;transform:translateX(-1px);background:#122235;box-shadow:0 0 0 1px #ffffffa0}
+.break{grid-column:1/-1;height:4px}
+.explain{margin-top:12px;border-top:1px solid #e2eaee;padding-top:10px}
+.swatch{width:15px;height:10px;border-radius:2px;background:var(--active)}
+.swatch.absent{background:var(--absent)}
+.swatch.off{background:var(--mask)}
+.swatch.end{background:repeating-linear-gradient(-45deg,#f2f5f6,#f2f5f6 3px,#cbd8df 3px,#cbd8df 5px)}
+footer{margin:0 1px 20px}
+summary{cursor:pointer;font-weight:620}
+details p{margin:6px 0;max-width:100ch}
+@media(max-width:1080px){
+  .head{padding:10px}.readings{padding:10px;gap:8px}
+  .which{min-width:180px}
+  dd{font-size:13px}
+  .panel select{font-size:14px}
+  .controls{padding:12px}
+}
+@media(max-width:820px){
+  #panels{grid-template-columns:minmax(0,1fr);gap:12px}
+  main{max-width:650px}
+  .controls{margin-top:12px}
+  .lead{margin:14px 0}
+  #time{padding-left:0;font-size:14px}
+  #clock{font-size:11px}
+  .legend{gap:10px}
+  .brand span{display:none}
+  .meta,dt{font-size:11px}
+}
+@media(max-width:430px){
+  .which{flex-basis:100%}
+  .head{gap:5px}
+  .meta{margin-top:5px}
+  .lanes{grid-template-columns:28px 40px minmax(0,1fr);font-size:11px}
+  .tools button,.transport button,.transport select{font-size:12px;padding:5px 7px}
+  #play{width:66px}
+  .readings{grid-template-columns:repeat(2,minmax(0,1fr))}
+  figcaption{font-size:10px;padding:8px 4px 4px 8px;letter-spacing:.6px}
+  .scores{font-size:11px}
+  .scale.full span:nth-child(even){display:none}
+  #end{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+  <div class="cluster brand">
+    <svg viewBox="0 0 28 28" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 14a10 10 0 0 1 18-6l2 3m0-6v6h-6M24 14a10 10 0 0 1-18 6l-2-3m0 6v-6h6"/><circle cx="14" cy="14" r="3"/></svg>
+    RoboDataKit<span>Closed-loop evaluation</span>
+  </div>
+  <div id="clock"></div>
+</div></header>
+<main>
+  <div class="row lead">
+    <div><h1>Tracking and recovery</h1><p id="subtitle"></p></div>
+    <div class="cluster legend">
+      <select id="sensor" aria-label="Sensor view"><option value="color">Color camera</option><option value="depth">Depth sensor</option></select>
+      <span class="key"><i class="dot"></i>Robot path</span><span class="key"><i class="dot target"></i>Person</span>
+    </div>
+  </div>
+  <section id="panels" aria-label="Policy decisions"></section>
+  <template id="panel">
+    <article class="panel">
+      <div class="head">
+        <div class="row">
+          <label class="cluster which"><span class="tag"></span><select></select></label>
+          <span class="outcome"></span>
+        </div>
+        <div class="row meta"><span class="scene"></span><span class="counts"></span></div>
+      </div>
+      <div class="surface">
+        <figure><figcaption>Camera landmarks</figcaption><canvas class="view" width="640" height="480"></canvas></figure>
+        <figure><figcaption>World map</figcaption><canvas class="map" width="640" height="480"></canvas></figure>
+        <div class="frozen" hidden></div>
+      </div>
+      <dl class="readings"></dl>
+      <p class="instruction" hidden></p>
+      <p class="instruction scores" hidden></p>
+    </article>
+  </template>
+  <section class="controls" aria-label="Playback">
+    <div class="row">
+      <div class="cluster transport">
+        <button id="play" class="cluster">Play</button>
+        <button id="prev" aria-label="Previous frame"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M1 2h2v10H1zM12 2v10L4 7z"/></svg></button>
+        <button id="next" aria-label="Next frame"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M11 2h2v10h-2zM2 2v10l8-5z"/></svg></button>
+        <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        <span id="time"></span><span id="end"></span>
+      </div>
+      <span id="event"></span>
+      <div class="cluster tools">
+        <button id="loss">Next loss</button><button id="recovery">Next recovery</button>
+      </div>
+    </div>
+    <div class="lanes">
+      <input id="frame" type="range" min="0" value="0" step="1" aria-label="Shared observation time">
+      <div class="scale"></div>
+    </div>
+    <div class="row explain">
+      <div class="cluster legend">
+        <span class="key"><i class="swatch"></i>Present</span>
+        <span class="key"><i class="swatch absent"></i>Absent</span>
+        <span class="key"><i class="swatch off"></i>Blocked</span>
+        <span class="key"><i class="swatch end"></i>Run ended</span>
+      </div>
+      <span class="note">Select a sensor row to inspect that instant.</span>
+    </div>
+  </section>
+  <footer>
+    <details><summary>How to read this comparison</summary>
+      <p>Each camera view shows the projected landmarks available at that instant. A few visible landmarks can remain after color detection stops. Blocked readings mark intentional sensor interruptions.</p>
+      <p>Choose the depth sensor to see its 40 by 30 grid. Nearer returns appear brighter. Distances above four meters share the darkest shade. The depth field shows the smallest corrected reading. Range is the estimate available to the tracker.</p>
+      <p>The map shows simulated positions on one scale. Forward at the start of a zero-heading run points up. The robot follows the teal path. The amber path records the person's motion. The policy sees sensor observations and its history. Only the evaluator reads the true separation.</p>
+      <p>Color indicates a detection, depth indicates a valid corrected return, and track indicates an active identifier. A track can survive a brief gap. Recovery marks the first new identifier after a loss. Event buttons move through either displayed run and wrap to the beginning.</p>
+      <p>The robot stops after six consecutive approach readings at or below 1.10 m. A verified arrival also requires a true gap of 1.00 to 1.20 m throughout those six readings. The outcome describes the full run. A survey can correctly finish without approaching. After a run ends, its final frame stays visible with its own timestamp.</p>
+      <p>Speed and yaw rate apply to the next motion interval. A vision-language-action policy chooses the highest scoring activity when it makes a new decision. Its scores need not add up to one.</p>
+    </details>
+  </footer>
+</main>
+<script id="trace-data" type="application/json">___SCENARIOS_JSON___</script>
+<script>
+"use strict";
+const one = (selector, root=document) => root.querySelector(selector);
+const {runs, links, actions, hz, motionHz} = JSON.parse(one("#trace-data").textContent);
+const frame = one("#frame"), play = one("#play"), lanes = one(".lanes");
+const sensor = one("#sensor");
+const seconds = i => (i/hz).toFixed(2) + " s";
+const unit = (v, suffix) => v === null ? "—" : (Math.abs(v)<0.005 ? 0 : v).toFixed(2) + " " + suffix;
+const add = (root, tag, text, cls="") => {
+  const item = document.createElement(tag);
+  item.className = cls;
+  item.textContent = text;
+  root.append(item);
+  return item;
+};
+one("#clock").textContent = motionHz + " Hz motion · " + hz + " Hz sensing";
+document.body.classList.toggle("single", runs.length === 1);
+one("#subtitle").textContent = runs.length === 1
+  ? "Follow the measurements that inform each decision."
+  : "Compare decisions on a shared clock. Jump to a loss to see how each policy responds.";
+
+const panels = runs.slice(0,2).map((_,i) => {
+  const box = one("#panel").content.firstElementChild.cloneNode(true);
+  const letter = i ? "B" : "A", select = one("select",box);
+  box.classList.add(letter.toLowerCase());
+  one(".tag",box).textContent = letter;
+  select.id = i ? "right" : "left";
+  select.setAttribute("aria-label","Run " + letter);
+  runs.forEach((run,j) => select.add(new Option(run.name,j)));
+  select.selectedIndex = i;
+  select.disabled = runs.length === 1;
+  const cells = ["Decision","Track","Depth","Range","Bearing","Speed","Yaw rate","True gap"].map(label => {
+    const field = add(one("dl",box),"div","");
+    add(field,"dt",label);
+    return add(field,"dd","");
+  });
+  cells[0].className = "activity";
+  one("#panels").append(box);
+  let old = i;
+  select.onchange = () => {
+    const other = panels[1-i];
+    if (other.select.value === select.value) other.select.selectedIndex = old;
+    sync();
+  };
+  return {box,select,cells,letter, remember: () => old=select.selectedIndex};
+});
+
+function line(ctx, a, b, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(...a);
+  ctx.lineTo(...b);
+  ctx.stroke();
+}
+function dot(ctx, point, color, radius) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(...point,radius,0,Math.PI*2);
+  ctx.fill();
+}
+function camera(canvas, row) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,640,480);
+  const pts = row.points;
+  for (const [a,b] of links) if (pts[a] && pts[b]) line(ctx,pts[a],pts[b],"#59c9c0",7);
+  for (const p of pts) if (p) dot(ctx,p,"#ffbd6b",5);
+  const detected = pts.filter(Boolean).length;
+  const status = row.colorOff ? "Camera blocked" : row.rgb ? "Detected" : "No detection";
+  canvas.setAttribute("aria-label",status + ", " + detected + " visible landmarks");
+  ctx.font = canvas.clientWidth<240 ? "500 34px sans-serif" : "500 24px sans-serif";
+  if (!detected) {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b7cfdf";
+    ctx.fillText(row.colorOff ? "No camera input" : "No visible landmarks",320,244);
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = row.rgb ? "#69e0cc" : "#ffd18f";
+  ctx.fillText(status,22,454);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#b7cfdf";
+  ctx.fillText(detected + " / 17",618,454);
+}
+
+function depth(canvas,row) {
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,640,480);
+  let count=0;
+  for(const [start,...values] of row.grid || []) {
+    values.forEach((mm,j)=>{
+      const i=start+j;
+      ctx.fillStyle="hsl(172,70%,"+(85-50*Math.min(1,mm/4000))+"%)";
+      ctx.fillRect((i%40)*16,Math.floor(i/40)*16,15,15);
+      count++;
+    });
+  }
+  const status=row.depthOff ? "Depth blocked" : row.grid===null ? "Grid unavailable" :
+    count ? count+" / 1200" : "No returns";
+  canvas.setAttribute("aria-label",status);
+  ctx.font=canvas.clientWidth<240 ? "34px sans-serif" : "24px sans-serif";
+  ctx.textAlign="left";
+  ctx.fillStyle="#b7cfdf";
+  ctx.fillText(status,22,454);
+}
+
+// Both maps keep the same fit and orientation for the entire comparison.
+function mapScale() {
+  let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
+  for (const {run} of panels) for (const row of run.frames) {
+    for (const [x,y] of [row.person,row.robot]) {
+      x0=Math.min(x0,x); x1=Math.max(x1,x);
+      y0=Math.min(y0,y); y1=Math.max(y1,y);
+    }
+  }
+  const s=Math.min(365/Math.max(x1-x0,0.5),530/Math.max(y1-y0,0.5));
+  return {s, point: ([x,y]) => [320-(y-(y0+y1)/2)*s,225-(x-(x0+x1)/2)*s]};
+}
+
+function world(canvas, rows, i) {
+  const {s,point}=scale, ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,640,480);
+  const [ox,oy]=point([0,0]);
+  const meters = 2**Math.floor(Math.log2(130/s)), spacing=meters*s;
+  for(let x=ox%spacing;x<640;x+=spacing) line(ctx,[x,0],[x,480],"#1a3345",1.5);
+  for(let y=oy%spacing;y<480;y+=spacing) line(ctx,[0,y],[640,y],"#1a3345",1.5);
+  const row=rows[i], robot=point(row.robot), target=point(row.person);
+  ctx.setLineDash([7,7]);
+  line(ctx,robot,target,"#688293",2);
+  ctx.setLineDash([]);
+  for(const [kind,color] of [["robot","#55d5c4"],["person","#ffbc55"]]) {
+    ctx.beginPath();
+    for(let j=0;j<=i;j++) ctx.lineTo(...point(rows[j][kind]));
+    ctx.strokeStyle=color;
+    ctx.lineWidth=5;
+    ctx.stroke();
+    dot(ctx,point(rows[0][kind]),color,6);
+  }
+  dot(ctx,target,"#ffbc55",14);
+  ctx.save();
+  ctx.translate(...robot);
+  ctx.rotate(-row.robot[2]);
+  ctx.fillStyle="#55d5c4";
+  ctx.beginPath(); ctx.moveTo(0,-23); ctx.lineTo(-15,15); ctx.lineTo(0,9); ctx.lineTo(15,15); ctx.fill();
+  ctx.restore();
+  for (const x of [24,24+spacing]) line(ctx,[x,437],[x,452],"#afc6d5",2);
+  line(ctx,[24,445],[24+spacing,445],"#afc6d5",2);
+  ctx.font=canvas.clientWidth<240 ? "34px sans-serif" : "24px sans-serif";
+  ctx.fillStyle="#afc6d5";
+  ctx.fillText(meters + " m",36+spacing,453);
+}
+
+function display(panel,index) {
+  const {run,box,cells} = panel;
+  const rows=run.frames, i=Math.min(index,rows.length-1), r=rows[i];
+  const grid=sensor.value==="depth";
+  one("figcaption",box).textContent=grid ? "Depth · 40 × 30" : "Camera landmarks";
+  (grid ? depth : camera)(one(".view",box),r);
+  world(one(".map",box),rows,i);
+  const frozen=one(".frozen",box);
+  frozen.hidden=i===index;
+  frozen.textContent="Final frame at " + seconds(i);
+  const gap=Math.hypot(r.robot[0]-r.person[0],r.robot[1]-r.person[1]);
+  const values=[r.action, r.track===null ? "None" : "#"+r.track,
+    r.depthOff ? "Blocked" : unit(r.depth,"m"), unit(r.range,"m"),
+    unit(r.bearing,"rad"),unit(r.speed,"m/s"),unit(r.yaw,"rad/s"),unit(gap,"m")];
+  cells.forEach((cell,j) => {
+    cell.textContent=values[j];
+    cell.classList.toggle("missing",["None","Blocked"].includes(values[j]));
+  });
+  const scores=one(".scores",box);
+  scores.hidden=!run.instruction;
+  scores.textContent=r.scores ? "Scores · "+actions.map((a,i)=>a+" "+r.scores[i].toFixed(2)).join("   /   ")
+    : "The policy holds its previous decision.";
+}
+
+let last=0, current=0, scale, raf=null;
+function seek(i) {
+  current=Math.max(0,Math.min(i,last));
+  frame.value=current;
+  frame.setAttribute("aria-valuetext",seconds(current));
+  one("#time").textContent=seconds(current);
+  lanes.style.setProperty("--pos",(last ? current*100/last : 0)+"%");
+  one("#prev").disabled=current===0;
+  one("#next").disabled=current===last;
+  const messages=[];
+  for(const p of panels){
+    display(p,current);
+    if(p.run.losses.includes(current)) messages.push(p.letter+" · Track lost");
+    if(p.run.recoveries.includes(current)) messages.push(p.letter+" · Recovered");
+  }
+  one("#event").textContent=messages.join("   ");
+}
+
+function drawLane(label, rows, state) {
+  add(lanes,"span",label);
+  const bar=add(lanes,"div","","channel");
+  bar.title=label+" availability";
+  const boundary=i => last ? Math.max(0,Math.min(100,100*(i-0.5)/last)) : (i ? 100 : 0);
+  let start=0;
+  for(let i=1;i<=rows.length;i++){
+    if(i!==rows.length && state(rows[i])===state(rows[start])) continue;
+    const segment=add(bar,"i","","segment "+state(rows[start]));
+    segment.style.left=boundary(start)+"%";
+    segment.style.width=(boundary(i)-boundary(start))+"%";
+    start=i;
+  }
+  add(bar,"i","","cursor");
+  bar.onclick=e=>{
+    const b=bar.getBoundingClientRect();
+    stop();
+    seek(Math.round(last*(e.clientX-b.left)/b.width));
+  };
+}
+
+function sync() {
+  stop();
+  for(const p of panels) {
+    p.remember();
+    p.run=runs[p.select.selectedIndex];
+    const r=p.run;
+    one(".scene",p.box).textContent=r.scene.replaceAll("_"," ");
+    one(".counts",p.box).textContent=r.losses.length+" lost · "+r.recoveries.length+" recovered";
+    const outcome=one(".outcome",p.box);
+    outcome.textContent=(r.verified ? "Verified" : r.arrived ? "Unverified stop" : "No arrival")+" · "+seconds(r.frames.length-1);
+    outcome.classList.toggle("arrived",r.verified);
+    outcome.classList.toggle("unverified",r.arrived && !r.verified);
+    const text=one(".instruction",p.box);
+    text.hidden=!r.instruction;
+    text.textContent=r.instruction ? "Request · "+r.instruction : "";
+  }
+  scale=mapScale();
+  last=Math.max(...panels.map(p=>p.run.frames.length-1));
+  frame.max=last;
+  frame.disabled=play.disabled=last===0;
+  one("#end").textContent="/ "+seconds(last);
+  const ruler=one(".scale");
+  ruler.replaceChildren();
+  const ticks=Math.min(4,last);
+  ruler.classList.toggle("full",ticks===4);
+  for(let i=0;i<=ticks;i++) add(ruler,"span",seconds(i*last/(ticks||1)));
+  lanes.replaceChildren(frame,ruler);
+  panels.forEach(({run,letter},i) => {
+    if(i) add(lanes,"div","","break");
+    add(lanes,"span",letter,"tag "+letter.toLowerCase());
+    drawLane("Color",run.frames,r=>r.colorOff?"off":r.rgb?"live":"");
+    drawLane("Depth",run.frames,r=>r.depthOff?"off":r.depth!==null?"live":"");
+    drawLane("Track",run.frames,r=>r.track!==null?"live":"");
+  });
+  for (const [name,id] of [["losses","#loss"],["recoveries","#recovery"]]){
+    const targets=[...new Set(panels.flatMap(p=>p.run[name]))].sort((a,b)=>a-b);
+    one(id).disabled=!targets.length;
+    one(id).onclick=()=>{stop(); seek(targets.find(i=>i>current) ?? targets[0]);};
+  }
+  seek(current);
+}
+
+function stop() {
+  cancelAnimationFrame(raf);
+  raf=null;
+  play.textContent="Play";
+}
+function start() {
+  if(current===last) seek(0);
+  const origin=performance.now(), base=current;
+  const speed=Number(one("#speed").value);
+  function tick(now) {
+    const index=base+Math.floor(Math.max(0,now-origin)*hz*speed/1000);
+    if(index!==current) seek(index);
+    if(current===last) stop();
+    else raf=requestAnimationFrame(tick);
+  }
+  play.textContent="Pause";
+  raf=requestAnimationFrame(tick);
+}
+play.onclick=()=>raf===null ? start() : stop();
+one("#speed").onchange=()=>{if(raf!==null){stop();start();}};
+one("#prev").onclick=()=>{stop();seek(current-1);};
+one("#next").onclick=()=>{stop();seek(current+1);};
+frame.oninput=()=>{stop();seek(Number(frame.value));};
+sensor.onchange=()=>seek(current);
+window.addEventListener("resize",()=>seek(current));
+document.addEventListener("visibilitychange",()=>{if(document.hidden) stop();});
+sync();
+</script>
+</body>
+</html>
