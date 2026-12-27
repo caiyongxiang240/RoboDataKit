@@ -485,7 +485,15 @@ frame.oninput=()=>{stop();seek(Number(frame.value));};
 sensor.onchange=()=>seek(current);
 window.addEventListener("resize",()=>seek(current));
 document.addEventListener("visibilitychange",()=>{if(document.hidden) stop();});
+// A study link can select two recorded names and an observation on their shared clock.
+const query = new URLSearchParams(location.search);
+const requested = panels.map(p => runs.findIndex(r => r.name === query.get(p.select.id)));
+if (requested.every(i => i >= 0) && new Set(requested).size === panels.length) {
+  panels.forEach((p,i) => p.select.selectedIndex=requested[i]);
+}
 sync();
+const instant = Number(query.get("frame"));
+if (Number.isInteger(instant) && instant > 0 && instant <= last) seek(instant);
 </script>
 </body>
 </html>

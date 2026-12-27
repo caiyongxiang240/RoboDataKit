@@ -1,0 +1,137 @@
+{
+  "baseline_runs": 252,
+  "intervention_runs": 162,
+  "replay_checks": 414,
+  "baseline": {
+    "fixed/clean": {
+      "trials": 18,
+      "verified": 6,
+      "any_loss": 12,
+      "unverified_stops": 6
+    },
+    "fixed/burst": {
+      "trials": 54,
+      "verified": 23,
+      "any_loss": 54,
+      "unverified_stops": 16
+    },
+    "fixed/spaced": {
+      "trials": 54,
+      "verified": 18,
+      "any_loss": 36,
+      "unverified_stops": 18
+    },
+    "pursuit/clean": {
+      "trials": 18,
+      "verified": 18,
+      "any_loss": 0,
+      "unverified_stops": 0
+    },
+    "pursuit/burst": {
+      "trials": 54,
+      "verified": 54,
+      "any_loss": 54,
+      "unverified_stops": 0
+    },
+    "pursuit/spaced": {
+      "trials": 54,
+      "verified": 54,
+      "any_loss": 0,
+      "unverified_stops": 0
+    }
+  },
+  "paired_arrivals": {
+    "pattern/fixed": {
+      "both": 16,
+      "left_only": 7,
+      "right_only": 2,
+      "neither": 29
+    },
+    "pattern/pursuit": {
+      "both": 54,
+      "left_only": 0,
+      "right_only": 0,
+      "neither": 0
+    },
+    "heading": {
+      "both": 0,
+      "left_only": 23,
+      "right_only": 0,
+      "neither": 31
+    },
+    "threshold": {
+      "both": 16,
+      "left_only": 7,
+      "right_only": 2,
+      "neither": 29
+    },
+    "actions": {
+      "both": 23,
+      "left_only": 0,
+      "right_only": 0,
+      "neither": 31
+    },
+    "controller": {
+      "both": 47,
+      "left_only": 0,
+      "right_only": 79,
+      "neither": 0
+    }
+  },
+  "changed_pairs_by_stage": {
+    "pattern/fixed": {
+      "sensor": 54,
+      "perception": 54,
+      "track": 54,
+      "policy": 54,
+      "control": 54,
+      "pose": 54,
+      "termination": 32
+    },
+    "pattern/pursuit": {
+      "sensor": 54,
+      "perception": 54,
+      "track": 54,
+      "policy": 54,
+      "control": 54,
+      "pose": 54,
+      "termination": 8
+    },
+    "heading": {
+      "sensor": 0,
+      "perception": 54,
+      "track": 54,
+      "policy": 31,
+      "control": 54,
+      "pose": 54,
+      "termination": 34
+    },
+    "threshold": {
+      "sensor": 0,
+      "perception": 54,
+      "track": 54,
+      "policy": 54,
+      "control": 54,
+      "pose": 54,
+      "termination": 29
+    },
+    "actions": {
+      "sensor": 0,
+      "perception": 0,
+      "track": 0,
+      "policy": 54,
+      "control": 0,
+      "pose": 0,
+      "termination": 0
+    },
+    "controller": {
+      "sensor": 0,
+      "perception": 126,
+      "track": 126,
+      "policy": 78,
+      "control": 126,
+      "pose": 126,
+      "termination": 126
+    }
+  }
+}

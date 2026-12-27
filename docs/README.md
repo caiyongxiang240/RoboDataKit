@@ -33,6 +33,8 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Generate a search trajectory | `scenario`, `scenario-replay` | [World and observations](../SCENARIO.md) · [Simulator](../robodatakit/scenario.py) |
 | Change the instruction | `vla-scenario-demo`, `vla-scenario` | [Activity decisions](../VLA.md) · [Observation adapter](../robodatakit/vla_scenario.py) |
 | Compare steering and recovery | `scenario-eval`, `scenario-report` | [Closed-loop evaluation](../CLOSED_LOOP.md) · [Scoring](../robodatakit/scenario_eval.py) |
+| Reproduce a run and locate the first change | `scenario-verify`, `scenario-diff` | [Deterministic replay](../FAILURES.md#reconstruct-the-run) · [Frame checks](../robodatakit/scenario_diagnostics.py) |
+| Test a failure explanation | `failure-study` | [Matched interventions](../FAILURES.md) · [Study runner](../robodatakit/failure_study.py) |
 
 ## Preserve the experiment across machines and releases
 

@@ -30,6 +30,7 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [Language-conditioned grasping](vla-lab.json) | A small CPU policy predicts continuous gripper commands. The [experiment](../VLA.md) also trains a separate mobile activity policy. |
 | [Mobile comparison](scenario-lab.json) and [recorded gait](scenario-gait.json) | The [six scenarios](../examples/scenario_plan.json) use simulated people and robot routes. Only the second experiment replays measured Go2 body tilt. |
 | [SmolVLA outage trial](scenario-smolvla.json) | Eight training updates and one [outage scene](../examples/scenario_outage.json) exercise the pretrained model. Both approaches time out after losing the person. [Inspect the failure](../CLOSED_LOOP.md#check-a-pretrained-model-on-one-outage). |
+| [Outage trials](outage-results.csv) and [paired outcomes](failure-study.json) | The [study](../FAILURES.md) reproduces 252 simulated approaches from the original timing experiment. The summary adds three interventions per fixed burst and counts the pairs that differ at each stage. |
 
 ## Processing and deployment
 

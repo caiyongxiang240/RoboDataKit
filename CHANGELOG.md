@@ -1,5 +1,11 @@
 # Release history
 
+## 2.3.0
+
+- [Failure analysis](FAILURES.md) reproduces 252 approaches and compares 162 additional trials that change heading retention, track expiry or the source of activity decisions. `failure-study` publishes matched outcomes, stage differences and a synchronized replay.
+- `scenario` accepts frame indices for color and depth outages. `scenario-verify` reconstructs a run from recorded actions or a rule policy. `scenario-diff` checks both traces before locating differences.
+- New traces record the format, tracking threshold, heading behavior and bearing validity. Fixed steering also records its target heading. Default behavior and the v2.2 trace reader remain compatible. The base package runs the complete study.
+
 ## 2.2.0
 
 - [Closed-loop evaluation](CLOSED_LOOP.md) compares fixed steering and dynamic pursuit on identical person trajectories. The simulator accepts independent camera and depth calibration, timed sensor outages and recorded body motion.

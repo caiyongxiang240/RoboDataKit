@@ -23,6 +23,7 @@ from .scenario_sensor import (
 
 MOTION_HZ = 50
 SENSOR_HZ = 15
+TRACE_FORMAT = "robodatakit.scenario/2"
 GOAL = 1.1
 CASES = {
     "wander_center": {"heading": -1.1, "turn": 0.09},
@@ -119,6 +120,21 @@ class Scenario:
 
 
 @dataclass(frozen=True)
+class SensorSample:
+    """Projected image landmarks, camera pan and nearest valid depth at one sensor tick."""
+
+    time: float
+    pixels: tuple = field(repr=False)
+    pan: float
+    depth: float | None
+
+
+def detect(camera, sample):
+    """Estimate visibility, range and bearing using only calibration and current sensor readings."""
+    return estimate(camera, sample.pixels, sample.pan, sample.depth)
+
+
+@dataclass(frozen=True)
 class Observation:
     """Only projected and measured values cross the policy boundary."""
 
@@ -143,7 +159,10 @@ class Observation:
 class Tracker:
     """Only a color detection can start a track. A range reading can sustain one."""
 
-    def __init__(self):
+    def __init__(self, miss_limit=3):
+        if type(miss_limit) is not int or miss_limit < 1:
+            raise ValueError("miss_limit must be a positive integer")
+        self.miss_limit = miss_limit
         self.tracks = self.misses = self.losses = 0
         self.active = None
 
@@ -157,7 +176,7 @@ class Tracker:
             self.misses = 0
         else:
             self.misses += 1
-            if self.misses >= 3:
+            if self.misses >= self.miss_limit:
                 self.losses += 1
                 self.active = None
         return Observation(time, rgb, depth, self.active, distance, bearing, pixels)
@@ -213,25 +232,41 @@ def _advance(spec, robot, action, target, moving, steps):
 class World:
     """Advance exactly one sensor interval per decision. Keep world truth out of Observation."""
 
-    def __init__(self, spec, *, motion=None, camera=None, controller="fixed", tuning=None):
+    def __init__(
+        self,
+        spec,
+        *,
+        motion=None,
+        camera=None,
+        controller="fixed",
+        tuning=None,
+        miss_limit=3,
+        refresh_heading=True,
+    ):
         if controller not in ("fixed", "pursuit") or (controller == "fixed" and tuning is not None):
             raise ValueError("choose fixed or pursuit and tune only the pursuit controller")
+        if type(refresh_heading) is not bool or (not refresh_heading and controller != "fixed"):
+            raise ValueError(
+                "refresh_heading must be a boolean and can be false only for fixed steering"
+            )
         self.spec = spec
         self.camera = camera or Camera()
         self.controller = controller
+        self.refresh_heading = refresh_heading
         self.pursuit = Pursuit(tuning) if controller == "pursuit" else None
         self.motion = None if motion is None else np.array(motion, dtype=float, copy=True)
         self.motion_digest = None if motion is None else motion_id(self.motion)
         self.rays = depth_rays(self.camera)
         self.robot = (0.0, 0.0, spec.heading)
-        self.tracker = Tracker()
+        self.tracker = Tracker(miss_limit)
         self.target = None
         self.confirmations = 0
         self.frames = []
         self.done = False
         self.observation = self._sense()
 
-    def _sense(self):
+    def _capture(self):
+        """Separate sensor readings from the world geometry retained for replay and scoring."""
         index = len(self.frames)
         tick = index * MOTION_HZ // SENSOR_HZ
         time = index / SENSOR_HZ
@@ -251,39 +286,52 @@ class World:
         )
         depth = depth_summary(grid)
         pan = remainder(atan2(axes[1, 0], axes[0, 0]) - self.robot[2], 2 * pi)
-        rgb, distance, bearing = estimate(self.camera, pixels, pan, depth["depth"])
-        obs = self.tracker.observe(time, pixels, rgb, depth["depth"], distance, bearing)
-        self._row = dict(
+        sample = SensorSample(time, pixels, pan, depth["depth"])
+        diagnostics = dict(
             time=time,
             tick=tick,
             robot=self.robot,
             person=person,
             camera=dict(center=center.tolist(), axes=axes.tolist()),
-            rgb=rgb,
             rgb_masked=rgb_masked,
             depth_masked=depth_masked,
+            **depth,
+        )
+        return sample, diagnostics
+
+    def _sense(self):
+        sample, self._row = self._capture()
+        rgb, distance, bearing = detect(self.camera, sample)
+        obs = self.tracker.observe(sample.time, sample.pixels, rgb, sample.depth, distance, bearing)
+        self._row.update(
+            rgb=rgb,
             track_id=obs.track_id,
             range_m=obs.range_m,
             bearing=obs.bearing,
-            **depth,
+            bearing_valid=obs.bearing is not None,
         )
         return obs
 
     def _fixed(self, obs, action, steps, near):
-        if action != "approach" or obs.track_id is None:
+        approaching = action == "approach" and obs.track_id is not None
+        if approaching:
+            if self.target is None and obs.bearing is not None:
+                self.target = self.robot[2] + obs.bearing
+        elif self.refresh_heading or obs.track_id is not None:
             self.target = None
-        elif self.target is None and obs.bearing is not None:
-            self.target = self.robot[2] + obs.bearing
+        # A heading retained across a loss becomes active only when the approach resumes.
+        target = self.target if approaching else None
         moving = obs.range_m is not None and not near
-        robot = _advance(self.spec, self.robot, action, self.target, moving, steps)
+        robot = _advance(self.spec, self.robot, action, target, moving, steps)
         dx, dy = robot[0] - self.robot[0], robot[1] - self.robot[1]
         scale = MOTION_HZ / steps if steps else 0.0
         speed = self.spec.speed if action == "wander" and steps else hypot(dx, dy) * scale
         return robot, dict(
-            steering="fixed" if self.target is not None else action,
+            steering="fixed" if target is not None else action,
+            heading_target_rad=target,
             speed_m_s=speed,
             yaw_rate_rad_s=(robot[2] - self.robot[2]) * scale,
-            bearing_error_rad=None if self.target is None else self.target - self.robot[2],
+            bearing_error_rad=None if target is None else target - self.robot[2],
             estimate_age_s=None,
         )
 
@@ -321,9 +369,12 @@ class World:
             distance_m=hypot(last["person"][0] - last["robot"][0], last["person"][1] - last["robot"][1]),
         )
         return dict(
+            format=TRACE_FORMAT,
             scenario=asdict(self.spec),
             camera=asdict(self.camera),
             controller=self.controller,
+            miss_limit=self.tracker.miss_limit,
+            refresh_heading=self.refresh_heading,
             tuning=asdict(self.pursuit.config) if self.pursuit else None,
             motion_sha256=self.motion_digest,
             summary=summary,
@@ -331,11 +382,29 @@ class World:
         )
 
 
-def run_scenario(spec, policy=None, *, motion=None, camera=None, controller="fixed", tuning=None):
+def run_scenario(
+    spec,
+    policy=None,
+    *,
+    motion=None,
+    camera=None,
+    controller="fixed",
+    tuning=None,
+    miss_limit=3,
+    refresh_heading=True,
+):
     """Collect the same trace as stepping World manually with a replaceable policy."""
     if policy is None:
         policy = survey if spec.case.startswith("wander_") else partial(recover, hold=spec.hold)
-    world = World(spec, motion=motion, camera=camera, controller=controller, tuning=tuning)
+    world = World(
+        spec,
+        motion=motion,
+        camera=camera,
+        controller=controller,
+        tuning=tuning,
+        miss_limit=miss_limit,
+        refresh_heading=refresh_heading,
+    )
     history = []
     while not world.done:
         obs = world.observation
