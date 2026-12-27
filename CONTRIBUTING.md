@@ -2,6 +2,8 @@
 
 ## 从一次可复现的修改开始
 
+每次更新从最新的 `main` 创建独立分支，通过一个完整的拉取请求（Pull Request，简称 PR）提交相关代码、回归测试、示例和文档。按[仓库模板](.github/pull_request_template.md)说明改动目的、验证结果和兼容性，附上可复现的命令。将后续修订推到同一分支，检查最终提交的三项自动检查结果，再交给维护者审核合并。
+
 先用合成数据复现问题，记录 Python 版本、命令、配置和随机种子。每个 PR 聚焦一个行为变化。提交日志前请去掉个人路径、密钥和未授权的原始数据。
 
 修复缺陷时，先把最小失败用例写进对应的 `tests/test_*.py`，在修复前确认它能暴露问题，修复后重跑同一用例。可参考 [ALL 的环境复制修复 PR #314](https://github.com/cpnota/autonomous-learning-library/pull/314/files) 对默认参数和自定义参数分别验证的做法。比如调整划分逻辑时，同时验证自动分组和显式锁定验证集。若两者与同源约束冲突，测试应确认程序拒绝导出。
@@ -55,6 +57,12 @@ robodatakit check subsets/validation
 ## 训练模块回归
 
 运行 `python -m unittest tests.test_training tests.test_bc_models tests.test_reach tests.test_copy_state_baseline -v`。训练类测试在没有 PyTorch 的环境中会跳过，应在安装 `train` 和 `curate` 后再执行。修改状态窗口需检查首帧、末帧、跨轨迹边界和有效计数。修改优化器、随机采样、检查点时，比较同机连续训练与中断续训所得的模型张量、回放状态和验证轨迹。CI 的 Python 3.12 任务还通过已安装的命令行工具验证续训与复评。
+
+## 配对抓取实验回归
+
+运行 `python -m unittest discover -s tests -p 'test_study*.py' -v`。用[参考实验](STUDY.md)检查每个训练种子、策略和处理组是否覆盖相同的场景编号。变更采样器时核对每批均匀抽到的窗口、优先窗口和示教来源。变更统计方法时用可穷举的样本验证双侧尾部、并列结果和多项校正。只有一次训练时，显著性和区间应留空。
+
+修改交互报告后，在装有 Playwright 和 Chromium 的环境中运行 `python -m tests.browser_study`，可在命令末尾指定浏览器可执行文件。新增实验请单独保存计划与原始观测，注明数据来源和随机性。保留历史参考记录，方便读者复算已发表的数值。
 
 ## 提交与版本
 
