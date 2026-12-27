@@ -67,7 +67,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y libosmesa6 libglfw3
             python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-            python -m pip install '.[train,vision,sim]' mujoco==3.3.7
+            python -m pip install '.[train,vision,sim,streaming,emulator]' mujoco==3.3.7
           fi
           python -m pip check
       - name: Run regression suite
@@ -111,6 +111,9 @@ jobs:
           python examples/ray_lab.py lab16 --recordings 4 --frames 6
           robodatakit batch-verify lab16/restored
           cmp lab16/local/CURRENT lab16/restored/CURRENT
+      - name: Stream two cameras from loopback S3 and train on two CPU ranks
+        if: matrix.python == '3.12'
+        run: python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5
       - name: Read ROS 2 messages and check acquisition and recording times
         run: |
           python examples/make_interop_demo.py lab12
