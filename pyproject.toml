@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "robodatakit"
 version = "2.2.0"
-description = "Audit, convert and annotate robot demonstrations, then measure their effect on imitation learning"
+description = "Prepare robot demonstrations, train policies and evaluate their behavior in simulation"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["pyarrow>=16", "numpy>=1.23"]

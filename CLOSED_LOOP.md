@@ -242,3 +242,5 @@ robodatakit scenario-replay lab22/comparison/scene-01-rule-pursuit.json \
 The [replay module](robodatakit/scenario_replay.py) also exposes `render_views(trace)` and `render_depth(trace)` for analysis before compression. An unavailable depth pixel is represented by `NaN`. Older traces still support camera replay. The viewer labels missing control fields and unavailable historical depth grids.
 
 Run `python -m unittest discover -s tests -p 'test_scenario*.py'` and `python -m unittest tests.test_jeplo_motion` to check the clocks, geometry, filters, outages, reconstruction and independent scoring. The [roadmap](ROADMAP.md) extends the same comparison to a detector operating on a recorded camera path.
+
+[Guide](GUIDE.md) · [Command reference](docs/README.md) · [Examples](examples/README.md)
