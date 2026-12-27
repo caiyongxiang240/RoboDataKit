@@ -45,6 +45,7 @@ def register(commands):
     from .scenario_cli import scene_arguments
 
     scene_arguments(mobile)
+    mobile.add_argument("--decision-stride", type=int, default=1, help="Sensor readings per policy call")
     for parser in (mobile, grasp):
         parser.add_argument("--instruction", required=True)
         parser.add_argument("--output", type=Path, required=True)
@@ -111,7 +112,12 @@ def dispatch(args):
                     from .scenario_cli import scene_inputs
                     from .vla_scenario import run_mobile
 
-                    report = run_mobile(policy, args.instruction, **scene_inputs(args))
+                    report = run_mobile(
+                        policy,
+                        args.instruction,
+                        decision_stride=args.decision_stride,
+                        **scene_inputs(args),
+                    )
                     result = report["summary"]
                 output.parent.mkdir(parents=True, exist_ok=True)
                 with output.open("x", encoding="utf-8") as stream:

@@ -20,9 +20,11 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 [Language-conditioned policies](VLA.md) connect each demonstration to an operator request. The same held-out frame can now support two questions. How close is the proposed command to the recorded target? Would a different instruction change the action?
 
+An action changes what the robot can observe. The [mobile simulator](SCENARIO.md) separates world motion, sensor geometry and policy decisions. [Closed-loop evaluation](CLOSED_LOOP.md) keeps the person’s path and the robot’s gait signal fixed while changing the steering controller. It records the first loss, any subsequent recovery and the true distance at each reported arrival.
+
 ## Toward v3.0
 
-An action changes what the robot can observe. The [simulation preview](SCENARIO.md) separates world motion, sensor geometry and policy decisions. It supports single-person search and approach, measured motion inputs and first-person replay. The next comparison can hold the scene and gait fixed while varying the policy's memory of a lost track. A recorded camera trajectory also provides a common input for comparing a detector with the geometric observations.
+A loss in the current experiment can come from geometry or an interruption in the sensor stream. How often would a detector lose the same person with the same camera motion? A recorded camera trajectory provides a common input for comparing detections against projected landmarks. Repeating that comparison in closed loop would show which perception errors change the robot’s path and which disappear after the next observation.
 
 ## Next research question
 

@@ -6,7 +6,16 @@ from pathlib import Path
 import numpy as np
 
 from .scenario import ACTIONS, SENSOR_HZ
-from .scenario_sensor import Camera, draw_view, project
+from .scenario_sensor import (
+    Camera,
+    draw_view,
+    project,
+    depth_pose,
+    depth_intrinsics,
+    depth_map,
+    depth_rays,
+    LANDMARKS,
+)
 
 
 def _geometry(frame, index):
@@ -35,7 +44,22 @@ def render_views(trace):
     if not trace["frames"]:
         raise ValueError("empty camera trajectory")
     for index, frame in enumerate(trace["frames"]):
-        yield draw_view(project(camera, *_geometry(frame, index)))
+        geometry = _geometry(frame, index)
+        pixels = (None,) * len(LANDMARKS) if frame.get("rgb_masked") else project(camera, *geometry)
+        yield draw_view(pixels)
+
+
+def render_depth(trace):
+    """Reconstruct corrected depth in meters, respecting outages on the recorded clock."""
+    camera = Camera(**trace["camera"])
+    rays = depth_rays(camera)
+    if not trace["frames"]:
+        raise ValueError("empty camera trajectory")
+    for index, row in enumerate(trace["frames"]):
+        geometry = _geometry(row, index)
+        yield (
+            np.full((30, 40), np.nan) if row.get("depth_masked") else depth_map(camera, rays, *geometry)
+        )
 
 
 def _overview(trace):
@@ -67,11 +91,12 @@ def _overview(trace):
         panel = Image.new("RGB", (320, 320), "#0b1624")
         draw = ImageDraw.Draw(panel)
         pose = row["camera"]
-        cx, cy = point(*pose["center"])
-        axes = np.asarray(pose["axes"])
+        origin, axes = depth_pose(lens, np.asarray(pose["center"]), np.asarray(pose["axes"]))
+        fx, _, cx0, _ = depth_intrinsics(lens)
+        cx, cy = point(*origin)
         fan = [(cx, cy)]
-        for u in (0, 640):
-            dx, dy = (axes[:, 0] + axes[:, 1] * ((lens.cx - u) / lens.fx))[:2]
+        for u in (0, 40):
+            dx, dy = (axes[:, 0] + axes[:, 1] * ((cx0 - u) / fx))[:2]
             fan.append((cx - 500 * dy, cy - 500 * dx))
         draw.polygon(fan, fill="#15363f")
         x, y = point(*robots[i])

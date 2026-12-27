@@ -289,6 +289,15 @@ jobs:
           robodatakit vla-predict lab21/grasp lab21/lift --frame 5
           robodatakit scenario-replay lab21/approach.json --overview --output lab21/approach.mp4
           test -s lab21/approach.mp4
+      - name: Compare closed-loop decisions on six matched scenes
+        if: matrix.python == '3.12'
+        run: |
+          python examples/scenario_lab.py lab22
+          robodatakit scenario-replay lab22/comparison/scene-01-rule-pursuit.json --overview --output lab22/pursuit.mp4
+          robodatakit scenario-report lab22/comparison/scene-05-rule-*.json --output lab22/outage.html
+          test -s lab22/comparison/scene-06.html
+          test -s lab22/outage.html
+          test -s lab22/pursuit.mp4
       - name: Recompute paired study results from recorded trials
         run: |
           robodatakit study-report reference/study-grasp.json --output runs/study-reference

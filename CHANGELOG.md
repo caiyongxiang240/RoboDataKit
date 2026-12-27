@@ -1,5 +1,11 @@
 # Release history
 
+## 2.2.0
+
+- [Closed-loop evaluation](CLOSED_LOOP.md) compares fixed steering and dynamic pursuit on identical person trajectories. The simulator accepts independent camera and depth calibration, timed sensor outages and recorded body motion.
+- `scenario-eval` reports verified distances, losses, recovery delays and paired arrival times. `scenario-report` reconstructs synchronized camera views, depth returns and decisions from saved traces. Existing traces and the default fixed controller remain supported.
+- The [mobile experiment](examples/scenario_lab.py) compares two language instructions on six scenes. The evaluator can hold a learned decision over multiple sensor readings while the controller continues to steer.
+
 ## 2.1.0
 
 - [Language-conditioned policies](VLA.md) connect reviewed instructions to aligned visual demonstrations. `vla-train` stores low-rank updates for OpenVLA, SmolVLA or the CPU reference. `vla-predict` replays a validation decision and `vla-grasp` tests contact and retention in MuJoCo.
