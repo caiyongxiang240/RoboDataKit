@@ -126,6 +126,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Parallel conversion](INFRASTRUCTURE.md#6-measure-the-cost-of-recovery) | Four workers converted 256 synthetic recordings in 4.26 seconds, compared with 10.15 seconds for one worker. Both produced the same dataset version. Times are medians of three runs on one Apple Silicon machine. |
 | [Mobile tracking](CLOSED_LOOP.md) | The pursuit controller passed the stopping distance check in five of six simulated scenes. Replaying measured body tilt reduced that count to four. The fixed controller passed in two scenes under both conditions. |
 | [Failure analysis](FAILURES.md) | After three missed observations, the fixed controller refreshed its heading and reached the verified stopping range in 23 of 54 simulations. Keeping the previous heading reduced that count to zero. |
+| [Sensor timing](LATENCY.md) | With fixed steering, a 100 ms inference delay yielded 42 verified arrivals in 126 simulations. A 100 ms command delay yielded 50. Only inference occupied the policy worker. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing
