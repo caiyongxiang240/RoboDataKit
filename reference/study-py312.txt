@@ -1,0 +1,5 @@
+# CPU reference study with two rendered views, CPython 3.12
+numpy==2.2.6
+torch==2.8.0
+torchvision==0.23.0
+mujoco==3.3.7
