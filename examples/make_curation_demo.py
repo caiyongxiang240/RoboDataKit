@@ -1,4 +1,4 @@
-"""合成 84 条演示，独立保留三类注入样本的来源，筛选器不读取真值。"""
+"""Build 84 demonstrations and withhold the three sets of injected cases from the selector."""
 
 import argparse
 from pathlib import Path

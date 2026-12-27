@@ -29,7 +29,7 @@ def make_demo(folder, *, drop_side_frame=None):
         "fps": 10,
         "robot_type": "demo-arm",
         "source_episode": 7,
-        "task": "抓取方块",
+        "task": "Pick up the block",
         "end": "truncated",
         "control_mode": "position",
         "state": "/arm/state",

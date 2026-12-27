@@ -1,4 +1,4 @@
-"""生成 72 条合成抓放轨迹。只含数值表，无视频，不需要机械臂或网络。"""
+"""Generate 72 synthetic pick-and-place episodes as numeric tables on a local machine."""
 
 import argparse
 from pathlib import Path
@@ -17,20 +17,24 @@ else:
 
 
 FPS, SEED = 20, 7
-TASKS = ("把积木放入收纳盒", "将茶包移至托盘", "把橡皮放进笔盒")
+TASKS = (
+    "Place the block in the bin",
+    "Move the tea bag to the tray",
+    "Place the eraser in the pencil case",
+)
 COUNTS = (40, 24, 8)
-MODES = ("近侧 +Y 到 −Y", "近侧 −Y 到 +Y", "远侧 +Y 到 −Y", "远侧 −Y 到 +Y")
+MODES = ("Near +Y to −Y", "Near −Y to +Y", "Far +Y to −Y", "Far −Y to +Y")
 CHANNELS = ["yaw", "shoulder", "elbow", "gripper"]
 
 
 def _ramp(t, start, end):
-    """五次多项式过渡，起止速度和加速度都为零。"""
+    """Quintic interpolation with zero velocity and acceleration at both ends."""
     s = np.clip((t - start) / (end - start), 0, 1)
     return s**3 * (10 - 15 * s + 6 * s**2)
 
 
 def _inverse_kinematics(x, y, z):
-    """与 distribution_demo.json 的标准 DH 参数对应，选取肘角为负的解。"""
+    """Use the standard DH parameters in distribution_demo.json and choose the negative elbow angle."""
     radius, height = np.hypot(x, y), z - 0.13
     a, b = 0.20, 0.16
     cosine = (radius**2 + height**2 - a**2 - b**2) / (2 * a * b)
@@ -42,7 +46,7 @@ def _inverse_kinematics(x, y, z):
 
 
 def _trajectory(rng, task, mode):
-    # 长度及抓取高度受任务影响，每种任务都包含四种路线。
+    # Tasks differ in duration and grasp height. Each task includes all four routes.
     n = int(rng.integers(105, 154)) + 9 * task
     t = np.linspace(0, 1, n)
     side = 1 if mode % 2 == 0 else -1
@@ -52,7 +56,7 @@ def _trajectory(rng, task, mode):
     pick = (0.055, 0.043, 0.048)[task] + rng.uniform(-0.004, 0.004)
     place = pick + rng.uniform(0.004, 0.016)
     lift = rng.uniform(0.155, 0.197)
-    # 下探、闭合、抬升、弧线平移、放置、松开、撤回。单位为米。
+    # Descend, close, lift, follow an arc, place, release and retract. Distances are in metres.
     u = _ramp(t, 0.34, 0.69)
     x = x0 + (x1 - x0) * u + rng.uniform(0.012, 0.028) * np.sin(np.pi * u)
     y = y0 + (y1 - y0) * u
@@ -65,7 +69,7 @@ def _trajectory(rng, task, mode):
     )
     openness = 1 - _ramp(t, 0.16, 0.22) + _ramp(t, 0.80, 0.87)
     state = np.column_stack((*_inverse_kinematics(x, y, z), openness))
-    # 绝对目标指令领先实测位置两帧，结尾保持末帧，不跨 episode。
+    # Absolute targets lead position by two frames. Repeat the last frame within each episode.
     action = state[np.minimum(np.arange(n) + 2, n - 1)]
     return state, action
 
@@ -105,7 +109,7 @@ def write_records(root, records):
 
     episodes, stats, labels = [], [], []
     start = 0
-    # 每个分片最多 36 条。全局 index 不随分片清零。
+    # Store up to 36 episodes per shard and preserve the global row index across shards.
     for shard, first in enumerate(range(0, len(records), 36)):
         tables = []
         for ep, (task, mode, state, action) in enumerate(records[first : first + 36], start=first):
@@ -161,7 +165,7 @@ def write_records(root, records):
     }
     save_json(root / "meta/info.json", info)
     save_json(root / "meta/stats.json", {k: pool([s[k] for s in stats]) for k in SCHEMA.names})
-    # 单独保存生成真值，仅供外部评估。分析器不读取此文件。
+    # Save labels separately for evaluation. The analysis never reads this file.
     save_json(
         root / "robodatakit/known_modes.json", {"seed": SEED, "mode_names": MODES, "episodes": labels}
     )
@@ -169,7 +173,7 @@ def write_records(root, records):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", type=Path, help="新建或空目录")
+    parser.add_argument("out", type=Path, help="New or empty directory")
     args = parser.parse_args()
     try:
         make_demo(args.out)

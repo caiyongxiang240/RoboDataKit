@@ -1,9 +1,9 @@
-"""生成十条双相机评分练习，每条 20 帧、10 Hz。全部画面为合成校验卡。
+"""Generate ten episodes with two synthetic test patterns, each with 20 frames at 10 Hz.
 
-EP0 正常参照。EP1 的 F7 位置含 NaN。EP2 在 F10 注入位置脉冲 +0.6。
-EP3 在 F10 注入动作脉冲 +1。EP4 的侧视相机 F5–12 全黑且画面冻结。
-EP5 侧视视频的显示时间整体推迟 40 ms。EP6 的位置从 F3 至结尾保持不变。
-EP7 和 EP8 的数值轨迹完全相同。EP9 只有一项模拟人工标注，确认 F8–9。
+EP0 is the control. EP1 has a NaN at F7. EP2 has a +0.6 position spike at F10.
+EP3 has a +1 action spike at F10. EP4 has a frozen black side view at F5–12.
+EP5 delays side-view presentation by 40 ms. EP6 holds position from F3 onward.
+EP7 and EP8 have identical numeric traces. EP9 has a simulated confirmation at F8–9.
 """
 
 import argparse
@@ -99,7 +99,11 @@ def _simulated_review(root):
             axis_names=[data["axes"][0]],
             values=[],
             limits=[],
-            review=dict(status="confirmed", note="模拟人工确认，供评分练习使用", updated_at=now),
+            review=dict(
+                status="confirmed",
+                note="Simulated confirmation for the scoring exercise",
+                updated_at=now,
+            ),
         )
     )
     return doc

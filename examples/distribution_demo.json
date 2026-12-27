@@ -1,6 +1,6 @@
 {
-  "joint_units": ["rad", "rad", "rad", "比例"],
-  "action_units": ["rad", "rad", "rad", "比例"],
+  "joint_units": ["rad", "rad", "rad", "ratio"],
+  "action_units": ["rad", "rad", "rad", "ratio"],
   "joint_limits": [[-1.2, 1.2], [-0.4, 1.7], [-2.7, -0.2], [0.0, 1.0]],
   "action_limits": [[-1.2, 1.2], [-0.4, 1.7], [-2.7, -0.2], [0.0, 1.0]],
   "saturation_margin": 0.02,
