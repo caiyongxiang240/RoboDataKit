@@ -1,0 +1,10 @@
+{
+  "scenes": [
+    {"name": "Cross left", "case": "approach_side", "distance": 3.2},
+    {"name": "Cross right", "case": "approach_side", "distance": 3.2, "lateral": -2.0},
+    {"name": "Small displacement", "case": "approach_side", "distance": 3.2, "lateral": 0.7},
+    {"name": "Reverse direction", "case": "approach_center", "distance": 3.2, "waypoints": [[2.0, 3.2, 0.0], [3.0, 3.2, 1.0], [4.0, 3.2, -1.0]]},
+    {"name": "Temporary outage", "case": "approach_center", "distance": 3.2, "outages": [[1.0, 1.4, "rgb"], [3.0, 4.0, "both"]]},
+    {"name": "Track never returns", "case": "approach_center", "distance": 3.2, "duration": 8.0, "outages": [[2.0, 8.1, "both"]]}
+  ]
+}
