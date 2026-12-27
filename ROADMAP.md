@@ -14,6 +14,8 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 [Experiment tracking and model versions](EXPERIMENTS.md) connect each registered policy to its data, settings and training history. A second execution checks the actual batch order, epoch losses and learned weights. This makes it possible to distinguish a behavior change across sessions from a change in the training procedure.
 
+[Policy deployment](DEPLOYMENT.md) follows a registered version into a running service. Matching the action sequence at each decision isolates conversion error. Repeating the same requests after a rollback checks whether the service returns to the original behavior.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

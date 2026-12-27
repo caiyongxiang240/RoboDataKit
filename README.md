@@ -40,6 +40,7 @@ Expect three episodes, 18 frames and zero errors. To see a failure, run `python 
 | Recover on another machine | `s3-stage`, `ray-batch`, `s3-verify`, `s3-fetch` | [Shared checkpoints and distributed scheduling](DISTRIBUTED.md) |
 | Stream decisions to training processes | `stream-pack`, `stream-publish`, `stream-train`, `stream-benchmark` | [Shards, prefetch and gradient averaging](STREAMING.md) |
 | Track, compare and reproduce policies | `stream-train --experiment`, `experiment-compare`, `experiment-reproduce` | [Experiment tracking and model versions](EXPERIMENTS.md) |
+| Export, verify and serve a policy | `deploy-export`, `deploy-verify`, `deploy-benchmark`, `deploy-serve` | [Policy deployment and inference](DEPLOYMENT.md) |
 
 ## Resume a conversion
 
@@ -84,6 +85,17 @@ python examples/experiment_lab.py lab18
 ```
 
 Open `lab18/comparison/index.html` to inspect the loss curves, the one setting that changed and the weights shared by the candidate and its replay. The [recorded results](reference/experiment-lab.json) include prediction checks for both model versions.
+
+## Verify a policy before switching versions
+
+Does the deployed policy still predict the same actions? Use the two versions registered above. The [deployment guide](DEPLOYMENT.md) exports each policy to the Open Neural Network Exchange (ONNX) format, checks every predicted command against PyTorch and switches a running FastAPI service between the two versions.
+
+```bash
+python -m pip install ".[deploy]"
+python examples/deployment_lab.py lab18 lab19
+```
+
+Compare the [recorded measurements](reference/deployment-lab.json) with `lab19/results.json`. The example times model execution and the full local request separately. The guide also shows how to compile and verify a TensorRT engine on an NVIDIA graphics processor.
 
 ## Reproduce the grasp experiment
 

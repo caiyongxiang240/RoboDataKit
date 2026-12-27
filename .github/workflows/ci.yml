@@ -70,7 +70,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y libosmesa6 libglfw3
             python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
-            python -m pip install '.[train,vision,sim,streaming,emulator,experiments]' mujoco==3.3.7
+            python -m pip install '.[train,vision,sim,streaming,emulator,experiments,deploy]' mujoco==3.3.7
           fi
           python -m pip check
       - name: Run regression suite
@@ -123,6 +123,11 @@ jobs:
           python examples/experiment_lab.py lab18
           test -s lab18/comparison/index.html
           test -s lab18/replay/reproduction.json
+      - name: Export two ONNX policies, verify actions and switch live versions
+        if: matrix.python == '3.12'
+        run: |
+          python examples/deployment_lab.py lab18 lab19 --warmup 2 --iterations 6
+          test -s lab19/results.json
       - name: Read ROS 2 messages and check acquisition and recording times
         run: |
           python examples/make_interop_demo.py lab12

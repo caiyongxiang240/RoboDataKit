@@ -1,5 +1,12 @@
 # Release history
 
+## 1.9.0
+
+- [Policy deployment](DEPLOYMENT.md) exports a stream training run or a numbered local MLflow version to a self-contained ONNX graph. A release records its source, input schema, verified predictions and artifact digests.
+- `deploy-verify` compares complete action sequences against PyTorch. `deploy-benchmark` measures paired calls with graph optimization disabled and enabled. NVIDIA hosts can also build and verify a TensorRT 10 engine.
+- `deploy-serve` runs one FastAPI process with named cameras, version checks and authenticated switching. The [two-camera example](examples/deployment_lab.py) exercises live rollback and records [model and request times](reference/deployment-lab.json).
+- The `deploy` extra supports export and benchmarking. The `serve` extra runs an existing ONNX release without training dependencies. Existing commands and training records retain their formats.
+
 ## 1.8.0
 
 - [Experiment tracking](EXPERIMENTS.md) adds `stream-train --experiment`. A run records its resolved parameters, collection and stream identifiers, training source, environment, batch order and model digests. Rank zero records global measurements after each epoch.

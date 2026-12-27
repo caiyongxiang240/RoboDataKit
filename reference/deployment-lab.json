@@ -1,0 +1,2609 @@
+{
+  "format": "robodatakit.deployment-lab/1",
+  "releases": [
+    {
+      "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+      "collection": "2dc1e321145e98b898c498e6dec823120cb25ef03fdc07af1ec211c4b71bfd1e",
+      "model": "mlp",
+      "schema": {
+        "action": {
+          "names": [
+            "shoulder",
+            "elbow"
+          ],
+          "units": [
+            "rad",
+            "rad"
+          ]
+        },
+        "action_dim": 2,
+        "cameras": [
+          "observation.images.side",
+          "observation.images.top"
+        ],
+        "control_mode": null,
+        "fps": 10,
+        "history": 2,
+        "horizon": 4,
+        "rgb_shape": [
+          2,
+          3,
+          48,
+          64
+        ],
+        "robot_type": "demo-arm",
+        "state": {
+          "names": [
+            "shoulder",
+            "elbow"
+          ],
+          "units": [
+            "rad",
+            "rad"
+          ]
+        },
+        "state_dim": 2
+      },
+      "checkpoint_sha256": "7ef905d62a70b033d102e6da3bba6127bd11cb91473cc6c2cbfaf748b7946e57",
+      "weights_sha256": "ee631fe8edd811391b3718d4ee62a4cba45676f437d3092c556e583975c4879f",
+      "run_id": "1244d2a33b7749f68cf4b23d0087a95a",
+      "experiment_id": "f64d6997dcc41878a1de3368b9b0daee3aab2f535721f5bdcc4d9d8fdfa8a35b",
+      "registry": {
+        "uri": "models:/ReachPolicy/1",
+        "mlflow_run_id": "d09f2fe1eb944ae094ad51b150106f2b"
+      },
+      "format": "robodatakit.deployment/1",
+      "opset": 17,
+      "backends": {
+        "onnx": {
+          "precision": "fp32",
+          "sha256": "92cba41e390b2eb25ef13fa5288151abfae76172aadcd40965746adb7b7fbb6c",
+          "verification": {
+            "decisions": 24,
+            "coordinates": 192,
+            "atol": 1e-05,
+            "rtol": 0.0001,
+            "max_abs": 5.960464477539063e-08,
+            "mean_abs": 1.054771322136124e-08,
+            "rmse": 1.4598136315582921e-08,
+            "worst_index": 23
+          }
+        }
+      },
+      "packages": {
+        "torch": "2.8.0",
+        "numpy": "2.5.5",
+        "onnx": "1.24.0",
+        "onnxruntime": "1.32.0"
+      },
+      "probe_action": [
+        [
+          [
+            -0.18381766974925995,
+            0.011675803922116756
+          ],
+          [
+            -0.02401745691895485,
+            0.10499657690525055
+          ],
+          [
+            0.0670459046959877,
+            -0.013849114999175072
+          ],
+          [
+            0.034366004168987274,
+            -0.1193283423781395
+          ]
+        ]
+      ],
+      "id": "728a91da20ca9b76532a99393de39774baacb7a293179cdc90635fce91d8f51f"
+    },
+    {
+      "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+      "collection": "2dc1e321145e98b898c498e6dec823120cb25ef03fdc07af1ec211c4b71bfd1e",
+      "model": "mlp",
+      "schema": {
+        "action": {
+          "names": [
+            "shoulder",
+            "elbow"
+          ],
+          "units": [
+            "rad",
+            "rad"
+          ]
+        },
+        "action_dim": 2,
+        "cameras": [
+          "observation.images.side",
+          "observation.images.top"
+        ],
+        "control_mode": null,
+        "fps": 10,
+        "history": 2,
+        "horizon": 4,
+        "rgb_shape": [
+          2,
+          3,
+          48,
+          64
+        ],
+        "robot_type": "demo-arm",
+        "state": {
+          "names": [
+            "shoulder",
+            "elbow"
+          ],
+          "units": [
+            "rad",
+            "rad"
+          ]
+        },
+        "state_dim": 2
+      },
+      "checkpoint_sha256": "9431179f9a0c433403fcba6c6235badc500f40a9b2562991ae94e3ea4f1d42ad",
+      "weights_sha256": "6f20ac153e6af92a0b334c6e2bacd5cc0c75d41cfaeee8c8cc7d11b875bb8fe7",
+      "run_id": "7db25d198c9d41f09bb39b7111a7473d",
+      "experiment_id": "a37556f6f9f351991da683a8a63f2b07b013e34bc16a4c52a7b57990b95cdf89",
+      "registry": {
+        "uri": "models:/ReachPolicy/2",
+        "mlflow_run_id": "b6d2ba3e76da4dbb9e29df72ff52ea6d"
+      },
+      "format": "robodatakit.deployment/1",
+      "opset": 17,
+      "backends": {
+        "onnx": {
+          "precision": "fp32",
+          "sha256": "4afe86219f7ee4083d8c0eb56fbdb5264e9539385d6f5346087ce6a79e0161f9",
+          "verification": {
+            "decisions": 24,
+            "coordinates": 192,
+            "atol": 1e-05,
+            "rtol": 0.0001,
+            "max_abs": 3.5762786865234375e-07,
+            "mean_abs": 7.891988692184289e-08,
+            "rmse": 1.1292270215095246e-07,
+            "worst_index": 0
+          }
+        }
+      },
+      "packages": {
+        "torch": "2.8.0",
+        "numpy": "2.5.5",
+        "onnx": "1.24.0",
+        "onnxruntime": "1.32.0"
+      },
+      "probe_action": [
+        [
+          [
+            -0.36197715997695923,
+            -0.02636510506272316
+          ],
+          [
+            -0.2673533260822296,
+            0.26709556579589844
+          ],
+          [
+            -0.04249223694205284,
+            0.2316705733537674
+          ],
+          [
+            0.15262727439403534,
+            -0.15083332359790802
+          ]
+        ]
+      ],
+      "id": "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35"
+    }
+  ],
+  "benchmark": {
+    "format": "robodatakit.deploy-benchmark/1",
+    "version": "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35",
+    "model": "mlp",
+    "stream_id": "e95abaf6ddb3c7932b515d711eab95815f037450f651c596322a71d552fef0fb",
+    "decisions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "config": {
+      "backend": "onnx",
+      "samples": 24,
+      "warmup": 10,
+      "iterations": 120,
+      "batch_size": 1,
+      "torch_intra_op_threads": 1,
+      "ort_intra_op_threads": 1,
+      "ort_inter_op_threads": 1
+    },
+    "environment": {
+      "system": "Darwin",
+      "machine": "arm64",
+      "processor": "arm",
+      "logical_cpus": 10,
+      "python": "3.12.16",
+      "packages": {
+        "torch": "2.8.0",
+        "onnxruntime": "1.32.0",
+        "numpy": "2.5.5"
+      }
+    },
+    "methodology": "The CPU runs eager PyTorch and ONNX Runtime with graph optimizations disabled and enabled. Each iteration rotates the runtime order and reuses one observation across all runtimes. Wall time covers input validation, inference, device transfers and the CPU action chunk. Loading, parity checks, warmup and HTTP transport are excluded. Latency percentiles use linear interpolation of perf_counter_ns measurements. Throughput divides completed requests by total prediction time. Speedup divides PyTorch median latency by the runtime median.",
+    "parity": {
+      "onnx_unoptimized": {
+        "decisions": 24,
+        "coordinates": 192,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "max_abs": 3.5762786865234375e-07,
+        "mean_abs": 7.592704302320878e-08,
+        "rmse": 1.1245456965887482e-07,
+        "worst_index": 0
+      },
+      "onnx": {
+        "decisions": 24,
+        "coordinates": 192,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "max_abs": 3.5762786865234375e-07,
+        "mean_abs": 7.891988692184289e-08,
+        "rmse": 1.1292270215095246e-07,
+        "worst_index": 0
+      }
+    },
+    "summary": {
+      "pytorch": {
+        "precision": "fp32",
+        "p50_ms": 0.212229,
+        "p95_ms": 0.2241465,
+        "p99_ms": 0.25198000000000004,
+        "requests_per_second": 4671.888592275873,
+        "speedup_vs_pytorch": 1.0
+      },
+      "onnx_unoptimized": {
+        "precision": "fp32",
+        "p50_ms": 0.125021,
+        "p95_ms": 0.13045145,
+        "p99_ms": 0.14074025,
+        "requests_per_second": 7926.501776494184,
+        "speedup_vs_pytorch": 1.6975468121355612
+      },
+      "onnx": {
+        "precision": "fp32",
+        "p50_ms": 0.116292,
+        "p95_ms": 0.1193351,
+        "p99_ms": 0.12518056000000002,
+        "requests_per_second": 8567.193318217473,
+        "speedup_vs_pytorch": 1.8249664637292333
+      }
+    },
+    "trials": [
+      {
+        "iteration": 1,
+        "decision": 0,
+        "backend": "pytorch",
+        "elapsed_ns": 219959
+      },
+      {
+        "iteration": 1,
+        "decision": 0,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 128208
+      },
+      {
+        "iteration": 1,
+        "decision": 0,
+        "backend": "onnx",
+        "elapsed_ns": 119041
+      },
+      {
+        "iteration": 2,
+        "decision": 1,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 128292
+      },
+      {
+        "iteration": 2,
+        "decision": 1,
+        "backend": "onnx",
+        "elapsed_ns": 118208
+      },
+      {
+        "iteration": 2,
+        "decision": 1,
+        "backend": "pytorch",
+        "elapsed_ns": 221792
+      },
+      {
+        "iteration": 3,
+        "decision": 2,
+        "backend": "onnx",
+        "elapsed_ns": 117958
+      },
+      {
+        "iteration": 3,
+        "decision": 2,
+        "backend": "pytorch",
+        "elapsed_ns": 217167
+      },
+      {
+        "iteration": 3,
+        "decision": 2,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126708
+      },
+      {
+        "iteration": 4,
+        "decision": 3,
+        "backend": "pytorch",
+        "elapsed_ns": 214125
+      },
+      {
+        "iteration": 4,
+        "decision": 3,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125375
+      },
+      {
+        "iteration": 4,
+        "decision": 3,
+        "backend": "onnx",
+        "elapsed_ns": 116916
+      },
+      {
+        "iteration": 5,
+        "decision": 4,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124750
+      },
+      {
+        "iteration": 5,
+        "decision": 4,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 5,
+        "decision": 4,
+        "backend": "pytorch",
+        "elapsed_ns": 214000
+      },
+      {
+        "iteration": 6,
+        "decision": 5,
+        "backend": "onnx",
+        "elapsed_ns": 116875
+      },
+      {
+        "iteration": 6,
+        "decision": 5,
+        "backend": "pytorch",
+        "elapsed_ns": 216250
+      },
+      {
+        "iteration": 6,
+        "decision": 5,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125791
+      },
+      {
+        "iteration": 7,
+        "decision": 6,
+        "backend": "pytorch",
+        "elapsed_ns": 211959
+      },
+      {
+        "iteration": 7,
+        "decision": 6,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124959
+      },
+      {
+        "iteration": 7,
+        "decision": 6,
+        "backend": "onnx",
+        "elapsed_ns": 116750
+      },
+      {
+        "iteration": 8,
+        "decision": 7,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125209
+      },
+      {
+        "iteration": 8,
+        "decision": 7,
+        "backend": "onnx",
+        "elapsed_ns": 116667
+      },
+      {
+        "iteration": 8,
+        "decision": 7,
+        "backend": "pytorch",
+        "elapsed_ns": 213792
+      },
+      {
+        "iteration": 9,
+        "decision": 8,
+        "backend": "onnx",
+        "elapsed_ns": 117125
+      },
+      {
+        "iteration": 9,
+        "decision": 8,
+        "backend": "pytorch",
+        "elapsed_ns": 213209
+      },
+      {
+        "iteration": 9,
+        "decision": 8,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125208
+      },
+      {
+        "iteration": 10,
+        "decision": 9,
+        "backend": "pytorch",
+        "elapsed_ns": 211833
+      },
+      {
+        "iteration": 10,
+        "decision": 9,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124625
+      },
+      {
+        "iteration": 10,
+        "decision": 9,
+        "backend": "onnx",
+        "elapsed_ns": 117208
+      },
+      {
+        "iteration": 11,
+        "decision": 10,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124458
+      },
+      {
+        "iteration": 11,
+        "decision": 10,
+        "backend": "onnx",
+        "elapsed_ns": 116042
+      },
+      {
+        "iteration": 11,
+        "decision": 10,
+        "backend": "pytorch",
+        "elapsed_ns": 212917
+      },
+      {
+        "iteration": 12,
+        "decision": 11,
+        "backend": "onnx",
+        "elapsed_ns": 118750
+      },
+      {
+        "iteration": 12,
+        "decision": 11,
+        "backend": "pytorch",
+        "elapsed_ns": 211917
+      },
+      {
+        "iteration": 12,
+        "decision": 11,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125000
+      },
+      {
+        "iteration": 13,
+        "decision": 12,
+        "backend": "pytorch",
+        "elapsed_ns": 210542
+      },
+      {
+        "iteration": 13,
+        "decision": 12,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124375
+      },
+      {
+        "iteration": 13,
+        "decision": 12,
+        "backend": "onnx",
+        "elapsed_ns": 117083
+      },
+      {
+        "iteration": 14,
+        "decision": 13,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124875
+      },
+      {
+        "iteration": 14,
+        "decision": 13,
+        "backend": "onnx",
+        "elapsed_ns": 115958
+      },
+      {
+        "iteration": 14,
+        "decision": 13,
+        "backend": "pytorch",
+        "elapsed_ns": 214417
+      },
+      {
+        "iteration": 15,
+        "decision": 14,
+        "backend": "onnx",
+        "elapsed_ns": 117042
+      },
+      {
+        "iteration": 15,
+        "decision": 14,
+        "backend": "pytorch",
+        "elapsed_ns": 212208
+      },
+      {
+        "iteration": 15,
+        "decision": 14,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125167
+      },
+      {
+        "iteration": 16,
+        "decision": 15,
+        "backend": "pytorch",
+        "elapsed_ns": 211375
+      },
+      {
+        "iteration": 16,
+        "decision": 15,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 130416
+      },
+      {
+        "iteration": 16,
+        "decision": 15,
+        "backend": "onnx",
+        "elapsed_ns": 114000
+      },
+      {
+        "iteration": 17,
+        "decision": 16,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126208
+      },
+      {
+        "iteration": 17,
+        "decision": 16,
+        "backend": "onnx",
+        "elapsed_ns": 116458
+      },
+      {
+        "iteration": 17,
+        "decision": 16,
+        "backend": "pytorch",
+        "elapsed_ns": 212458
+      },
+      {
+        "iteration": 18,
+        "decision": 17,
+        "backend": "onnx",
+        "elapsed_ns": 116416
+      },
+      {
+        "iteration": 18,
+        "decision": 17,
+        "backend": "pytorch",
+        "elapsed_ns": 212292
+      },
+      {
+        "iteration": 18,
+        "decision": 17,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124708
+      },
+      {
+        "iteration": 19,
+        "decision": 18,
+        "backend": "pytorch",
+        "elapsed_ns": 214625
+      },
+      {
+        "iteration": 19,
+        "decision": 18,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124375
+      },
+      {
+        "iteration": 19,
+        "decision": 18,
+        "backend": "onnx",
+        "elapsed_ns": 117250
+      },
+      {
+        "iteration": 20,
+        "decision": 19,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126000
+      },
+      {
+        "iteration": 20,
+        "decision": 19,
+        "backend": "onnx",
+        "elapsed_ns": 117250
+      },
+      {
+        "iteration": 20,
+        "decision": 19,
+        "backend": "pytorch",
+        "elapsed_ns": 212708
+      },
+      {
+        "iteration": 21,
+        "decision": 20,
+        "backend": "onnx",
+        "elapsed_ns": 116000
+      },
+      {
+        "iteration": 21,
+        "decision": 20,
+        "backend": "pytorch",
+        "elapsed_ns": 211166
+      },
+      {
+        "iteration": 21,
+        "decision": 20,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124167
+      },
+      {
+        "iteration": 22,
+        "decision": 21,
+        "backend": "pytorch",
+        "elapsed_ns": 208583
+      },
+      {
+        "iteration": 22,
+        "decision": 21,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127000
+      },
+      {
+        "iteration": 22,
+        "decision": 21,
+        "backend": "onnx",
+        "elapsed_ns": 116917
+      },
+      {
+        "iteration": 23,
+        "decision": 22,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124708
+      },
+      {
+        "iteration": 23,
+        "decision": 22,
+        "backend": "onnx",
+        "elapsed_ns": 115875
+      },
+      {
+        "iteration": 23,
+        "decision": 22,
+        "backend": "pytorch",
+        "elapsed_ns": 211208
+      },
+      {
+        "iteration": 24,
+        "decision": 23,
+        "backend": "onnx",
+        "elapsed_ns": 116459
+      },
+      {
+        "iteration": 24,
+        "decision": 23,
+        "backend": "pytorch",
+        "elapsed_ns": 207583
+      },
+      {
+        "iteration": 24,
+        "decision": 23,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126459
+      },
+      {
+        "iteration": 25,
+        "decision": 0,
+        "backend": "pytorch",
+        "elapsed_ns": 210958
+      },
+      {
+        "iteration": 25,
+        "decision": 0,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124000
+      },
+      {
+        "iteration": 25,
+        "decision": 0,
+        "backend": "onnx",
+        "elapsed_ns": 116291
+      },
+      {
+        "iteration": 26,
+        "decision": 1,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123834
+      },
+      {
+        "iteration": 26,
+        "decision": 1,
+        "backend": "onnx",
+        "elapsed_ns": 115583
+      },
+      {
+        "iteration": 26,
+        "decision": 1,
+        "backend": "pytorch",
+        "elapsed_ns": 212792
+      },
+      {
+        "iteration": 27,
+        "decision": 2,
+        "backend": "onnx",
+        "elapsed_ns": 115166
+      },
+      {
+        "iteration": 27,
+        "decision": 2,
+        "backend": "pytorch",
+        "elapsed_ns": 222750
+      },
+      {
+        "iteration": 27,
+        "decision": 2,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126250
+      },
+      {
+        "iteration": 28,
+        "decision": 3,
+        "backend": "pytorch",
+        "elapsed_ns": 212625
+      },
+      {
+        "iteration": 28,
+        "decision": 3,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124333
+      },
+      {
+        "iteration": 28,
+        "decision": 3,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 29,
+        "decision": 4,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124625
+      },
+      {
+        "iteration": 29,
+        "decision": 4,
+        "backend": "onnx",
+        "elapsed_ns": 118375
+      },
+      {
+        "iteration": 29,
+        "decision": 4,
+        "backend": "pytorch",
+        "elapsed_ns": 212541
+      },
+      {
+        "iteration": 30,
+        "decision": 5,
+        "backend": "onnx",
+        "elapsed_ns": 116375
+      },
+      {
+        "iteration": 30,
+        "decision": 5,
+        "backend": "pytorch",
+        "elapsed_ns": 210584
+      },
+      {
+        "iteration": 30,
+        "decision": 5,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125000
+      },
+      {
+        "iteration": 31,
+        "decision": 6,
+        "backend": "pytorch",
+        "elapsed_ns": 207000
+      },
+      {
+        "iteration": 31,
+        "decision": 6,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125209
+      },
+      {
+        "iteration": 31,
+        "decision": 6,
+        "backend": "onnx",
+        "elapsed_ns": 116708
+      },
+      {
+        "iteration": 32,
+        "decision": 7,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 128167
+      },
+      {
+        "iteration": 32,
+        "decision": 7,
+        "backend": "onnx",
+        "elapsed_ns": 117583
+      },
+      {
+        "iteration": 32,
+        "decision": 7,
+        "backend": "pytorch",
+        "elapsed_ns": 209083
+      },
+      {
+        "iteration": 33,
+        "decision": 8,
+        "backend": "onnx",
+        "elapsed_ns": 116458
+      },
+      {
+        "iteration": 33,
+        "decision": 8,
+        "backend": "pytorch",
+        "elapsed_ns": 213250
+      },
+      {
+        "iteration": 33,
+        "decision": 8,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124708
+      },
+      {
+        "iteration": 34,
+        "decision": 9,
+        "backend": "pytorch",
+        "elapsed_ns": 202542
+      },
+      {
+        "iteration": 34,
+        "decision": 9,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126917
+      },
+      {
+        "iteration": 34,
+        "decision": 9,
+        "backend": "onnx",
+        "elapsed_ns": 114250
+      },
+      {
+        "iteration": 35,
+        "decision": 10,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 138167
+      },
+      {
+        "iteration": 35,
+        "decision": 10,
+        "backend": "onnx",
+        "elapsed_ns": 115917
+      },
+      {
+        "iteration": 35,
+        "decision": 10,
+        "backend": "pytorch",
+        "elapsed_ns": 206334
+      },
+      {
+        "iteration": 36,
+        "decision": 11,
+        "backend": "onnx",
+        "elapsed_ns": 116042
+      },
+      {
+        "iteration": 36,
+        "decision": 11,
+        "backend": "pytorch",
+        "elapsed_ns": 209917
+      },
+      {
+        "iteration": 36,
+        "decision": 11,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127000
+      },
+      {
+        "iteration": 37,
+        "decision": 12,
+        "backend": "pytorch",
+        "elapsed_ns": 209583
+      },
+      {
+        "iteration": 37,
+        "decision": 12,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 129375
+      },
+      {
+        "iteration": 37,
+        "decision": 12,
+        "backend": "onnx",
+        "elapsed_ns": 115208
+      },
+      {
+        "iteration": 38,
+        "decision": 13,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124250
+      },
+      {
+        "iteration": 38,
+        "decision": 13,
+        "backend": "onnx",
+        "elapsed_ns": 115458
+      },
+      {
+        "iteration": 38,
+        "decision": 13,
+        "backend": "pytorch",
+        "elapsed_ns": 205042
+      },
+      {
+        "iteration": 39,
+        "decision": 14,
+        "backend": "onnx",
+        "elapsed_ns": 118167
+      },
+      {
+        "iteration": 39,
+        "decision": 14,
+        "backend": "pytorch",
+        "elapsed_ns": 211500
+      },
+      {
+        "iteration": 39,
+        "decision": 14,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124417
+      },
+      {
+        "iteration": 40,
+        "decision": 15,
+        "backend": "pytorch",
+        "elapsed_ns": 211416
+      },
+      {
+        "iteration": 40,
+        "decision": 15,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124709
+      },
+      {
+        "iteration": 40,
+        "decision": 15,
+        "backend": "onnx",
+        "elapsed_ns": 119834
+      },
+      {
+        "iteration": 41,
+        "decision": 16,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 155167
+      },
+      {
+        "iteration": 41,
+        "decision": 16,
+        "backend": "onnx",
+        "elapsed_ns": 116917
+      },
+      {
+        "iteration": 41,
+        "decision": 16,
+        "backend": "pytorch",
+        "elapsed_ns": 227000
+      },
+      {
+        "iteration": 42,
+        "decision": 17,
+        "backend": "onnx",
+        "elapsed_ns": 118209
+      },
+      {
+        "iteration": 42,
+        "decision": 17,
+        "backend": "pytorch",
+        "elapsed_ns": 219291
+      },
+      {
+        "iteration": 42,
+        "decision": 17,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 138209
+      },
+      {
+        "iteration": 43,
+        "decision": 18,
+        "backend": "pytorch",
+        "elapsed_ns": 225334
+      },
+      {
+        "iteration": 43,
+        "decision": 18,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124750
+      },
+      {
+        "iteration": 43,
+        "decision": 18,
+        "backend": "onnx",
+        "elapsed_ns": 116459
+      },
+      {
+        "iteration": 44,
+        "decision": 19,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124125
+      },
+      {
+        "iteration": 44,
+        "decision": 19,
+        "backend": "onnx",
+        "elapsed_ns": 115459
+      },
+      {
+        "iteration": 44,
+        "decision": 19,
+        "backend": "pytorch",
+        "elapsed_ns": 213958
+      },
+      {
+        "iteration": 45,
+        "decision": 20,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 45,
+        "decision": 20,
+        "backend": "pytorch",
+        "elapsed_ns": 212625
+      },
+      {
+        "iteration": 45,
+        "decision": 20,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125416
+      },
+      {
+        "iteration": 46,
+        "decision": 21,
+        "backend": "pytorch",
+        "elapsed_ns": 210542
+      },
+      {
+        "iteration": 46,
+        "decision": 21,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124834
+      },
+      {
+        "iteration": 46,
+        "decision": 21,
+        "backend": "onnx",
+        "elapsed_ns": 115959
+      },
+      {
+        "iteration": 47,
+        "decision": 22,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124167
+      },
+      {
+        "iteration": 47,
+        "decision": 22,
+        "backend": "onnx",
+        "elapsed_ns": 119375
+      },
+      {
+        "iteration": 47,
+        "decision": 22,
+        "backend": "pytorch",
+        "elapsed_ns": 212667
+      },
+      {
+        "iteration": 48,
+        "decision": 23,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 48,
+        "decision": 23,
+        "backend": "pytorch",
+        "elapsed_ns": 212000
+      },
+      {
+        "iteration": 48,
+        "decision": 23,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126791
+      },
+      {
+        "iteration": 49,
+        "decision": 0,
+        "backend": "pytorch",
+        "elapsed_ns": 210875
+      },
+      {
+        "iteration": 49,
+        "decision": 0,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125042
+      },
+      {
+        "iteration": 49,
+        "decision": 0,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 50,
+        "decision": 1,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123959
+      },
+      {
+        "iteration": 50,
+        "decision": 1,
+        "backend": "onnx",
+        "elapsed_ns": 115000
+      },
+      {
+        "iteration": 50,
+        "decision": 1,
+        "backend": "pytorch",
+        "elapsed_ns": 212583
+      },
+      {
+        "iteration": 51,
+        "decision": 2,
+        "backend": "onnx",
+        "elapsed_ns": 116208
+      },
+      {
+        "iteration": 51,
+        "decision": 2,
+        "backend": "pytorch",
+        "elapsed_ns": 214667
+      },
+      {
+        "iteration": 51,
+        "decision": 2,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124834
+      },
+      {
+        "iteration": 52,
+        "decision": 3,
+        "backend": "pytorch",
+        "elapsed_ns": 211000
+      },
+      {
+        "iteration": 52,
+        "decision": 3,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124833
+      },
+      {
+        "iteration": 52,
+        "decision": 3,
+        "backend": "onnx",
+        "elapsed_ns": 116042
+      },
+      {
+        "iteration": 53,
+        "decision": 4,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 131125
+      },
+      {
+        "iteration": 53,
+        "decision": 4,
+        "backend": "onnx",
+        "elapsed_ns": 116750
+      },
+      {
+        "iteration": 53,
+        "decision": 4,
+        "backend": "pytorch",
+        "elapsed_ns": 212916
+      },
+      {
+        "iteration": 54,
+        "decision": 5,
+        "backend": "onnx",
+        "elapsed_ns": 116834
+      },
+      {
+        "iteration": 54,
+        "decision": 5,
+        "backend": "pytorch",
+        "elapsed_ns": 211917
+      },
+      {
+        "iteration": 54,
+        "decision": 5,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127791
+      },
+      {
+        "iteration": 55,
+        "decision": 6,
+        "backend": "pytorch",
+        "elapsed_ns": 210625
+      },
+      {
+        "iteration": 55,
+        "decision": 6,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125167
+      },
+      {
+        "iteration": 55,
+        "decision": 6,
+        "backend": "onnx",
+        "elapsed_ns": 116250
+      },
+      {
+        "iteration": 56,
+        "decision": 7,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124291
+      },
+      {
+        "iteration": 56,
+        "decision": 7,
+        "backend": "onnx",
+        "elapsed_ns": 115084
+      },
+      {
+        "iteration": 56,
+        "decision": 7,
+        "backend": "pytorch",
+        "elapsed_ns": 213625
+      },
+      {
+        "iteration": 57,
+        "decision": 8,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 57,
+        "decision": 8,
+        "backend": "pytorch",
+        "elapsed_ns": 212125
+      },
+      {
+        "iteration": 57,
+        "decision": 8,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125000
+      },
+      {
+        "iteration": 58,
+        "decision": 9,
+        "backend": "pytorch",
+        "elapsed_ns": 212541
+      },
+      {
+        "iteration": 58,
+        "decision": 9,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127917
+      },
+      {
+        "iteration": 58,
+        "decision": 9,
+        "backend": "onnx",
+        "elapsed_ns": 113250
+      },
+      {
+        "iteration": 59,
+        "decision": 10,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126792
+      },
+      {
+        "iteration": 59,
+        "decision": 10,
+        "backend": "onnx",
+        "elapsed_ns": 122041
+      },
+      {
+        "iteration": 59,
+        "decision": 10,
+        "backend": "pytorch",
+        "elapsed_ns": 214292
+      },
+      {
+        "iteration": 60,
+        "decision": 11,
+        "backend": "onnx",
+        "elapsed_ns": 117166
+      },
+      {
+        "iteration": 60,
+        "decision": 11,
+        "backend": "pytorch",
+        "elapsed_ns": 212417
+      },
+      {
+        "iteration": 60,
+        "decision": 11,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126875
+      },
+      {
+        "iteration": 61,
+        "decision": 12,
+        "backend": "pytorch",
+        "elapsed_ns": 205709
+      },
+      {
+        "iteration": 61,
+        "decision": 12,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125166
+      },
+      {
+        "iteration": 61,
+        "decision": 12,
+        "backend": "onnx",
+        "elapsed_ns": 116791
+      },
+      {
+        "iteration": 62,
+        "decision": 13,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124167
+      },
+      {
+        "iteration": 62,
+        "decision": 13,
+        "backend": "onnx",
+        "elapsed_ns": 116166
+      },
+      {
+        "iteration": 62,
+        "decision": 13,
+        "backend": "pytorch",
+        "elapsed_ns": 215042
+      },
+      {
+        "iteration": 63,
+        "decision": 14,
+        "backend": "onnx",
+        "elapsed_ns": 117333
+      },
+      {
+        "iteration": 63,
+        "decision": 14,
+        "backend": "pytorch",
+        "elapsed_ns": 212125
+      },
+      {
+        "iteration": 63,
+        "decision": 14,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124417
+      },
+      {
+        "iteration": 64,
+        "decision": 15,
+        "backend": "pytorch",
+        "elapsed_ns": 210708
+      },
+      {
+        "iteration": 64,
+        "decision": 15,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124416
+      },
+      {
+        "iteration": 64,
+        "decision": 15,
+        "backend": "onnx",
+        "elapsed_ns": 115375
+      },
+      {
+        "iteration": 65,
+        "decision": 16,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 128500
+      },
+      {
+        "iteration": 65,
+        "decision": 16,
+        "backend": "onnx",
+        "elapsed_ns": 114583
+      },
+      {
+        "iteration": 65,
+        "decision": 16,
+        "backend": "pytorch",
+        "elapsed_ns": 212416
+      },
+      {
+        "iteration": 66,
+        "decision": 17,
+        "backend": "onnx",
+        "elapsed_ns": 116208
+      },
+      {
+        "iteration": 66,
+        "decision": 17,
+        "backend": "pytorch",
+        "elapsed_ns": 210625
+      },
+      {
+        "iteration": 66,
+        "decision": 17,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125292
+      },
+      {
+        "iteration": 67,
+        "decision": 18,
+        "backend": "pytorch",
+        "elapsed_ns": 208583
+      },
+      {
+        "iteration": 67,
+        "decision": 18,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124792
+      },
+      {
+        "iteration": 67,
+        "decision": 18,
+        "backend": "onnx",
+        "elapsed_ns": 116500
+      },
+      {
+        "iteration": 68,
+        "decision": 19,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127083
+      },
+      {
+        "iteration": 68,
+        "decision": 19,
+        "backend": "onnx",
+        "elapsed_ns": 117500
+      },
+      {
+        "iteration": 68,
+        "decision": 19,
+        "backend": "pytorch",
+        "elapsed_ns": 212208
+      },
+      {
+        "iteration": 69,
+        "decision": 20,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 69,
+        "decision": 20,
+        "backend": "pytorch",
+        "elapsed_ns": 207166
+      },
+      {
+        "iteration": 69,
+        "decision": 20,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124292
+      },
+      {
+        "iteration": 70,
+        "decision": 21,
+        "backend": "pytorch",
+        "elapsed_ns": 204125
+      },
+      {
+        "iteration": 70,
+        "decision": 21,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127917
+      },
+      {
+        "iteration": 70,
+        "decision": 21,
+        "backend": "onnx",
+        "elapsed_ns": 117041
+      },
+      {
+        "iteration": 71,
+        "decision": 22,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123958
+      },
+      {
+        "iteration": 71,
+        "decision": 22,
+        "backend": "onnx",
+        "elapsed_ns": 120041
+      },
+      {
+        "iteration": 71,
+        "decision": 22,
+        "backend": "pytorch",
+        "elapsed_ns": 262125
+      },
+      {
+        "iteration": 72,
+        "decision": 23,
+        "backend": "onnx",
+        "elapsed_ns": 132042
+      },
+      {
+        "iteration": 72,
+        "decision": 23,
+        "backend": "pytorch",
+        "elapsed_ns": 244125
+      },
+      {
+        "iteration": 72,
+        "decision": 23,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 141334
+      },
+      {
+        "iteration": 73,
+        "decision": 0,
+        "backend": "pytorch",
+        "elapsed_ns": 223417
+      },
+      {
+        "iteration": 73,
+        "decision": 0,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127541
+      },
+      {
+        "iteration": 73,
+        "decision": 0,
+        "backend": "onnx",
+        "elapsed_ns": 117375
+      },
+      {
+        "iteration": 74,
+        "decision": 1,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124834
+      },
+      {
+        "iteration": 74,
+        "decision": 1,
+        "backend": "onnx",
+        "elapsed_ns": 115792
+      },
+      {
+        "iteration": 74,
+        "decision": 1,
+        "backend": "pytorch",
+        "elapsed_ns": 215083
+      },
+      {
+        "iteration": 75,
+        "decision": 2,
+        "backend": "onnx",
+        "elapsed_ns": 116709
+      },
+      {
+        "iteration": 75,
+        "decision": 2,
+        "backend": "pytorch",
+        "elapsed_ns": 212792
+      },
+      {
+        "iteration": 75,
+        "decision": 2,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 128125
+      },
+      {
+        "iteration": 76,
+        "decision": 3,
+        "backend": "pytorch",
+        "elapsed_ns": 210708
+      },
+      {
+        "iteration": 76,
+        "decision": 3,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124792
+      },
+      {
+        "iteration": 76,
+        "decision": 3,
+        "backend": "onnx",
+        "elapsed_ns": 116250
+      },
+      {
+        "iteration": 77,
+        "decision": 4,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124375
+      },
+      {
+        "iteration": 77,
+        "decision": 4,
+        "backend": "onnx",
+        "elapsed_ns": 118375
+      },
+      {
+        "iteration": 77,
+        "decision": 4,
+        "backend": "pytorch",
+        "elapsed_ns": 219000
+      },
+      {
+        "iteration": 78,
+        "decision": 5,
+        "backend": "onnx",
+        "elapsed_ns": 116417
+      },
+      {
+        "iteration": 78,
+        "decision": 5,
+        "backend": "pytorch",
+        "elapsed_ns": 215041
+      },
+      {
+        "iteration": 78,
+        "decision": 5,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125083
+      },
+      {
+        "iteration": 79,
+        "decision": 6,
+        "backend": "pytorch",
+        "elapsed_ns": 224084
+      },
+      {
+        "iteration": 79,
+        "decision": 6,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125208
+      },
+      {
+        "iteration": 79,
+        "decision": 6,
+        "backend": "onnx",
+        "elapsed_ns": 115959
+      },
+      {
+        "iteration": 80,
+        "decision": 7,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124084
+      },
+      {
+        "iteration": 80,
+        "decision": 7,
+        "backend": "onnx",
+        "elapsed_ns": 115250
+      },
+      {
+        "iteration": 80,
+        "decision": 7,
+        "backend": "pytorch",
+        "elapsed_ns": 213167
+      },
+      {
+        "iteration": 81,
+        "decision": 8,
+        "backend": "onnx",
+        "elapsed_ns": 116375
+      },
+      {
+        "iteration": 81,
+        "decision": 8,
+        "backend": "pytorch",
+        "elapsed_ns": 211333
+      },
+      {
+        "iteration": 81,
+        "decision": 8,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124333
+      },
+      {
+        "iteration": 82,
+        "decision": 9,
+        "backend": "pytorch",
+        "elapsed_ns": 210167
+      },
+      {
+        "iteration": 82,
+        "decision": 9,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 117500
+      },
+      {
+        "iteration": 82,
+        "decision": 9,
+        "backend": "onnx",
+        "elapsed_ns": 116042
+      },
+      {
+        "iteration": 83,
+        "decision": 10,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123917
+      },
+      {
+        "iteration": 83,
+        "decision": 10,
+        "backend": "onnx",
+        "elapsed_ns": 115209
+      },
+      {
+        "iteration": 83,
+        "decision": 10,
+        "backend": "pytorch",
+        "elapsed_ns": 211500
+      },
+      {
+        "iteration": 84,
+        "decision": 11,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 84,
+        "decision": 11,
+        "backend": "pytorch",
+        "elapsed_ns": 211375
+      },
+      {
+        "iteration": 84,
+        "decision": 11,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124792
+      },
+      {
+        "iteration": 85,
+        "decision": 12,
+        "backend": "pytorch",
+        "elapsed_ns": 210041
+      },
+      {
+        "iteration": 85,
+        "decision": 12,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124250
+      },
+      {
+        "iteration": 85,
+        "decision": 12,
+        "backend": "onnx",
+        "elapsed_ns": 115750
+      },
+      {
+        "iteration": 86,
+        "decision": 13,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124375
+      },
+      {
+        "iteration": 86,
+        "decision": 13,
+        "backend": "onnx",
+        "elapsed_ns": 115417
+      },
+      {
+        "iteration": 86,
+        "decision": 13,
+        "backend": "pytorch",
+        "elapsed_ns": 211584
+      },
+      {
+        "iteration": 87,
+        "decision": 14,
+        "backend": "onnx",
+        "elapsed_ns": 116250
+      },
+      {
+        "iteration": 87,
+        "decision": 14,
+        "backend": "pytorch",
+        "elapsed_ns": 210834
+      },
+      {
+        "iteration": 87,
+        "decision": 14,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124583
+      },
+      {
+        "iteration": 88,
+        "decision": 15,
+        "backend": "pytorch",
+        "elapsed_ns": 216750
+      },
+      {
+        "iteration": 88,
+        "decision": 15,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124250
+      },
+      {
+        "iteration": 88,
+        "decision": 15,
+        "backend": "onnx",
+        "elapsed_ns": 125917
+      },
+      {
+        "iteration": 89,
+        "decision": 16,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 129125
+      },
+      {
+        "iteration": 89,
+        "decision": 16,
+        "backend": "onnx",
+        "elapsed_ns": 115500
+      },
+      {
+        "iteration": 89,
+        "decision": 16,
+        "backend": "pytorch",
+        "elapsed_ns": 223125
+      },
+      {
+        "iteration": 90,
+        "decision": 17,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 90,
+        "decision": 17,
+        "backend": "pytorch",
+        "elapsed_ns": 210750
+      },
+      {
+        "iteration": 90,
+        "decision": 17,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124708
+      },
+      {
+        "iteration": 91,
+        "decision": 18,
+        "backend": "pytorch",
+        "elapsed_ns": 209417
+      },
+      {
+        "iteration": 91,
+        "decision": 18,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124667
+      },
+      {
+        "iteration": 91,
+        "decision": 18,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 92,
+        "decision": 19,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123542
+      },
+      {
+        "iteration": 92,
+        "decision": 19,
+        "backend": "onnx",
+        "elapsed_ns": 114959
+      },
+      {
+        "iteration": 92,
+        "decision": 19,
+        "backend": "pytorch",
+        "elapsed_ns": 217000
+      },
+      {
+        "iteration": 93,
+        "decision": 20,
+        "backend": "onnx",
+        "elapsed_ns": 118333
+      },
+      {
+        "iteration": 93,
+        "decision": 20,
+        "backend": "pytorch",
+        "elapsed_ns": 245500
+      },
+      {
+        "iteration": 93,
+        "decision": 20,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 130042
+      },
+      {
+        "iteration": 94,
+        "decision": 21,
+        "backend": "pytorch",
+        "elapsed_ns": 217000
+      },
+      {
+        "iteration": 94,
+        "decision": 21,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126792
+      },
+      {
+        "iteration": 94,
+        "decision": 21,
+        "backend": "onnx",
+        "elapsed_ns": 117708
+      },
+      {
+        "iteration": 95,
+        "decision": 22,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 132250
+      },
+      {
+        "iteration": 95,
+        "decision": 22,
+        "backend": "onnx",
+        "elapsed_ns": 118208
+      },
+      {
+        "iteration": 95,
+        "decision": 22,
+        "backend": "pytorch",
+        "elapsed_ns": 219500
+      },
+      {
+        "iteration": 96,
+        "decision": 23,
+        "backend": "onnx",
+        "elapsed_ns": 116542
+      },
+      {
+        "iteration": 96,
+        "decision": 23,
+        "backend": "pytorch",
+        "elapsed_ns": 213041
+      },
+      {
+        "iteration": 96,
+        "decision": 23,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125291
+      },
+      {
+        "iteration": 97,
+        "decision": 0,
+        "backend": "pytorch",
+        "elapsed_ns": 213167
+      },
+      {
+        "iteration": 97,
+        "decision": 0,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125166
+      },
+      {
+        "iteration": 97,
+        "decision": 0,
+        "backend": "onnx",
+        "elapsed_ns": 116584
+      },
+      {
+        "iteration": 98,
+        "decision": 1,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124375
+      },
+      {
+        "iteration": 98,
+        "decision": 1,
+        "backend": "onnx",
+        "elapsed_ns": 115792
+      },
+      {
+        "iteration": 98,
+        "decision": 1,
+        "backend": "pytorch",
+        "elapsed_ns": 214041
+      },
+      {
+        "iteration": 99,
+        "decision": 2,
+        "backend": "onnx",
+        "elapsed_ns": 116334
+      },
+      {
+        "iteration": 99,
+        "decision": 2,
+        "backend": "pytorch",
+        "elapsed_ns": 211750
+      },
+      {
+        "iteration": 99,
+        "decision": 2,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125375
+      },
+      {
+        "iteration": 100,
+        "decision": 3,
+        "backend": "pytorch",
+        "elapsed_ns": 210875
+      },
+      {
+        "iteration": 100,
+        "decision": 3,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125083
+      },
+      {
+        "iteration": 100,
+        "decision": 3,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 101,
+        "decision": 4,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124750
+      },
+      {
+        "iteration": 101,
+        "decision": 4,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 101,
+        "decision": 4,
+        "backend": "pytorch",
+        "elapsed_ns": 212667
+      },
+      {
+        "iteration": 102,
+        "decision": 5,
+        "backend": "onnx",
+        "elapsed_ns": 116583
+      },
+      {
+        "iteration": 102,
+        "decision": 5,
+        "backend": "pytorch",
+        "elapsed_ns": 211167
+      },
+      {
+        "iteration": 102,
+        "decision": 5,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125833
+      },
+      {
+        "iteration": 103,
+        "decision": 6,
+        "backend": "pytorch",
+        "elapsed_ns": 210542
+      },
+      {
+        "iteration": 103,
+        "decision": 6,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124667
+      },
+      {
+        "iteration": 103,
+        "decision": 6,
+        "backend": "onnx",
+        "elapsed_ns": 116542
+      },
+      {
+        "iteration": 104,
+        "decision": 7,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124333
+      },
+      {
+        "iteration": 104,
+        "decision": 7,
+        "backend": "onnx",
+        "elapsed_ns": 115833
+      },
+      {
+        "iteration": 104,
+        "decision": 7,
+        "backend": "pytorch",
+        "elapsed_ns": 212250
+      },
+      {
+        "iteration": 105,
+        "decision": 8,
+        "backend": "onnx",
+        "elapsed_ns": 116458
+      },
+      {
+        "iteration": 105,
+        "decision": 8,
+        "backend": "pytorch",
+        "elapsed_ns": 211750
+      },
+      {
+        "iteration": 105,
+        "decision": 8,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127791
+      },
+      {
+        "iteration": 106,
+        "decision": 9,
+        "backend": "pytorch",
+        "elapsed_ns": 221917
+      },
+      {
+        "iteration": 106,
+        "decision": 9,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124625
+      },
+      {
+        "iteration": 106,
+        "decision": 9,
+        "backend": "onnx",
+        "elapsed_ns": 116500
+      },
+      {
+        "iteration": 107,
+        "decision": 10,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 123917
+      },
+      {
+        "iteration": 107,
+        "decision": 10,
+        "backend": "onnx",
+        "elapsed_ns": 115542
+      },
+      {
+        "iteration": 107,
+        "decision": 10,
+        "backend": "pytorch",
+        "elapsed_ns": 223792
+      },
+      {
+        "iteration": 108,
+        "decision": 11,
+        "backend": "onnx",
+        "elapsed_ns": 116083
+      },
+      {
+        "iteration": 108,
+        "decision": 11,
+        "backend": "pytorch",
+        "elapsed_ns": 211417
+      },
+      {
+        "iteration": 108,
+        "decision": 11,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124625
+      },
+      {
+        "iteration": 109,
+        "decision": 12,
+        "backend": "pytorch",
+        "elapsed_ns": 210708
+      },
+      {
+        "iteration": 109,
+        "decision": 12,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124625
+      },
+      {
+        "iteration": 109,
+        "decision": 12,
+        "backend": "onnx",
+        "elapsed_ns": 116000
+      },
+      {
+        "iteration": 110,
+        "decision": 13,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124666
+      },
+      {
+        "iteration": 110,
+        "decision": 13,
+        "backend": "onnx",
+        "elapsed_ns": 115541
+      },
+      {
+        "iteration": 110,
+        "decision": 13,
+        "backend": "pytorch",
+        "elapsed_ns": 253500
+      },
+      {
+        "iteration": 111,
+        "decision": 14,
+        "backend": "onnx",
+        "elapsed_ns": 110459
+      },
+      {
+        "iteration": 111,
+        "decision": 14,
+        "backend": "pytorch",
+        "elapsed_ns": 207791
+      },
+      {
+        "iteration": 111,
+        "decision": 14,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 127875
+      },
+      {
+        "iteration": 112,
+        "decision": 15,
+        "backend": "pytorch",
+        "elapsed_ns": 211333
+      },
+      {
+        "iteration": 112,
+        "decision": 15,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126875
+      },
+      {
+        "iteration": 112,
+        "decision": 15,
+        "backend": "onnx",
+        "elapsed_ns": 116042
+      },
+      {
+        "iteration": 113,
+        "decision": 16,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 124709
+      },
+      {
+        "iteration": 113,
+        "decision": 16,
+        "backend": "onnx",
+        "elapsed_ns": 115709
+      },
+      {
+        "iteration": 113,
+        "decision": 16,
+        "backend": "pytorch",
+        "elapsed_ns": 213250
+      },
+      {
+        "iteration": 114,
+        "decision": 17,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 114,
+        "decision": 17,
+        "backend": "pytorch",
+        "elapsed_ns": 213667
+      },
+      {
+        "iteration": 114,
+        "decision": 17,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126917
+      },
+      {
+        "iteration": 115,
+        "decision": 18,
+        "backend": "pytorch",
+        "elapsed_ns": 210917
+      },
+      {
+        "iteration": 115,
+        "decision": 18,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125542
+      },
+      {
+        "iteration": 115,
+        "decision": 18,
+        "backend": "onnx",
+        "elapsed_ns": 118167
+      },
+      {
+        "iteration": 116,
+        "decision": 19,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126500
+      },
+      {
+        "iteration": 116,
+        "decision": 19,
+        "backend": "onnx",
+        "elapsed_ns": 119333
+      },
+      {
+        "iteration": 116,
+        "decision": 19,
+        "backend": "pytorch",
+        "elapsed_ns": 211542
+      },
+      {
+        "iteration": 117,
+        "decision": 20,
+        "backend": "onnx",
+        "elapsed_ns": 116292
+      },
+      {
+        "iteration": 117,
+        "decision": 20,
+        "backend": "pytorch",
+        "elapsed_ns": 197875
+      },
+      {
+        "iteration": 117,
+        "decision": 20,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126958
+      },
+      {
+        "iteration": 118,
+        "decision": 21,
+        "backend": "pytorch",
+        "elapsed_ns": 213834
+      },
+      {
+        "iteration": 118,
+        "decision": 21,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126958
+      },
+      {
+        "iteration": 118,
+        "decision": 21,
+        "backend": "onnx",
+        "elapsed_ns": 116167
+      },
+      {
+        "iteration": 119,
+        "decision": 22,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 126708
+      },
+      {
+        "iteration": 119,
+        "decision": 22,
+        "backend": "onnx",
+        "elapsed_ns": 117625
+      },
+      {
+        "iteration": 119,
+        "decision": 22,
+        "backend": "pytorch",
+        "elapsed_ns": 210541
+      },
+      {
+        "iteration": 120,
+        "decision": 23,
+        "backend": "onnx",
+        "elapsed_ns": 116125
+      },
+      {
+        "iteration": 120,
+        "decision": 23,
+        "backend": "pytorch",
+        "elapsed_ns": 209083
+      },
+      {
+        "iteration": 120,
+        "decision": 23,
+        "backend": "onnx_unoptimized",
+        "elapsed_ns": 125334
+      }
+    ]
+  },
+  "service": {
+    "versions": [
+      "728a91da20ca9b76532a99393de39774baacb7a293179cdc90635fce91d8f51f",
+      "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35",
+      "728a91da20ca9b76532a99393de39774baacb7a293179cdc90635fce91d8f51f"
+    ],
+    "decisions_per_version": 24,
+    "max_abs": [
+      5.960464477539063e-08,
+      3.5762786865234375e-07
+    ],
+    "stale_status": 409,
+    "rollback_exact": true,
+    "loopback": {
+      "version": "cdcad973a2b6fbbd52ef4ca716a0748fe4c0231d93daf9f10b9573df3223dc35",
+      "warmup": 10,
+      "iterations": 120,
+      "p50_ms": 3.2681665,
+      "p95_ms": 3.42468125,
+      "p99_ms": 3.5418892299999998,
+      "elapsed_ns": [
+        3381458,
+        3394333,
+        3250959,
+        3247000,
+        3521167,
+        3185083,
+        3244167,
+        3294000,
+        3151291,
+        3092750,
+        3022125,
+        3121875,
+        3241250,
+        3153042,
+        3190625,
+        3254208,
+        3143250,
+        3371583,
+        3296542,
+        3369500,
+        3394250,
+        3312917,
+        3265084,
+        3451125,
+        3237542,
+        3279917,
+        3163291,
+        3129125,
+        3331750,
+        3284125,
+        3402291,
+        3176834,
+        3320042,
+        3250834,
+        3364334,
+        3153375,
+        3102791,
+        3271584,
+        3314416,
+        3370375,
+        3347125,
+        3238333,
+        3394667,
+        3264125,
+        3286667,
+        3409125,
+        3232167,
+        3243000,
+        3315041,
+        3345958,
+        3269042,
+        3386958,
+        3424500,
+        3371167,
+        3290875,
+        46439500,
+        3267291,
+        3163250,
+        3201125,
+        3384958,
+        3212292,
+        3381750,
+        3332834,
+        3134750,
+        3143375,
+        3124292,
+        3016375,
+        3209417,
+        3054625,
+        3307750,
+        3220375,
+        3337917,
+        3343250,
+        3398083,
+        3157125,
+        3339125,
+        3319375,
+        3352791,
+        3323208,
+        3353083,
+        3186333,
+        3269125,
+        3293666,
+        3261292,
+        3093250,
+        3442125,
+        3316708,
+        3347000,
+        3295000,
+        3367167,
+        3230583,
+        3361583,
+        3195875,
+        3171292,
+        3130541,
+        3218542,
+        3214459,
+        3295667,
+        3145333,
+        3151000,
+        3196958,
+        3085625,
+        3102750,
+        3390625,
+        3020459,
+        3079708,
+        3061375,
+        3015584,
+        3428125,
+        3546750,
+        3085417,
+        3339834,
+        3217125,
+        3301084,
+        3345125,
+        3266666,
+        3245416,
+        3332333,
+        3349833,
+        3216667
+      ],
+      "methodology": "Serial HTTP requests on one connection, from JSON encoding to the decoded action array."
+    }
+  }
+}
