@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "2.4.0"
+version = "2.5.0"
 description = "Prepare robot demonstrations, train policies and evaluate their behavior in simulation"
 readme = "README.md"
 requires-python = ">=3.9"

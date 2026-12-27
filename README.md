@@ -20,7 +20,7 @@ The [three simulations](examples/README.md#rebuild-the-task-gallery) show how to
 
 ## Architecture
 
-The basic unit of data is a **decision**. Each decision pairs a command with the observations available when the robot acted. A frame captured 20 milliseconds after a command is closer in time than one captured 30 milliseconds before it. Only the earlier frame was available to the robot. By default, RoboDataKit selects the latest eligible frame at or before each command.
+The basic unit of data is a **decision**. Each decision pairs a requested action with the observations available when the policy began to compute it. A camera can capture an image before a decision and deliver it afterward. When a recording includes both times, the [simulator replay](TRAJECTORIES.md) checks delivery as well as capture.
 
 ### From recordings to training sets
 
@@ -29,6 +29,7 @@ The basic unit of data is a **decision**. Each decision pairs a command with the
 | [Recording adapters](robodatakit/conversion.py) | A common representation connects [LeRobot v3 and HDF5](CONVERSION.md) with [Reinforcement Learning Datasets and Robot Operating System 2 (ROS 2) bags](INTEROP.md). Conversion reopens each export to verify timing, values, and images. |
 | [Review and cleaning](REVIEW.md) | Synchronized video and joint trajectories locate suspect intervals. [Trimming](CLEAN.md) keeps continuous segments separate and records each retained frame’s origin in `lineage.parquet`. |
 | [Dataset curation](CURATION.md) | Quality scores, trajectory similarity, and workspace coverage guide selection. Related fragments stay in one split. `curation.json` records which episodes enter `train/` and `validation/`. |
+| [Closed-loop trajectories](TRAJECTORIES.md) | A decision links the exact camera and depth packets that reached the policy to a sequence of requested actions. Each training window stays within one episode. |
 
 The [SO-101 walkthrough](GUIDE.md) follows a public robot arm dataset through these checks. All 11,939 frames pass structural validation. Two motion alerts in episode 1 lead to the same instant, frame 126, where the video helps a reviewer interpret the gripper’s deceleration.
 
@@ -127,6 +128,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Mobile tracking](CLOSED_LOOP.md) | The pursuit controller passed the stopping distance check in five of six simulated scenes. Replaying measured body tilt reduced that count to four. The fixed controller passed in two scenes under both conditions. |
 | [Failure analysis](FAILURES.md) | After three missed observations, the fixed controller refreshed its heading and reached the verified stopping range in 23 of 54 simulations. Keeping the previous heading reduced that count to zero. |
 | [Sensor timing](LATENCY.md) | With fixed steering, a 100 ms inference delay yielded 42 verified arrivals in 126 simulations. A 100 ms command delay yielded 50. Only inference occupied the policy worker. |
+| [Training windows](TRAJECTORIES.md) | Across 10,810 decisions, selecting the latest exposure would use 3,350 color images and 3,350 depth readings still in transit. Replaying packet delivery eliminated all 6,700 premature selections. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

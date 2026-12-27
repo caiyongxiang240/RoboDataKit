@@ -1,5 +1,11 @@
 # Release history
 
+## 2.5.0
+
+- [Closed-loop training data](TRAJECTORIES.md) converts verified latency traces to LeRobot v3 episodes. `trajectory-build` preserves the original event ticks, partitions related runs together and fits statistics on training episodes.
+- `trajectory-verify` checks source identities, replays decisions and compares every exported state, action, image and window. The Python reader returns episode-local histories, action targets and padding masks.
+- The [reconstruction](examples/trajectory_lab.py) produces a 64-episode corpus and two independent gesture clips. Existing latency traces and commands retain their formats. The new commands use the `convert` extra.
+
 ## 2.4.0
 
 - [Asynchronous sensing](LATENCY.md) separates exposure, packet delivery, inference and actuation. `latency-run` records a timed trajectory. `latency-verify` checks causal ordering and reconstructs the run.
