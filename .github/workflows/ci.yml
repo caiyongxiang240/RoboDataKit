@@ -165,6 +165,23 @@ jobs:
           assert a["metrics"] == b["metrics"]
           assert a["rollout"] == b["rollout"]
           PY
+      - name: Recompute paired study results from recorded trials
+        run: |
+          robodatakit study-report reference/study-grasp.json --output runs/study-reference
+          test -s runs/study-reference/report.html
+      - name: Train both policies under all six data conditions
+        if: matrix.python == '3.12'
+        run: |
+          robodatakit study lab10 --plan examples/study_smoke.json --output runs/study
+          robodatakit study-report runs/study/report.json --output runs/study-check
+          cmp runs/study/report.json runs/study-check/report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          study = json.loads(Path("runs/study/report.json").read_text())
+          assert len(study["runs"]) == 12 and study["stats"]["seed_count"] == 1
+          assert all(row["p"] is None for row in study["stats"]["comparisons"])
+          PY
       - name: Verify RLDS episode endings with TFDS and round-trip both recording formats
         if: matrix.python == '3.11'
         run: |
