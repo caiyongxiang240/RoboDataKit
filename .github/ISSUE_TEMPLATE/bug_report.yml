@@ -10,7 +10,7 @@ body:
     attributes:
       label: Environment
       description: Include the RoboDataKit version or commit, Python version and operating system. For video or simulation, include the PyAV version, MuJoCo version and rendering backend as applicable.
-      placeholder: RoboDataKit 2.0.0 / Python 3.12 / Ubuntu
+      placeholder: RoboDataKit 2.1.0 / Python 3.12 / Ubuntu
     validations:
       required: true
   - type: textarea

@@ -58,6 +58,10 @@ The same weights can produce different actions if a client reverses the two came
 
 What if the camera order is correct, but the side view becomes brighter? [v2.0 · Online monitoring and policy updates](FEEDBACK.md) returns to the question that opened this guide. A flagged frame needs context before anyone can decide whether to train on it. Follow six incidents through review, compare the updated policy on separate sessions and restore the original release.
 
+## Can the same observation justify two actions?
+
+A reviewer needs the intended task to decide whether a command is appropriate. [v2.1 · Language-conditioned policies](VLA.md) gives the policy that instruction, adapts a small set of weights and checks whether a grasp survives the lift. The [mobile simulation](SCENARIO.md) then changes only the instruction in the first frame. Follow the two resulting paths to see when the person leaves the camera view and how the robot finds them again.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -108,5 +112,7 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Experiment tracking](EXPERIMENTS.md) | The same 24 decisions, two learning rates and one replay | Retrieve both registered policies and reproduce the second policy’s batch order, loss history and weights. |
 | [Policy deployment](DEPLOYMENT.md) | Two registered policies and 24 paired observations | Compare 192 action values per version, reject a stale request and recover the original predictions after rollback. |
 | [Online monitoring](FEEDBACK.md) | Six new two-camera sessions and 24 original decisions | Recover one incident per session, exclude a rejected clip, train with reviewed corrections and compare both releases on the same held-out commands. |
+| [Language and action](VLA.md) | 16 training grasps and four validation grasps | Compare physical command errors with contact and lift in 24 new scenes. |
+| [Mobile simulation](SCENARIO.md) | Two instructions at each of three starting distances | Test both requests at a fourth distance and replay the resulting camera trajectories. |
 
 [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

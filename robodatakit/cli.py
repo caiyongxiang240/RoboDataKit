@@ -202,6 +202,8 @@ def main(argv=None):
         stream_cli,
         study,
         vision_cli,
+        vla_cli,
+        scenario_cli,
     )
 
     annotation.register(commands)
@@ -214,8 +216,14 @@ def main(argv=None):
     conversion.register(commands)
     study.register(commands)
     vision_cli.register(commands)
+    vla_cli.register(commands)
+    scenario_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in scenario_cli.COMMANDS:
+            return scenario_cli.dispatch(args)
+        if args.command in vla_cli.COMMANDS:
+            return vla_cli.dispatch(args)
         if args.command in feedback_cli.COMMANDS:
             return feedback_cli.dispatch(args)
         if args.command in deploy_cli.COMMANDS:

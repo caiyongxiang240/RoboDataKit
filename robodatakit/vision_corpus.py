@@ -20,7 +20,7 @@ class Corpus:
 
     def validate(self):
         m = self.meta
-        if m["kind"] not in ("grasp", "lerobot"):
+        if m["kind"] not in ("grasp", "lerobot", "scenario"):
             raise ValueError("unrecognized domain")
         cameras = m["cameras"]
         if (
@@ -232,3 +232,23 @@ def grasp_demo(output, *, train=96, validation=16, size=64, seed=1000):
     return write_corpus(
         Corpus(meta, episodes[:train], episodes[train:], images[:stop], images[stop:]), output
     )
+
+
+def validate_grasp(m):
+    """Keep the same task and held-out scene protocol across visual and language policies."""
+    from . import grasp as g
+
+    if (
+        m["scene"] != hashlib.sha256(g.XML.encode()).hexdigest()
+        or m["cameras"] != list(g.CAMERAS)
+        or m["states"] != [*g.STATE_NAMES, "phase"]
+        or m["actions"] != list(g.ACTION_NAMES)
+        or m["horizon"] != g.HORIZON
+        or m["fps"] != g.FPS
+        or m["lift"] != g.LIFT
+        or m["hold_steps"] != g.HOLD_STEPS
+        or any(
+            type(i) is not int or not 0 <= i < 1_000_000 for i in m["train_ids"] + m["validation_ids"]
+        )
+    ):
+        raise ValueError("simulation schema, scene or seed split changed")

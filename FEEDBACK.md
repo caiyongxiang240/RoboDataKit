@@ -335,4 +335,6 @@ For a standalone ROS process, launch the next pilot with the chosen identifier a
 
 The brighter camera gave us a reason to inspect a recording. An independent command trace told us how to correct it. Separate sessions showed whether the correction transferred. These three pieces of evidence answer different questions, and each remains traceable after the next policy starts running.
 
+Two operators can agree on what the camera shows and still request different actions. The [next experiment](VLA.md) holds the observation fixed and changes the instruction to test whether the robot changes its decision.
+
 [Guide](GUIDE.md) · [Policy deployment](DEPLOYMENT.md) · [Release history](CHANGELOG.md)
