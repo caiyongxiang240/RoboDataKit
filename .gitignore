@@ -49,6 +49,10 @@ history.jsonl
 lab10*/
 lab11/
 lab12/
+lab13/
+*.gguf
+annotation-review-*.json
+*.annotation.json
 *.npz
 visual-runs/
 curated-so101/

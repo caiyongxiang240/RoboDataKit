@@ -46,6 +46,12 @@ robodatakit check subsets/validation
 
 涉及录包或强化学习数据集时，在单独的 Python 3.11 或 3.12 环境安装 `python -m pip install '.[convert,rosbag2,rlds]'`。运行 `python -m unittest tests.test_rosbag tests.test_rlds tests.test_interop tests.test_conversion_events -v`，跟着[跨格式实验](INTEROP.md)核对指令数、末次观测和消息时间对。提交示例生成脚本与测试，不要提交录包、图像、TFRecord 分片或本地生成的训练目录。
 
+## 视觉标注回归
+
+安装 `.[convert]` 后运行 `python -m unittest tests.test_annotation tests.test_annotation_demo tests.test_annotation_metrics tests.test_keyframes tests.test_vlm`。跟着[标注教程](ANNOTATION.md)检查两次相同动作是否产生不同结果，再给关键帧之间插入一次松开，确认程序会撤回滑落推断。修改页面后可在装有 Playwright 和 Chromium 的测试环境运行 `python -m tests.browser_annotation`，也可以在命令末尾指定本机 Chromium 可执行文件。
+
+更新示例回答时记录模型、权重版本、运行时和关键帧，分别核对模型原话、目标框、算法初稿与脚本参考。把实测回答和人工审核分开保存。自动测试回放示例回答，只连接临时的本机测试服务。公开提交中保留合成数据生成脚本，不要加入模型权重、用户录像或个人审核记录。
+
 ## 训练模块回归
 
 运行 `python -m unittest tests.test_training tests.test_bc_models tests.test_reach tests.test_copy_state_baseline -v`。训练类测试在没有 PyTorch 的环境中会跳过，应在安装 `train` 和 `curate` 后再执行。修改状态窗口需检查首帧、末帧、跨轨迹边界和有效计数。修改优化器、随机采样、检查点时，比较同机连续训练与中断续训所得的模型张量、回放状态和验证轨迹。CI 的 Python 3.12 任务还通过已安装的命令行工具验证续训与复评。
