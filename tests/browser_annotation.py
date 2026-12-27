@@ -14,7 +14,7 @@ def verify(browser, folder, page, draft):
     p.set_default_timeout(4500)
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.goto(page.resolve().as_uri())
-    assert p.is_disabled("#export") and p.inner_text("#status") == "待审核"
+    assert p.is_disabled("#export") and p.inner_text("#status") == "Pending"
     assert p.locator("#cameras img").count() == 2 and p.locator("#thumbs button").count() == 8
     p.click("#thumbs [data-frame='29']")
     assert p.inner_text("#frame") == "F29 / 39"
@@ -26,7 +26,7 @@ def verify(browser, folder, page, draft):
     p.check("#boxes")
     p.keyboard.press("ArrowRight")
     assert p.inner_text("#frame") == "F30 / 39"
-    assert not p.is_visible("svg.box rect") and "无模型框" in p.inner_text("#cueTitle")
+    assert not p.is_visible("svg.box rect") and "No model box" in p.inner_text("#cueTitle")
     p.click("#play")
     p.locator("#frame").filter(has_text="F39 / 39").wait_for()
 
@@ -45,7 +45,7 @@ def verify(browser, folder, page, draft):
     assert export("accepted")["labels"] == draft["labels"]
     p.click("#choice [data-value='rejected']")
     assert p.is_disabled("#export")
-    p.fill("#note", "遮挡")
+    p.fill("#note", "Occlusion")
     assert export("rejected")["labels"] == draft["labels"]
 
     # Rebuild the intervals while retaining the original model observations.
@@ -58,7 +58,7 @@ def verify(browser, folder, page, draft):
             p.locator("#seek").press("ArrowRight")
         p.select_option("#newPhase", phase)
         p.click("#split")
-    start = p.get_by_label("阶段 2 起始帧")
+    start = p.get_by_label("Phase 2 start frame")
     start.fill("0")
     start.press("Enter")
     assert start.input_value() == "10"
@@ -74,8 +74,8 @@ def verify(browser, folder, page, draft):
     p.click("#thumbs [data-frame='29']")
     p.click("#addEvent")
     p.select_option(".anomaly select", "slip")
-    p.get_by_label("异常 1 终点", exact=True).fill("34")
-    p.fill(".anomaly textarea", "方块脱离夹爪并落回桌面")
+    p.get_by_label("Anomaly 1 End", exact=True).fill("34")
+    p.fill(".anomaly textarea", "The block leaves the gripper and lands on the table.")
     p.click("#prev")
     p.click("#alerts button")
     assert p.inner_text("#frame") == "F29 / 39"
@@ -83,11 +83,11 @@ def verify(browser, folder, page, draft):
     p.click("[data-tab=task]")
     p.click("#next")
     p.click("#addEvidence")
-    p.fill("#reason", "提起后滑落")
-    text = "抓取方块 </textarea><img src=x>"
+    p.fill("#reason", "The block slipped after the lift.")
+    text = "Pick up the block </textarea><img src=x>"
     p.fill("#description", text)
     p.click("#outcome [data-value=failure]")
-    p.fill("#note", "结合侧视图修订分界")
+    p.fill("#note", "Adjusted the boundary using the side view.")
     assert p.is_disabled("#choice [data-value=accepted]")
     result = export("edited")
     labels = result["labels"]
@@ -97,7 +97,7 @@ def verify(browser, folder, page, draft):
 
     p.reload()
     p.set_input_files("#infile", folder / "edited.json")
-    p.locator("#message").filter(has_text="已导入").wait_for()
+    p.locator("#message").filter(has_text="Imported").wait_for()
     assert p.input_value("#description") == text and p.locator("aside img").count() == 0
     for key, value in [
         ("draft_id", "wrong"),
@@ -111,10 +111,10 @@ def verify(browser, folder, page, draft):
         invalid = folder / "invalid.json"
         invalid.write_text(json.dumps({**result, key: value}), encoding="utf-8")
         p.set_input_files("#infile", invalid)
-        p.locator("#message").filter(has_text="未导入").wait_for()
+        p.locator("#message").filter(has_text="Import failed").wait_for()
         assert p.input_value("#description") == text and p.inner_text("#phaseCount") == "4"
         p.set_input_files("#infile", folder / "edited.json")
-        p.locator("#message").filter(has_text="已导入").wait_for()
+        p.locator("#message").filter(has_text="Imported").wait_for()
     for width in (1090, 390):
         p.set_viewport_size({"width": width, "height": 800})
         assert p.evaluate("document.documentElement.scrollWidth") == width

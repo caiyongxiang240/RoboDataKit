@@ -116,7 +116,8 @@ class Sampling(unittest.TestCase):
             r = score_dataset(f, {})
         gate = _policy(dict(cfg, dimension_minima={"video": 60}))
         self.assertIn(
-            "视频质量缺少证据或低于单项门槛", quality_gate(r["episodes"][0], r["weights"], gate)[2]
+            "Video quality lacks evidence or falls below its threshold",
+            quality_gate(r["episodes"][0], r["weights"], gate)[2],
         )
 
     def test_evidence_thresholds_and_manual_veto(self):
@@ -129,12 +130,12 @@ class Sampling(unittest.TestCase):
         def reasons():
             return quality_gate(row, report["weights"], cfg)[2]
 
-        self.assertIn("评分证据不足", reasons())
+        self.assertIn("Insufficient scoring evidence", reasons())
         cfg.update(min_coverage=0.1, require_review=True)
-        self.assertIn("缺少审核快照", reasons())
+        self.assertIn("Missing review snapshot", reasons())
         row["evidence"]["review"] = dict(total=2, decided=1, confirmed_frames=1)
-        self.assertIn("存在已确认异常", reasons())
-        self.assertIn("审核尚未完成", reasons())
+        self.assertIn("Confirmed anomalies", reasons())
+        self.assertIn("Review incomplete", reasons())
         row["evidence"]["review"] = dict(total=1, decided=1, confirmed_frames=0)
         self.assertFalse(reasons())
         row["status"] = "blocked"

@@ -14,7 +14,7 @@ from robodatakit.study_stats import DOMAINS, VARIANTS, summarize
 def fixture(folder, *, single=False):
     """Prescribe all four scene outcomes without fitting any policies."""
     plan = dict(
-        title="抓取 </script><img src=x>",
+        title="Grasp </script><img src=x>",
         models=["act"] if single else ["act", "diffusion"],
         seeds=[1234567890] if single else [11, 12],
         trials=1 if single else 2,
@@ -64,11 +64,11 @@ def verify(browser, folder):
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.set_default_timeout(4500)
     p.goto(fixture(folder))
-    assert p.inner_text("#title") == "抓取 </script><img src=x>" and not p.locator("img").count()
-    assert p.inner_text("#scope") == "ACT · 常规位置"
+    assert p.inner_text("#title") == "Grasp </script><img src=x>" and not p.locator("img").count()
+    assert p.inner_text("#scope") == "ACT · Standard"
     assert p.locator(".option").count() == p.locator(".band").count() == 5
     assert p.locator(".pv").all_inner_texts() == ["1.0000"] * 4 + ["—"]
-    assert p.inner_text("#primary") == "主要比较" and "8 项" in p.inner_text("#pnote")
+    assert p.inner_text("#primary") == "Primary" and "8 tests" in p.inner_text("#pnote")
     assert p.locator("#success b").all_inner_texts() == ["50.0%", "50.0%"]
     assert p.locator("#error b").all_inner_texts() == ["2.50%", "4.00%"]
     assert "4.00 mm" in p.inner_text("#error")
@@ -81,7 +81,7 @@ def verify(browser, folder):
     ]
     cells.nth(1).click()
     assert "11" in p.inner_text("#context") and "2100001" in p.inner_text("#context")
-    assert "仅对照方案成功" in p.inner_text("#strip") and "10.0 cm" in p.inner_text("#strip")
+    assert "Control only" in p.inner_text("#strip") and "10.0 cm" in p.inner_text("#strip")
     with p.expect_download() as download:
         p.click("#download")
     assert download.value.suggested_filename == "act-in_domain-unclean.csv"
@@ -92,14 +92,14 @@ def verify(browser, folder):
     assert [int(r["full_minus_variant"]) for r in rows] == [1, -1, 0, 0]
     assert rows[1]["training_seed"] == "11" and rows[1]["scene_seed"] == "2100001"
     p.click("[data-variant=raw]")
-    assert p.inner_text("#primary") == "描述性比较"
+    assert p.inner_text("#primary") == "Descriptive"
     p.click("[data-variant=lagged]")
     assert p.inner_text(".option[aria-pressed=true] b") == "+50.0"
-    assert p.inner_text("#factor") == "时间戳对齐"
+    assert p.inner_text("#factor") == "Timestamp alignment"
     p.click("[data-choice=diffusion]")
     p.click("[data-choice=shifted]")
-    assert p.inner_text("#scope") == "Diffusion Policy · 边缘位置"
-    assert p.inner_text("#primary") == "描述性比较"
+    assert p.inner_text("#scope") == "Diffusion Policy · Edge"
+    assert p.inner_text("#primary") == "Descriptive"
     assert p.locator(".pv").all_inner_texts() == ["—"] * 5
     assert p.inner_text(".option[aria-pressed=true] b") == "−100.0"
     assert p.locator("#success b").all_inner_texts() == ["0.0%", "100.0%"]
@@ -112,7 +112,7 @@ def verify(browser, folder):
         assert p.locator(".scale span").last.bounding_box()["height"] < 20
     p.goto(fixture(folder, single=True))
     assert p.locator("#models button").count() == p.locator("#cells button").count() == 1
-    assert p.inner_text("#primary") == "流程检查" and not p.locator(".band").count()
+    assert p.inner_text("#primary") == "Pipeline check" and not p.locator(".band").count()
     assert p.locator(".pv").all_inner_texts() == ["—"] * 5
     assert "1234567890" in p.inner_text("#context")
     assert p.evaluate("document.documentElement.scrollWidth") == 320
