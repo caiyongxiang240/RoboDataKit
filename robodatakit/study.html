@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 抓取对照实验</title>
+<title>RoboDataKit · Paired grasp study</title>
 <style>
 :root{
  --bg:#f2f6f5;--ink:#14323d;--muted:#506973;--line:#dce6e6;
@@ -164,7 +164,7 @@ footer{padding:14px 0 26px}
  #plotNote{padding:11px 14px}
  #strip{margin:11px 12px 14px}
  .scroll{padding:0 8px}
- #instruction:after{content:" 可左右滑动查看整行。"}
+ #instruction:after{content:" Scroll horizontally to see the full row."}
  table{--numeric-width:calc(max(56px,var(--seed-width)) + 152px)}
  col.seed{width:max(56px,var(--seed-width))}col.rate{width:50px}col.diff{width:52px}
  tr>:nth-child(-n+4){padding-right:4px}
@@ -183,22 +183,22 @@ footer{padding:14px 0 26px}
 </head>
 <body>
 <header><div class="row">
- <div class="brand"><svg width="27" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true"><path d="M2 13h5l3-10 5 20 3.5-14 2.5 4h5" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>RoboDataKit<small>MuJoCo 抓取实验</small></div>
- <button id="download" class="flex"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v9m-4-4 4 4 4-4M2 12v3h14v-3"/></svg>导出配对数据</button>
+ <div class="brand"><svg width="27" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true"><path d="M2 13h5l3-10 5 20 3.5-14 2.5 4h5" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>RoboDataKit<small>MuJoCo grasp study</small></div>
+ <button id="download" class="flex"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v9m-4-4 4 4 4-4M2 12v3h14v-3"/></svg>Export paired data</button>
 </div></header>
 <main>
  <div id="lead" class="row">
   <div><h1 id="title"></h1><p id="intro"></p></div>
   <div id="filters" class="flex">
-   <div class="switch" id="models" role="group" aria-label="策略"></div>
-   <div class="switch" id="domains" role="group" aria-label="物体位置"></div>
+   <div class="switch" id="models" role="group" aria-label="Policy"></div>
+   <div class="switch" id="domains" role="group" aria-label="Object placement"></div>
   </div>
  </div>
- <section class="grid" aria-label="实验比较">
+ <section class="grid" aria-label="Comparisons">
   <article class="panel" id="forest">
    <div class="top">
-     <div class="row"><h2>抓取成功率相差多少？</h2><span class="pill" id="scope"></span></div>
-     <p>完整方案减去对照方案，单位为百分点。选择一行查看同场景的配对结果。</p>
+     <div class="row"><h2>How much does grasp success change?</h2><span class="pill" id="scope"></span></div>
+     <p>Full pipeline minus control, in percentage points. Select a row to inspect matched trials.</p>
    </div>
    <div id="plot"></div>
    <p id="plotNote" class="note"></p>
@@ -209,11 +209,11 @@ footer{padding:14px 0 26px}
      <p id="explain"></p>
    </div>
    <div class="pair">
-     <h3>抓取成功率<small>越高越好</small></h3>
+     <h3>Grasp success<small>Higher is better</small></h3>
      <div class="scores" id="success"></div>
    </div>
    <div class="pair">
-     <h3>首步动作误差<small>按轴量程归一化，越低越好</small></h3>
+     <h3>First action error<small>Normalized by range. Lower is better.</small></h3>
      <div class="scores" id="error"></div>
    </div>
    <p id="pnote"></p>
@@ -227,14 +227,14 @@ footer{padding:14px 0 26px}
      </div>
      <p id="instruction"></p>
    </div>
-   <div id="cells" class="scroll" tabindex="0" aria-label="训练种子与测试场景的配对结果"></div>
+   <div id="cells" class="scroll" tabindex="0" aria-label="Matched outcomes by seed and scene"></div>
    <div id="strip" class="flex" aria-live="polite"></div>
  </section>
  <details class="panel">
-   <summary>实验设置与统计方法</summary>
+   <summary>Experimental design and statistical methods</summary>
    <div id="rules"></div>
  </details>
- <footer>RoboDataKit · 本页记录 MuJoCo 模拟抓取。更换场景、硬件或数据集后需要重新评测。</footer>
+ <footer>RoboDataKit · These results describe simulated grasps in MuJoCo. Reevaluate the policy when changing scenes, hardware or data.</footer>
 </main>
 <script type="application/json" id="payload">___STUDY_JSON___</script>
 <script>
@@ -242,16 +242,17 @@ footer{padding:14px 0 26px}
 const byId = id => document.getElementById(id);
 const {title, plan, runs, stats, controls, fixed} = JSON.parse(byId('payload').textContent);
 const models = {act:'ACT', diffusion:'Diffusion Policy'};
-const domains = {in_domain:'常规位置', shifted:'边缘位置'};
-const spike = Number.isFinite(fixed?.spike_m)?' '+(100*fixed.spike_m).toFixed(1)+' 厘米':'';
+const domains = {in_domain:'Standard', shifted:'Edge'};
+const spike = Number.isFinite(fixed?.spike_m)?' of '+(100*fixed.spike_m).toFixed(1)+' cm':'';
+const quantity=(n,unit)=>n+' '+unit+(n===1?'':'s');
 const conditions = {
- unclean: ['保留读数突跳','状态清洗','每条训练轨迹的横向位置读数都有一帧人为偏移'+spike+'。完整方案检测突跳并用相邻帧均值修复，对照组保留突跳。'],
- lagged: ['相机滞后 '+plan.lag+' 帧','时间戳对齐','对照组按记录时刻配图，训练画面落后 '+plan.lag+' 帧。完整方案扣除这段延迟，按采集时刻配图。'],
- noisy: ['错标闭合阶段','阶段标注','每批一半的训练窗口从标注的夹爪闭合阶段开始。对照组把标签推迟 '+plan.label_shift+' 帧，完整方案使用原闭合时刻。'],
- random: ['随机筛选','示教筛选','完整方案每次选择抓取位置离已选集合最远的示教。对照组按训练种子随机抽取同样数量的示教。'],
- raw: ['同时关闭四项','四项联合对照','对照组保留状态突跳、画面延迟和错位标签，并随机筛选。联合差值包含各项之间可能的相互影响。']
+ unclean: ['Keep spikes','State correction','One frame per training episode contains a lateral position error'+spike+'. The full pipeline replaces each detected spike with the mean of its neighbors. The control retains it.'],
+ lagged: ['Camera lag of '+quantity(plan.lag,'frame'),'Timestamp alignment','Using recording time pairs each command with a view from '+quantity(plan.lag,'frame')+' earlier. The full pipeline subtracts the delay to recover capture time.'],
+ noisy: ['Shift phase labels','Phase annotation','Half of each batch starts in the annotated closing phase. The control delays those labels by '+quantity(plan.label_shift,'frame')+'. The full pipeline uses the observed closure times.'],
+ random: ['Random sampling','Sample selection','The full pipeline repeatedly selects the grasp farthest from those already chosen. The control draws an equal number at random for each seed.'],
+ raw: ['Disable all four','Combined comparison','The control keeps the spikes, delayed views and shifted labels, then samples at random. The joint effect may include interactions.']
 };
-const labels = {win:['+','仅完整方案成功'],loss:['−','仅对照方案成功'],both:['✓','均成功'],neither:['·','均失败']};
+const labels = {win:['+','Full only'],loss:['−','Control only'],both:['✓','Both succeeded'],neither:['·','Both failed']};
 const scenes = Array.from({length:plan.trials},(_,i)=>plan.trial_seed+i);
 let model = plan.models[0], domain = 'in_domain', variant = 'unclean';
 const lookup = new Map();
@@ -292,7 +293,7 @@ function drawPlot(rows){
  root.replaceChildren();
  const axis = add(root,'div',undefined,'frow');
  axis.id = 'axis';
- add(axis,'span','对照方案');
+ add(axis,'span','Control');
  const scale = add(axis,'span',undefined,'scale');
  const max = Math.max(...rows.flatMap(r=>[r.delta,...(r.ci95||[])]).map(Math.abs));
  const bound = [0.02,0.04,0.1,0.2,0.4,0.6,0.8,1].find(x=>x>=max) || 1;
@@ -300,7 +301,7 @@ function drawPlot(rows){
  for(const v of [-bound,-bound/2,0,bound/2,bound]){
   add(scale,'span',(v>0?'+':'')+Math.round(v*100)).style.left = position(v);
  }
- add(axis,'span',rows[0].ci95?'均值与区间':'差值');
+ add(axis,'span',rows[0].ci95?'Mean and interval':'Difference');
  add(axis,'span','Holm p');
  for(const r of rows){
   const button = add(root,'button',undefined,'frow option');
@@ -321,15 +322,15 @@ function drawPlot(rows){
   button.onclick = () => {variant = r.variant; selectRow(rows)};
  }
  byId('plotNote').textContent = rows[0].ci95 ?
-  '圆点表示训练种子间的平均差，横线表示按训练种子重采样的 95% 置信区间。正数表示完整方案的成功率更高。区间逐项计算，只有主要比较的 p 值经过 Holm 校正。' :
-  '圆点表示这一次训练的成功率差。单个训练种子只能用于流程检查，无法估计训练间波动。';
+  'Each point is the mean paired difference across training seeds. Bars show individual 95% bootstrap intervals. Positive values favor the full pipeline. Holm adjustment applies to the primary p-values only.' :
+  'Each point shows the observed difference for one seed. Estimating variation across training runs requires independent repeats.';
 }
 function scores(id, a, b, places, scale){
  const root = byId(id);
  root.replaceChildren();
  for(const [arm,v] of [['full',a],[variant,b]]){
   const card = add(root,'div',undefined,'score');
-  add(card,'small',arm==='full'?'完整方案':conditions[arm][0]);
+  add(card,'small',arm==='full'?'Full pipeline':conditions[arm][0]);
   add(card,'b',pct(v,places));
   const track = add(card,'div',undefined,'track');
   add(track,'i').style.width = pct(v/scale,3);
@@ -337,7 +338,7 @@ function scores(id, a, b, places, scale){
    const mae = runs.filter(r=>r.model===model && r.variant===arm).map(r=>r.metrics.mae);
    if(mae.every(Number.isFinite)){
     const mm = mae.reduce((a,b)=>a+b,0)*1000/mae.length;
-    add(card,'small','平均绝对误差 '+mm.toFixed(2)+' mm');
+    add(card,'small','Mean absolute error '+mm.toFixed(2)+' mm');
    }
   }
  }
@@ -346,19 +347,19 @@ function compareDetail(r){
  byId('factor').textContent = conditions[variant][1];
  byId('explain').textContent = conditions[variant][2];
  const primary = byId('primary');
- primary.textContent = r.n===1?'流程检查':r.primary?'主要比较':'描述性比较';
+ primary.textContent = r.n===1?'Pipeline check':r.primary?'Primary':'Descriptive';
  primary.classList.toggle('secondary',!r.primary || r.n===1);
  scores('success',r.reference_rate,r.variant_rate,1,1);
  scores('error',r.reference_nmae,r.variant_nmae,2,Math.max(r.reference_nmae,r.variant_nmae,1e-9));
- let details = '边缘位置的差值和区间用于描述策略在示教范围外的表现。';
+ let details = 'Edge trials describe performance outside the training region.';
  if(r.p!=null){
-  details = '双侧符号翻转检验 '+pexpr(r.p)+'，同时校正 '+stats.family_size+' 项后 '+pexpr(r.p_holm)+'。';
+  details = 'Two-sided sign-flip test '+pexpr(r.p)+'. After adjusting for '+stats.family_size+' tests, '+pexpr(r.p_holm)+'.';
  }else if(r.n===1){
-  details = '当前只有一次配对训练，增加训练种子后再检验差异。';
+  details = 'Only one training pair is available. Repeat with more seeds to test the difference.';
  }else if(variant==='raw'){
-  details = '四项同时变化，观察到的差值难以归给某一项处理。';
+  details = 'Four factors change together. The result measures their combined effect.';
  }
- byId('pnote').textContent = details+' 两组首步误差都在同一验证集上计算。';
+ byId('pnote').textContent = details+' Both errors use the same validation set.';
 }
 function key(parent, state){
  const box = add(parent,'span',undefined,'key');
@@ -369,23 +370,23 @@ function outcome(a,b){
  return a.success ? b.success?'both':'win' : b.success?'loss':'neither';
 }
 function resultText(record){
- let text = record.success?'成功':'失败';
+ let text = record.success?'Success':'Failure';
  if(Number.isFinite(record.final_height)){
   const cm = Math.round(record.final_height*1000)/10;
-  text += ' · 末帧升高 '+cm.toFixed(1)+' cm';
+  text += ' · Final lift '+cm.toFixed(1)+' cm';
  }
- if(record.ever_bilateral===false) text += ' · 未形成双指接触';
- if(record.lost===true) text += ' · 曾失去接触';
+ if(record.ever_bilateral===false) text += ' · No bilateral contact';
+ if(record.lost===true) text += ' · Contact interrupted';
  return text;
 }
 function matrix(r){
  const count = {win:0,loss:0,both:0,neither:0};
- byId('matrixTitle').textContent = conditions[variant][1]+' · 同一场景下谁抓稳了？';
- byId('instruction').textContent = stats.seed_count+' 个训练种子 × '+scenes.length+' 个固定场景，共 '+stats.seed_count*scenes.length+' 对。每格对比同场景的两次抓取，点击查看场景编号和结果。';
+ byId('matrixTitle').textContent = conditions[variant][1]+' · Matched trials';
+ byId('instruction').textContent = quantity(stats.seed_count,'training seed')+' × '+quantity(scenes.length,'fixed scene')+', '+quantity(stats.seed_count*scenes.length,'pair')+'. Select a cell to inspect the scene and both outcomes.';
  const wrap = byId('cells');
  wrap.replaceChildren();
  const table = add(wrap,'table');
- table.setAttribute('aria-label','按训练种子和场景序号排列的结果');
+ table.setAttribute('aria-label','Outcomes by training seed and scene');
  const seedWidth = Math.max(...plan.seeds.map(s=>String(s).length))*8+16;
  table.style.setProperty('--seed-width',seedWidth+'px');
  table.style.minWidth = 'calc(var(--numeric-width) + '+scenes.length*31+'px)';
@@ -393,7 +394,7 @@ function matrix(r){
  for(const cls of ['seed','rate','rate','diff']) add(cols,'col',undefined,cls);
  add(cols,'col').span = scenes.length;
  const head = add(add(table,'thead'),'tr');
- for (const col of ['种子','完整','对照','差值',...scenes.map((_,i)=>sceneNo(i))]){
+ for (const col of ['Seed','Full','Control','Difference',...scenes.map((_,i)=>sceneNo(i))]){
   add(head,'th',col).scope = 'col';
  }
  const body = add(table,'tbody');
@@ -410,7 +411,7 @@ function matrix(r){
    count[state]++;
    const cell = add(add(row,'td'),'button',labels[state][0],'glyph');
    cell.dataset.cell = state;
-   cell.title = '训练种子 '+pair.seed+' · 场景 '+scene+' · '+labels[state][1];
+   cell.title = 'Training seed '+pair.seed+' · Scene '+scene+' · '+labels[state][1];
    cell.setAttribute('aria-label',cell.title);
    press(cell,false);
    cell.onclick = () => {
@@ -424,8 +425,8 @@ function matrix(r){
     const strip = byId('strip');
     strip.replaceChildren();
     add(key(strip,state),'b',labels[state][1]);
-    add(strip,'span','训练种子 '+pair.seed+'  /  场景 '+sceneNo(i)+' · '+scene).id='context';
-    add(strip,'span','完整方案 '+resultText(a));
+    add(strip,'span','Training seed '+pair.seed+'  /  Scene '+sceneNo(i)+' · '+scene).id='context';
+    add(strip,'span','Full pipeline '+resultText(a));
     add(strip,'span',conditions[variant][0]+' '+resultText(b));
    };
    if(!first) first = cell;
@@ -471,26 +472,26 @@ function exportPairs(){
  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 byId('title').textContent = title||plan.title;
-byId('intro').textContent = '每组 '+plan.budget+' 条示教，训练 '+plan.steps+' 步。各组共用 '+stats.seed_count+' 个训练种子，每种位置用 '+stats.scene_count+' 个固定场景配对测试。';
+byId('intro').textContent = 'Each condition uses '+quantity(plan.budget,'demonstration')+' and '+quantity(plan.steps,'update')+'. All conditions share '+quantity(stats.seed_count,'training seed')+' and '+quantity(stats.scene_count,'fixed scene')+' per region.';
 toggle('models',plan.models,models,v=>model=v);
 toggle('domains',Object.keys(domains),domains,v=>domain=v);
 byId('download').onclick = exportPairs;
 const rules = [
- ['训练设置','每次训练用 '+plan.warmup+' 步预热视觉编码器，每个策略批次包含 '+plan.batch_size+' 个窗口。首步误差先取预测动作和示教动作的绝对差，再除以对应轴的量程，最后对样本和动作轴取均值。'],
- ['场景与成功条件','常规位置的两轴坐标都在 ±7 厘米内，边缘位置两轴偏移量中的较大值为 8 至 10 厘米。抓住后不能丢失双指接触，最后 0.4 秒须持续夹持且抬高至少 8 厘米。'],
- ['独立重复',stats.seed_count===1?'同一个训练种子下的两组策略逐场景配对。增加测试场景只能观察更多抓取结果，估计训练间波动需要独立重复训练。':'同一个训练种子下的两组策略逐场景配对。先算每个种子的成功率差，再取均值。以种子为单位有放回重采样 '+stats.bootstrap_draws+' 次，取均值分布的 2.5% 和 97.5% 分位数。测试场景固定，区间只描述训练种子之间的波动。'],
- ['检验范围',stats.seed_count===1?'本次只检查训练和评测流程，不计算置信区间或检验显著性。':'假设每对训练结果的组别可以独立互换，双侧检验'+(stats.comparisons[0].method==='exact'?'枚举全部符号组合':'抽取 '+stats.mc_draws+' 组随机符号')+'。常规位置下每种策略的四项单因素比较一并做 Holm 校正。边缘位置和联合对照仅供描述。']
+ ['Training','The visual encoder receives '+quantity(plan.warmup,'warmup update')+'. Each policy batch has '+plan.batch_size+' windows. Divide each absolute error by its axis range, then average over samples and axes.'],
+ ['Scenes and success','Both standard coordinates lie within ±7 cm. The larger absolute coordinate at the edge is 8 to 10 cm. After acquisition, both fingers must retain contact. Lift must remain at least 8 cm for the final 0.4 seconds.'],
+ ['Independent repeats',stats.seed_count===1?'Compare policies on the same scenes for one seed. Estimating training variation requires independent retraining.':'Compute the paired success rate difference within each seed and average across seeds. Resample complete pairs with replacement '+stats.bootstrap_draws+' times and take the 2.5th and 97.5th percentiles. Intervals describe training variation conditional on fixed scenes.'],
+ ['Inference',stats.seed_count===1?'One training seed exercises the pipeline. It cannot estimate training variation or support a significance test.':'Assuming independent exchanges within each pair, the two-sided test '+(stats.comparisons[0].method==='exact'?'enumerates all sign combinations':'draws '+stats.mc_draws+' random sign vectors')+'. Holm adjustment covers the four standard single-factor contrasts per policy jointly. Edge and combined contrasts are descriptive.']
 ];
 for(const [d,name] of Object.entries(domains)){
  const expert = controls?.expert?.[d], open = controls?.open?.[d];
  if(Array.isArray(expert) && Array.isArray(open)){
   const success = rows=>rows.filter(r=>r.success).length+'/'+rows.length;
-  rules.push([name+'的仿真检查','脚本专家成功 '+success(expert)+' 次，保持夹爪张开时成功 '+success(open)+' 次。']);
+  rules.push([name+' simulation controls','Expert successes '+success(expert)+'. Open-gripper successes '+success(open)+'.']);
  }
 }
 for(const [term,copy] of rules){
  const p = add(byId('rules'),'p');
- add(p,'b',term+'　');
+ add(p,'b',term+' ');
  add(p,'span',copy);
 }
 refresh();

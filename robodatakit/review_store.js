@@ -20,7 +20,7 @@ class ReviewBook {
  add(frame,end,axis){
   const d=this.data,slot=this.byFrame.get(frame),end_slot=this.byFrame.get(end);
   if(slot===undefined||end_slot===undefined||end_slot<slot||
-     !Number.isInteger(axis)||axis<0||axis>=d.axes.length)throw Error('手动标记的范围或关节无效');
+     !Number.isInteger(axis)||axis<0||axis>=d.axes.length)throw Error('Invalid range or joint for the manual marker');
   const id=this.run+':'+d.episode+':'+frame+':'+end+':manual:'+axis;
   if(this.manual.has(id))return this.manual.get(id);
   const e={id,rule:'manual',episode:d.episode,frame,end_frame:end,slot,end_slot,
@@ -30,7 +30,7 @@ class ReviewBook {
   return e;
  }
  remove(e){
-  if(!this.manual.delete(e.id))throw Error('只能删除手动标记');
+  if(!this.manual.delete(e.id))throw Error('Only manual markers can be deleted');
   this.decisions.delete(e.id);
  }
  snapshot(){
@@ -42,22 +42,22 @@ class ReviewBook {
   // Build a new book and validate the entire file before replacing the live book.
   const book=new ReviewBook(d);
   if(doc?.schema!=='robodatakit.review/1'||doc.run_id!==book.run||doc.episode!==d.episode)
-   throw Error('文件版本、轨迹或检测配置不匹配');
-  if(!Array.isArray(doc.events))throw Error('缺少审核事件');
+   throw Error('File version, episode or detector settings do not match');
+  if(!Array.isArray(doc.events))throw Error('Missing review events');
   for(const r of doc.events){
-   if(!r||book.decisions.has(r.id))throw Error('事件缺失或重复');
+   if(!r||book.decisions.has(r.id))throw Error('Missing or duplicate event');
    const e=r.rule==='manual'?book.add(r.frame,r.end_frame,r.axes?.[0]):book.auto.get(r.id);
    if(!e||e.id!==r.id||e.episode!==r.episode||e.frame!==r.frame||e.end_frame!==r.end_frame||
       e.rule!==r.rule||JSON.stringify(e.axes)!==JSON.stringify(r.axes))
-    throw Error('候选事件与当前数据不符');
+    throw Error('Candidate event does not match the current data');
    const v=r.review;
    if(!v||!['pending','confirmed','dismissed','uncertain'].includes(v.status)||
       typeof v.note!=='string'||v.note.length>2000||
       (v.updated_at!==null&&(typeof v.updated_at!=='string'||!Number.isFinite(Date.parse(v.updated_at)))))
-    throw Error('审核状态、时间或备注无效');
+    throw Error('Invalid review status, timestamp or note');
    book.decisions.set(e.id,{status:v.status,note:v.note,updated_at:v.updated_at});
   }
-  if([...book.auto.keys()].some(key=>!book.decisions.has(key)))throw Error('文件缺少当前轨迹的候选事件');
+  if([...book.auto.keys()].some(key=>!book.decisions.has(key)))throw Error('Some candidates for this episode are missing from the file');
   return book;
  }
 }

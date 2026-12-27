@@ -10,33 +10,33 @@ from .audit import finite, natural
 
 VERSION = "robodatakit.quality/1"
 LABELS = dict(
-    integrity="数据完整性",
-    motion="运动平滑性",
-    action="动作连续性",
-    video="视频质量",
-    sync="多模态同步",
-    redundancy="数据冗余度",
-    review="人工审核",
+    integrity="Data integrity",
+    motion="Motion smoothness",
+    action="Action continuity",
+    video="Video quality",
+    sync="Synchronization",
+    redundancy="Redundancy",
+    review="Human review",
 )
 WEIGHTS = dict(zip(LABELS, (20, 15, 10, 15, 15, 10, 15)))
 
 # Key -> (display label, within-dimension weight, full-score anchor, zero-score anchor).
 # These are example risk tolerances, not hardware limits or a LeRobot standard.
 SPECS = {
-    "invalid": ("无效帧位占比", 75, 0, 0.05),
-    "jitter": ("采样间隔异常率", 25, 0, 0.10),
-    "speed": ("速度超限率", 20, 0, 0.10),
-    "acceleration": ("加速度超限率", 35, 0, 0.10),
-    "jerk": ("加加速度超限率", 45, 0, 0.10),
-    "action": ("指令突跳率", 100, 0, 0.10),
-    "exposure": ("极端亮度帧率", 35, 0, 0.10),
-    "blur": ("低锐度帧率", 35, 0.01, 0.25),
-    "freeze": ("疑似冻结占比", 30, 0.02, 0.30),
-    "missing": ("未匹配率", 60, 0, 0.05),
-    "skew": ("时间误差 P95", 40, 0.10, 1.0),
-    "idle": ("静止时长占比", 70, 0.15, 0.65),
-    "duplicate": ("同组冗余份额", 30, 0, 1.0),
-    "confirmed": ("确认异常帧覆盖率", 100, 0, 0.10),
+    "invalid": ("Invalid frame slots", 75, 0, 0.05),
+    "jitter": ("Irregular sampling intervals", 25, 0, 0.10),
+    "speed": ("Speed violations", 20, 0, 0.10),
+    "acceleration": ("Acceleration violations", 35, 0, 0.10),
+    "jerk": ("Jerk violations", 45, 0, 0.10),
+    "action": ("Action jumps", 100, 0, 0.10),
+    "exposure": ("Extreme brightness", 35, 0, 0.10),
+    "blur": ("Low sharpness", 35, 0.01, 0.25),
+    "freeze": ("Suspected freezes", 30, 0.02, 0.30),
+    "missing": ("Unmatched frames", 60, 0, 0.05),
+    "skew": ("Time skew (95th percentile)", 40, 0.10, 1.0),
+    "idle": ("Stationary time", 70, 0.15, 0.65),
+    "duplicate": ("Within-group redundancy", 30, 0, 1.0),
+    "confirmed": ("Frames with confirmed anomalies", 100, 0, 0.10),
 }
 DEFAULTS = dict(
     trajectory={},

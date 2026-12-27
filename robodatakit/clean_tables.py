@@ -114,7 +114,7 @@ def read_episode(root, info, meta, tasks, *, infer_names=False):
     if infer_names and names is None and all(natural(i) for i in ids):
         if not (root / TASKS).exists():
             for i in ids:
-                tasks.setdefault(i, f"任务 {i}")
+                tasks.setdefault(i, f"Task {i}")
         names = [tasks[i] for i in ids if i in tasks]
     if (
         not ids

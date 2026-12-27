@@ -31,14 +31,14 @@ def manifest(root, tolerance):
 
 def _schema_error(schema, info):
     if not set(FIELDS) <= set(schema.names):
-        return "缺少必要的数值列"
+        return "A required numeric column is missing"
     for k in ("index", "frame_index", "episode_index", "task_index", "timestamp"):
         kind = schema.field(k).type
         if not (pa.types.is_floating(kind) if k == "timestamp" else pa.types.is_integer(kind)):
-            return f"{k} 列类型不正确"
+            return f"{k} has the wrong column type"
     for k in VECTORS:
         if not vector_type_matches(schema.field(k).type, info["features"][k]):
-            return f"{k} 数组类型与元数据不符"
+            return f"{k} has an array type inconsistent with the metadata"
     return None
 
 
@@ -58,16 +58,16 @@ def read_shards(root, info, files, selected):
                         for row in batch.to_pylist():
                             ep = row["episode_index"]
                             if not natural(ep) or files.get(ep) != file:
-                                error = "分片中出现未知轨迹或轨迹所属文件错误"
+                                error = "Shard contains an unknown or misplaced episode"
                             else:
                                 if ep < previous_ep:
-                                    error = "分片内轨迹交错或物理顺序错误"
+                                    error = "Episodes in this shard are interleaved or out of order"
                                 previous_ep = ep
                                 if ep in rows:
                                     normalize_vectors(row, info)
                                     rows[ep].append(row)
         except (OSError, ValueError, pa.ArrowInvalid) as exc:
-            error = f"无法读取数值分片 {file}（{type(exc).__name__}）"
+            error = f"Cannot read numeric shard {file} ({type(exc).__name__})"
         for ep, data in rows.items():
             yield ep, data, error
 

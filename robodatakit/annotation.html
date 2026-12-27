@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 视觉标注审核</title>
+<title>RoboDataKit · Visual annotation review</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -165,106 +165,106 @@ footer{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
 <header>
  <div class="brand">
   <svg width="28" height="28" viewBox="0 0 32 28" fill="none" aria-hidden="true"><path d="M2 15h6l4-11 6 21 4-14 3 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>RoboDataKit</h1><span class="subtitle">视觉标注审核</span>
+  <h1>RoboDataKit</h1><span class="subtitle">Visual annotation review</span>
  </div>
  <div class="inline" id="source"><span id="episode" class="badge"></span><span id="model"></span></div>
- <span class="flag" id="status">待审核</span>
- <button id="load">导入 JSON</button><input type="file" id="infile" accept=".json,application/json" hidden>
+ <span class="flag" id="status">Pending</span>
+ <button id="load">Import JSON</button><input type="file" id="infile" accept=".json,application/json" hidden>
 </header>
 <div class="layout">
  <div id="viewer">
-  <section class="panel" aria-label="同步回放">
+  <section class="panel" aria-label="Synchronized playback">
    <div id="cameras"></div>
    <div class="playback">
     <div class="row">
      <div class="transport">
-      <button id="prev" aria-label="上一帧" title="上一帧 ←"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
-      <button id="play" aria-label="播放" title="播放或暂停（空格）"><svg viewBox="0 0 24 24"><path id="glyph" d="M6 3l15 9-15 9z"/></svg></button>
-      <button id="next" aria-label="下一帧" title="下一帧 →"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
+      <button id="prev" aria-label="Previous frame" title="Previous frame ←"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+      <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="glyph" d="M6 3l15 9-15 9z"/></svg></button>
+      <button id="next" aria-label="Next frame" title="Next frame →"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
      </div>
      <span id="clock"></span>
-     <input type="range" min="0" value="0" step="1" id="seek" aria-label="视频帧">
+     <input type="range" min="0" value="0" step="1" id="seek" aria-label="Video frame">
      <span id="frame"></span>
-     <select id="rate" aria-label="倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+     <select id="rate" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
     </div>
     <div class="row">
-     <div class="inline"><h2>动作阶段</h2><span id="active"></span></div>
-     <button id="editPhase" class="link">调整分界</button>
+     <div class="inline"><h2>Action phases</h2><span id="active"></span></div>
+     <button id="editPhase" class="link">Edit boundaries</button>
     </div>
     <div id="phaseBar"></div>
-    <div id="alerts" aria-label="异常定位"></div>
+    <div id="alerts" aria-label="Anomalies"></div>
    </div>
   </section>
-  <section class="panel keyframes" aria-label="关键帧">
+  <section class="panel keyframes" aria-label="Keyframes">
    <div class="row">
-    <div class="inline"><h2>关键帧</h2><small id="keyCount"></small></div>
+    <div class="inline"><h2>Keyframes</h2><small id="keyCount"></small></div>
     <div class="inline">
-     <label id="boxControl"><input type="checkbox" id="boxes" checked>显示模型框</label>
-     <select id="thumbnailView" aria-label="缩略图视角"></select>
+     <label id="boxControl"><input type="checkbox" id="boxes" checked>Show model boxes</label>
+     <select id="thumbnailView" aria-label="Thumbnail view"></select>
     </div>
    </div>
    <div id="thumbs"></div>
-   <small>缩略图保留模型的原始判断，上方阶段条显示当前标注。</small>
+   <small>Thumbnails retain the original predictions. The phase track shows the current labels.</small>
    <div id="cue">
     <span id="cueTitle"></span><span id="cueText"></span>
-    <small id="rise" title="图像顶部为 0，底部为 1000。上移量等于首帧下沿减去当前下沿。"></small>
+    <small id="rise" title="Image coordinates run from 0 at the top to 1000 at the bottom. Subtract the current lower edge from its initial value to measure upward displacement."></small>
    </div>
-   <details><summary>核对当前帧的关节读数与指令</summary><div id="readings"></div></details>
+   <details><summary>Compare measured states and commands at this frame</summary><div id="readings"></div></details>
   </section>
   <footer>
-   <span>空格播放或暂停 · ← → 逐帧 · 点击画面切换视角</span>
-   <span>PTS 表示视频内显示时刻，Δ 表示与目标时刻的差值。</span>
+   <span>Space to play or pause · Arrow keys to step · Select a view to expand it</span>
+   <span>PTS is the video presentation time. Δ is its offset from the requested time.</span>
   </footer>
  </div>
- <aside class="panel" aria-label="人工审核">
-  <nav aria-label="标注内容">
-   <button data-tab="task" aria-pressed="true">任务与结果</button>
-   <button data-tab="stages">动作阶段<span id="phaseCount"></span></button>
-   <button data-tab="events">异常行为<span id="eventCount"></span></button>
+ <aside class="panel" aria-label="Human review">
+  <nav aria-label="Annotations">
+   <button data-tab="task" aria-pressed="true">Task and outcome</button>
+   <button data-tab="stages">Action phases<span id="phaseCount"></span></button>
+   <button data-tab="events">Anomalies<span id="eventCount"></span></button>
   </nav>
   <section id="editor">
    <div id="task" class="page">
-    <label>任务描述<textarea id="description" rows="2" maxlength="500"></textarea></label>
+    <label>Task description<textarea id="description" rows="2" maxlength="500"></textarea></label>
     <div>
-     <h2>抓取结果</h2>
-     <div id="outcome" class="group" role="group" aria-label="抓取结果" style="margin-top:6px">
-      <button data-value="success">成功</button>
-      <button data-value="failure" style="--tint:#ffb19d">失败</button>
-      <button data-value="unknown" style="--tint:#ffcb82">无法确定</button>
+     <h2>Grasp outcome</h2>
+     <div id="outcome" class="group" role="group" aria-label="Grasp outcome" style="margin-top:6px">
+      <button data-value="success">Success</button>
+      <button data-value="failure" style="--tint:#ffb19d">Failure</button>
+      <button data-value="unknown" style="--tint:#ffcb82">Uncertain</button>
      </div>
     </div>
-    <div class="row"><h2>证据帧</h2><button class="mini" id="addEvidence"></button></div>
+    <div class="row"><h2>Evidence frames</h2><button class="mini" id="addEvidence"></button></div>
     <div id="evidence"></div>
-    <label>判断依据<textarea id="reason" rows="2" maxlength="500"></textarea></label>
+    <label>Evidence for the decision<textarea id="reason" rows="2" maxlength="500"></textarea></label>
    </div>
    <div id="stages" class="page" hidden>
-    <div class="row"><h2>阶段及起始帧</h2><small>点击帧号范围跳转</small></div>
+    <div class="row"><h2>Phases and start frames</h2><small>Select a frame range to jump to it</small></div>
     <div id="phases" class="stack"></div>
-    <div class="inline"><select id="newPhase" aria-label="新阶段"></select><button id="split" style="flex:none"></button></div>
-    <small>修改起始帧会同步调整前一阶段的结束位置。删除分界会将该段并入前一段。首段始终从 F0 开始。</small>
+    <div class="inline"><select id="newPhase" aria-label="New phase"></select><button id="split" style="flex:none"></button></div>
+    <small>Changing a start frame adjusts the preceding phase. Removing a boundary merges the phase into its predecessor. The first phase starts at F0.</small>
     <span id="phaseError" class="amber" role="status"></span>
    </div>
    <div id="events" class="page" hidden>
-    <div class="row"><h2>异常区间</h2><button class="mini" id="addEvent"></button></div>
+    <div class="row"><h2>Anomaly intervals</h2><button class="mini" id="addEvent"></button></div>
     <div id="anomalies" class="stack"></div>
-    <small>区间包含首尾两帧。单帧异常使用相同的起止帧号。请描述画面中可见的变化。</small>
+    <small>Both endpoints are inclusive. Use equal endpoints for a single frame. Describe the visible change.</small>
    </div>
    <div class="row">
-    <details><summary>查看原稿</summary><div id="original"></div></details>
-    <span id="edits" hidden>已修改<button class="link" id="reset">还原原稿</button></span>
+    <details><summary>View draft</summary><div id="original"></div></details>
+    <span id="edits" hidden>Edited<button class="link" id="reset">Restore draft</button></span>
    </div>
   </section>
   <section id="verdict">
-   <div class="row"><label for="reviewer">审核人</label><input id="reviewer" maxlength="500" placeholder="姓名或代号" autocomplete="off"></div>
-   <label>审核备注<textarea id="note" rows="2" maxlength="500" placeholder="修改或拒绝时，请说明理由"></textarea></label>
-   <div class="group" id="choice" role="group" aria-label="审核结论">
-    <button data-value="accepted">接受原稿</button>
-    <button data-value="edited">确认修改</button>
-    <button data-value="rejected" style="--tint:#ffb19d">拒绝原稿</button>
+   <div class="row"><label for="reviewer">Reviewer</label><input id="reviewer" maxlength="500" placeholder="Name or identifier" autocomplete="off"></div>
+   <label>Review notes<textarea id="note" rows="2" maxlength="500" placeholder="Explain edits or rejection"></textarea></label>
+   <div class="group" id="choice" role="group" aria-label="Decision">
+    <button data-value="accepted">Accept draft</button>
+    <button data-value="edited">Approve edits</button>
+    <button data-value="rejected" style="--tint:#ffb19d">Reject draft</button>
    </div>
    <div id="save">
     <span id="message" role="status" aria-live="polite"></span>
-    <button id="export">导出 JSON</button>
+    <button id="export">Export JSON</button>
    </div>
   </section>
  </aside>
@@ -277,17 +277,17 @@ const id = name => document.getElementById(name);
 const {replay, draft} = JSON.parse(id('payload').textContent);
 const {times, cameras} = replay, last = times.length - 1;
 const phaseNames = {
- approach:'靠近', close:'闭合', lift:'提起', hold:'保持', release:'松开', retreat:'撤回', unknown:'不确定'
+ approach:'Approach', close:'Close', lift:'Lift', hold:'Hold', release:'Release', retreat:'Retract', unknown:'Unknown'
 };
 const phaseColors = {
  approach:'#7eb7fa', close:'#e6abff', lift:'#59dfbb', hold:'#99dfa0',
  release:'#ffbf7f', retreat:'#8bd6ef', unknown:'#adbccc'
 };
-const objectNames = {supported:'有支撑', held:'夹持中', falling:'下落中', obscured:'被遮挡'};
-const kindNames = {slip:'滑落', miss:'抓空', collision:'碰撞', stall:'停滞', other:'其他'};
-const resultNames = {success:'成功', failure:'失败', unknown:'无法确定'};
-const decisions = {accepted:'接受原稿', edited:'确认修改', rejected:'拒绝原稿'};
-const selection = {start:'起点', end:'终点', change:'变化', coverage:'补充时段'};
+const objectNames = {supported:'Supported', held:'Grasped', falling:'Falling', obscured:'Occluded'};
+const kindNames = {slip:'Slip', miss:'Miss', collision:'Collision', stall:'Stall', other:'Other'};
+const resultNames = {success:'Success', failure:'Failure', unknown:'Uncertain'};
+const decisions = {accepted:'Accept draft', edited:'Approve edits', rejected:'Reject draft'};
+const selection = {start:'Start', end:'End', change:'Change', coverage:'Temporal coverage'};
 const byFrame = new Map(draft.observations.map(o => [o.frame, o]));
 let labels = structuredClone(draft.labels), decision = null, dirty = false, current = 0;
 const own = (obj, key) => typeof key === 'string' && Object.hasOwn(obj, key);
@@ -306,42 +306,42 @@ const original = JSON.stringify(canonical(draft.labels));
 const modified = x => JSON.stringify(canonical(x)) !== original;
 
 function validatePhases(list) {
- if (!Array.isArray(list) || list[0]?.start !== 0) return '第一个阶段应从 F0 开始。';
+ if (!Array.isArray(list) || list[0]?.start !== 0) return 'The first phase must start at F0.';
  for (const [i, p] of list.entries()) {
-  if (!exact(p,'start phase') || !own(phaseNames,p.phase) || !validFrame(p.start)) return '请检查阶段和起始帧。';
-  if (i && p.start <= list[i-1].start) return '起始帧必须逐段递增。';
-  if (i && p.phase === list[i-1].phase) return '相邻阶段相同，请合并或更换阶段。';
+  if (!exact(p,'start phase') || !own(phaseNames,p.phase) || !validFrame(p.start)) return 'Check the phase and start frame.';
+  if (i && p.start <= list[i-1].start) return 'Start frames must increase strictly.';
+  if (i && p.phase === list[i-1].phase) return 'Merge or relabel adjacent identical phases.';
  }
 }
 function validateLabels(x) {
- if (!exact(x,'task phases outcome evidence reason anomalies') || !validText(x.task)) return '请检查任务描述。';
+ if (!exact(x,'task phases outcome evidence reason anomalies') || !validText(x.task)) return 'Check the task description.';
  const phaseError = validatePhases(x.phases);
  if (phaseError) return phaseError;
- if (!own(resultNames, x.outcome) || !validText(x.reason)) return '请检查抓取结果与判断依据。';
+ if (!own(resultNames, x.outcome) || !validText(x.reason)) return 'Check the grasp outcome and rationale.';
  const ev = x.evidence;
- if (!Array.isArray(ev) || ev.some((v,i) => !validFrame(v) || (i && v <= ev[i-1]))) return '证据帧须在范围内并严格递增。';
- if (!ev.length) return '请至少选择一帧证据。';
- if (x.outcome !== 'unknown' && ev.length < 2) return '判断成功或失败需要至少两帧证据。';
- if (!Array.isArray(x.anomalies)) return '缺少异常列表。';
+ if (!Array.isArray(ev) || ev.some((v,i) => !validFrame(v) || (i && v <= ev[i-1]))) return 'Evidence frames must be in range and strictly increasing.';
+ if (!ev.length) return 'Select at least one evidence frame.';
+ if (x.outcome !== 'unknown' && ev.length < 2) return 'Success and failure require at least two evidence frames.';
+ if (!Array.isArray(x.anomalies)) return 'The anomaly list is missing.';
  const seen = new Set();
  for (const a of x.anomalies) {
   if (!exact(a,'kind start end reason') || !own(kindNames,a.kind) || !validFrame(a.start) ||
-      !validFrame(a.end) || a.end < a.start) return '请检查异常类型和起止帧。';
-  if (!validText(a.reason)) return '请填写每个异常的依据。';
+      !validFrame(a.end) || a.end < a.start) return 'Check the anomaly type and frame range.';
+  if (!validText(a.reason)) return 'Provide evidence for each anomaly.';
   const key = [a.kind,a.start,a.end].join('.');
-  if (seen.has(key)) return '同一异常区间和类型不能重复。';
+  if (seen.has(key)) return 'Each anomaly type and interval must be unique.';
   seen.add(key);
  }
 }
 function validate(doc) {
  if (!exact(doc,'schema draft_id reviewer decision labels note') ||
-     doc.schema !== 'robodatakit.annotation-review/1' || doc.draft_id !== draft.id) return '审核文件版本或原稿标识不符。';
+     doc.schema !== 'robodatakit.annotation-review/1' || doc.draft_id !== draft.id) return 'The file version or draft identifier does not match.';
  const issue = validateLabels(doc.labels);
  if (issue) return issue;
- if (!validText(doc.reviewer)) return '请填写审核人。';
- if (!own(decisions,doc.decision)) return '请先选择审核结论。';
- if (modified(doc.labels) !== (doc.decision === 'edited')) return '审核结论与原稿的修改状态不符。';
- if (!validText(doc.note, doc.decision === 'accepted')) return '修改或拒绝时请填写审核备注。';
+ if (!validText(doc.reviewer)) return 'Enter a reviewer name.';
+ if (!own(decisions,doc.decision)) return 'Select a decision.';
+ if (modified(doc.labels) !== (doc.decision === 'edited')) return 'The decision is inconsistent with the edits.';
+ if (!validText(doc.note, doc.decision === 'accepted')) return 'Explain edits or rejection in the review notes.';
 }
 function snapshot() {
  return {schema:'robodatakit.annotation-review/1', draft_id:draft.id,
@@ -358,10 +358,10 @@ function sync() {
   b.disabled = (b.dataset.value === 'edited') !== changed;
   b.setAttribute('aria-pressed', b.dataset.value === decision);
  }
- id('status').textContent = decisions[decision] || '待审核';
+ id('status').textContent = decisions[decision] || 'Pending';
  const issue = validate(snapshot());
  id('export').disabled = !!issue;
- message(issue || '审核结果只保存在本页，请导出备份。');
+ message(issue || 'Export a copy before leaving this page.');
 }
 function revise() {
  dirty = true;
@@ -404,14 +404,14 @@ function tab(name) {
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => tab(b.dataset.tab);
 id('episode').textContent = 'EP ' + String(draft.episode).padStart(2,'0');
-id('model').textContent = (draft.backend === 'fixture' ? '示例回放' : '本地模型') + ' · ' + draft.model;
-id('model').title = '原稿标识 ' + draft.id;
+id('model').textContent = (draft.backend === 'fixture' ? 'Recorded example' : 'Local model') + ' · ' + draft.model;
+id('model').title = 'Draft ID ' + draft.id;
 id('seek').max = last;
-id('keyCount').textContent = draft.keyframes.length + ' / ' + times.length + ' 帧';
+id('keyCount').textContent = draft.keyframes.length + ' / ' + times.length + ' frames';
 id('original').textContent = [
  draft.labels.task,
  draft.labels.phases.map(p => 'F'+p.start+' '+phaseNames[p.phase]).join(' → '),
- resultNames[draft.labels.outcome] + ' · F' + draft.labels.evidence.join('、F'),
+ resultNames[draft.labels.outcome] + ' · F' + draft.labels.evidence.join(',F'),
  draft.labels.reason,
  ...draft.labels.anomalies.map(a => kindNames[a.kind]+' F'+a.start+'–'+a.end+' · '+a.reason)
 ].join('\n');
@@ -450,7 +450,7 @@ const views = cameras.map((cam, i) => {
  const name = cam.key.replace(/^observation\.images\./,'');
  add('option',id('thumbnailView'),name).value = i;
  const fig = add('figure',id('cameras'));
- const shot = button(fig,'',name + ' · 单独查看或恢复全部视角',() => {
+ const shot = button(fig,'',name + ' · Toggle this view or restore all views',() => {
   const solo = !id('cameras').classList.contains('one');
   id('cameras').classList.toggle('one',solo);
   views.forEach((v,j) => v.fig.hidden = solo && i !== j);
@@ -473,7 +473,7 @@ function thumbnails() {
  id('thumbs').replaceChildren();
  const cam = cameras[+id('thumbnailView').value];
  for (const k of draft.keyframes) {
-  const b = button(id('thumbs'),'', '关键帧 F'+k.frame+' · '+selection[k.reason], () => jump(k.frame));
+  const b = button(id('thumbs'),'', 'Keyframe F'+k.frame+' · '+selection[k.reason], () => jump(k.frame));
   b.dataset.frame = k.frame;
   const image = add('img',b);
   image.alt = '';
@@ -499,14 +499,14 @@ function describe() {
  id('rise').hidden = edge === undefined;
  if (edge !== undefined) {
   const dy = Number((anchor-edge).toFixed(1));
-  const delta = anchor === undefined ? '' : '　较首帧'+(dy < 0 ? '下移 ' : '上移 ')+Math.abs(dy);
-  id('rise').textContent = '模型框下沿 '+ Number(edge.toFixed(1))+' / 1000'+delta;
+  const delta = anchor === undefined ? '' : ' · Relative to first frame, '+(dy < 0 ? 'down ' : 'up ')+Math.abs(dy);
+  id('rise').textContent = 'Lower box edge '+ Number(edge.toFixed(1))+' / 1000'+delta;
  }
- const noBox = side >= 0 && !obs?.box ? ' · 无模型框' : '';
- id('cueTitle').textContent = 'F'+current+(k ? ' · '+selection[k.reason]+'关键帧 · 模型观察，需核对' : ' · 关键帧之间的画面')+noBox;
+ const noBox = side >= 0 && !obs?.box ? ' · No model box' : '';
+ id('cueTitle').textContent = 'F'+current+(k ? ' · '+selection[k.reason]+' · Check the model observation' : ' · Between keyframes')+noBox;
  id('cueText').textContent = obs ?
-  phaseNames[obs.phase]+' · '+objectNames[obs.object]+anomaly+'　'+obs.note :
-  '本帧没有单独的模型判断。可逐帧检查阶段边界，或将当前画面补充为证据。';
+  phaseNames[obs.phase]+' · '+objectNames[obs.object]+anomaly+' · '+obs.note :
+  'The model did not assess this frame separately. Check the phase boundary or add the current frame as evidence.';
 }
 id('thumbnailView').onchange = () => { thumbnails(); describe(); };
 
@@ -521,11 +521,11 @@ function cursor() {
  id('active').style.color = phaseColors[phase];
  id('cursor').style.left = (current + .5)/times.length*100 + '%';
  [...id('phases').children].forEach((b,i) => b.classList.toggle('current',i===ix));
- id('split').textContent = '从 F'+current+' 开始';
+ id('split').textContent = 'From F'+current+' onward';
  id('split').disabled = current === labels.phases[ix].start;
  id('addEvidence').disabled = labels.evidence.includes(current);
- id('addEvidence').textContent = (id('addEvidence').disabled ? '已选 ' : '＋ 添加 ')+'F'+current;
- id('addEvent').textContent = '＋ 标记 F'+current;
+ id('addEvidence').textContent = (id('addEvidence').disabled ? 'Selected ' : '+ Add ')+'F'+current;
+ id('addEvent').textContent = '+ Mark F'+current;
 }
 function display(i) {
  current = Math.min(last,Math.max(i,0));
@@ -535,17 +535,17 @@ function display(i) {
   if (cam.images[current]) {
    image.src = jpeg(cam.images[current]);
    const skew = Number(delta.toFixed(1));
-   caption.textContent = 'PTS '+stamp.toFixed(3)+' s　Δ '+(skew>0?'+':'')+skew.toFixed(1)+' ms';
+   caption.textContent = 'PTS '+stamp.toFixed(3)+' s Δ '+(skew>0?'+':'')+skew.toFixed(1)+' ms';
   } else {
    image.removeAttribute('src');
-   caption.textContent = '当前帧无匹配画面';
+   caption.textContent = 'No matching image';
   }
  });
  id('seek').value = current;
  id('readings').replaceChildren();
- for (const [key,axes,text] of [['q','axes','状态'],['u','action_axes','指令']]) {
+ for (const [key,axes,text] of [['q','axes','State'],['u','action_axes','Command']]) {
   const values = replay[key]?.[current];
-  if (values) add('div',id('readings'),text+'　'+values.map((x,j) => replay[axes][j]+' '+x.toFixed(3)).join('　'));
+  if (values) add('div',id('readings'),text+' '+values.map((x,j) => replay[axes][j]+' '+x.toFixed(3)).join(' '));
  }
  id('frame').textContent = 'F'+current+' / '+last;
  id('clock').textContent = times[current].toFixed(3)+' / '+times[last].toFixed(3)+' s';
@@ -556,14 +556,14 @@ let timer = 0;
 function pause() {
  cancelAnimationFrame(timer);
  timer = 0;
- id('play').setAttribute('aria-label','播放');
+ id('play').setAttribute('aria-label','Play');
  id('glyph').setAttribute('d','M6 3l15 9-15 9z');
 }
 function play() {
  if (timer) return pause();
  if (current === last) display(0);
  const anchor = performance.now(), t0 = times[current];
- id('play').setAttribute('aria-label','暂停');
+ id('play').setAttribute('aria-label','Pause');
  id('glyph').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');
  function step(now) {
   const t = t0 + (now-anchor)/1000*Number(id('rate').value);
@@ -599,8 +599,8 @@ function evidence() {
  id('evidence').replaceChildren();
  for (const n of labels.evidence) {
   const chip = add('div',id('evidence'),'','chip');
-  button(chip,'F'+n,'定位证据 F'+n, () => jump(n));
-  button(chip,'×','移除证据 F'+n, () => {
+  button(chip,'F'+n,'Go to evidence F'+n, () => jump(n));
+  button(chip,'×','Remove evidence F'+n, () => {
    labels.evidence = labels.evidence.filter(v => v !== n);
    evidence();
    revise();
@@ -630,7 +630,7 @@ for (const b of id('outcome').children) b.onclick = () => {
 function applyPhases(next) {
  const issue = validatePhases(next);
  if (issue) {
-  id('phaseError').textContent = '未应用。'+issue;
+  id('phaseError').textContent = 'Change rejected. '+issue;
   return false;
  }
  labels.phases = next;
@@ -654,13 +654,13 @@ function phases() {
   const row = add('div',panel,'','phase');
   row.style.setProperty('--shade',phaseColors[phase]);
   button(row,range,hint, () => jump(start),'start');
-  const field = frameInput(row,'阶段 '+(i+1)+' 起始帧',start, () => {
-   id('phaseError').textContent = '按回车或移开焦点应用起始帧。';
+  const field = frameInput(row,'Phase '+(i+1)+' start frame',start, () => {
+   id('phaseError').textContent = 'Press Enter or leave the field to apply a start frame.';
    id('export').disabled = true;
   });
   field.disabled = !i;
   const select = add('select',row);
-  select.setAttribute('aria-label','阶段 '+(i+1));
+  select.setAttribute('aria-label','Phase '+(i+1));
   options(select,phaseNames);
   select.value = phase;
   function replace(patch) {
@@ -676,7 +676,7 @@ function phases() {
   field.onblur = () => { if (field.isConnected) sync(); };
   field.onkeydown = e => { if (e.key === 'Enter') field.blur(); };
   select.onchange = () => replace({phase:select.value});
-  const remove = button(row,'×','删除 '+range+' 的分界',() => {
+  const remove = button(row,'×','Remove '+range+' boundary',() => {
    const next = labels.phases.filter((_,j) => i !== j);
    if (next[i]?.phase === next[i-1].phase) next.splice(i,1);
    applyPhases(next);
@@ -701,42 +701,42 @@ function markers() {
  for (const a of labels.anomalies) {
   if (!validFrame(a.start) || !validFrame(a.end) || a.end < a.start) continue;
   const text = kindNames[a.kind]+' F'+a.start+(a.start===a.end ? '' : '–'+a.end);
-  button(id('alerts'),text,'定位'+text, () => { jump(a.start); tab('events'); });
+  button(id('alerts'),text,'Go to '+text, () => { jump(a.start); tab('events'); });
  }
 }
 function anomalies() {
  const panel = id('anomalies');
  panel.replaceChildren();
  id('eventCount').textContent = labels.anomalies.length;
- if (!labels.anomalies.length) add('small',panel,'暂无异常标记。回放时如发现异常，可在当前帧添加。');
+ if (!labels.anomalies.length) add('small',panel,'No anomalies marked. Add one at the current frame during playback.');
  labels.anomalies.forEach((a,i) => {
   const row = add('div',panel,'','anomaly');
   const line = add('div',row,'','inline');
   const kind = add('select',line);
-  kind.setAttribute('aria-label','异常 '+(i+1)+' 类型');
+  kind.setAttribute('aria-label','Anomaly '+(i+1)+' type');
   options(kind,kindNames);
   kind.value = a.kind;
   kind.onchange = () => { a.kind = kind.value; markers(); revise(); };
-  const remove = button(line,'删除','删除异常 '+(i+1), () => {
+  const remove = button(line,'Remove','Remove anomaly '+(i+1), () => {
    labels.anomalies.splice(i,1);
    anomalies();
    revise();
   },'link danger');
   remove.style.flex = 'none';
   const span = add('div',row,'','bounds');
-  for (const [key,title] of [['start','起点'],['end','终点']]) {
-   button(span,title,'定位异常 '+(i+1)+' '+title, () => jump(a[key]),'mini');
-   frameInput(span,'异常 '+(i+1)+' '+title,a[key],value => {
+  for (const [key,title] of [['start','Start'],['end','End']]) {
+   button(span,title,'Go to anomaly '+(i+1)+' '+title, () => jump(a[key]),'mini');
+   frameInput(span,'Anomaly '+(i+1)+' '+title,a[key],value => {
     a[key] = value;
     markers();
     revise();
    });
   }
   const why = add('textarea',row);
-  why.setAttribute('aria-label','异常 '+(i+1)+' 依据');
+  why.setAttribute('aria-label','Anomaly '+(i+1)+' evidence');
   why.rows = 2;
   why.maxLength = 500;
-  why.placeholder = '记录可见的异常行为';
+  why.placeholder = 'Describe the visible behavior';
   why.value = a.reason;
   why.oninput = () => { a.reason = why.value; revise(); };
  });
@@ -760,7 +760,7 @@ function render() {
  sync();
 }
 id('reset').onclick = () => {
- if (!confirm('还原任务、证据、阶段与异常标注？审核人和备注会保留。')) return;
+ if (!confirm('Restore the draft task, evidence, phases and anomalies? Reviewer and notes will remain.')) return;
  labels = structuredClone(draft.labels);
  decision = null;
  dirty = true;
@@ -783,7 +783,7 @@ id('export').onclick = () => {
  link.click();
  setTimeout(() => URL.revokeObjectURL(url),1500);
  dirty = false;
- message('已请求下载，请确认文件已保存。');
+ message('Download requested. Check that the file was saved.');
 };
 id('load').onclick = () => { pause(); id('infile').click(); };
 id('infile').onchange = async e => {
@@ -793,16 +793,16 @@ id('infile').onchange = async e => {
   const review = JSON.parse(await file.text());
   const issue = validate(review);
   if (issue) throw Error(issue);
-  if (dirty && !confirm('用导入结果替换本页尚未导出的修改？')) return;
+  if (dirty && !confirm('Replace unexported edits with the imported review?')) return;
   labels = review.labels;
   decision = review.decision;
   id('note').value = review.note;
   id('reviewer').value = review.reviewer;
   dirty = false;
   render();
-  message('已导入与当前原稿匹配的审核结果。');
+  message('Imported a review for the current draft.');
  } catch (error) {
-  message('未导入，保留当前结果。'+error.message,true);
+  message('Import failed. Current edits are unchanged. '+error.message,true);
  } finally {
   e.target.value = '';
  }

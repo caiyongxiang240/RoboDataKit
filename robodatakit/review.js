@@ -1,14 +1,14 @@
 /* Review controller. Integrates through the playback and rendering hooks in player.html. */
 (() => {
  const types={
-  joint_speed:['速度超限','#84b6ff','v','max_speed'],
-  joint_acceleration:['加速度超限','#ffb477','a','max_acceleration'],
-  action_jump:['动作突跳','#d2abff','du','max_action_step'],
-  stationary_segment:['静止片段','#64dec3','q','idle_range'],
-  manual:['手动标记','#ffcbe2','q',null]
+  joint_speed:['High speed','#84b6ff','v','max_speed'],
+  joint_acceleration:['High acceleration','#ffb477','a','max_acceleration'],
+  action_jump:['Action jump','#d2abff','du','max_action_step'],
+  stationary_segment:['Stationary','#64dec3','q','idle_range'],
+  manual:['Manual','#ffcbe2','q',null]
  };
- const states={pending:['待审核','#b9c6d6'],confirmed:['确认异常','#ff9890'],
-  dismissed:['误报','#66dfbe'],uncertain:['存疑','#ffcd87']};
+ const states={pending:['Pending','#b9c6d6'],confirmed:['Confirmed anomaly','#ff9890'],
+  dismissed:['Dismissed','#66dfbe'],uncertain:['Uncertain','#ffcd87']};
  const cfg=d.review.config;
  let book=new ReviewBook(d), selected=null,events=[], visible=[], actionAxis=0, range=null, clipEnd=null;
  let cacheBlocked=false;
@@ -23,22 +23,22 @@
   try{
    if(cacheBlocked)throw Error();
    localStorage.setItem(book.key,JSON.stringify(book.snapshot()));
-   message(prefix+'已缓存本机 · 请导出 JSON 备份');
-  }catch(_){message(prefix+'仅保存在当前页面，请导出 JSON 后再关闭。',true)}
+   message(prefix+'Saved locally. Export a JSON backup.');
+  }catch(_){message(prefix+'Saved only in this tab. Export JSON before closing it.',true)}
  }
  function restoreLocal(){
   try{
    const cached=localStorage.getItem(book.key);
-   if(cached){book=ReviewBook.restore(d,JSON.parse(cached));message('已恢复本机审核 · 导出 JSON 可迁移')}
-   else message('自动缓存于本机 · 导出 JSON 可迁移');
-  }catch(_){cacheBlocked=true;message('本机缓存不可用，请导出 JSON 备份。',true)}
+   if(cached){book=ReviewBook.restore(d,JSON.parse(cached));message('Local review restored. Export JSON to transfer it.')}
+   else message('Autosaved locally. Export JSON to transfer your review.');
+  }catch(_){cacheBlocked=true;message('Local storage unavailable. Export a JSON backup.',true)}
  }
  id('export').onclick=()=>{
   const blob=new Blob([JSON.stringify(book.snapshot(),null,2)],{type:'application/json'});
   const a=document.createElement('a'),url=URL.createObjectURL(blob);
   a.href=url;a.download='review-ep'+d.episode+'-'+book.run.slice(0,10)+'.json';
   a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  message('已请求下载 · 请保留 JSON 以便恢复');
+  message('Download requested. Keep the JSON file for recovery.');
  };
  id('load').onclick=()=>{stop();id('infile').click()};
  id('infile').onchange=async e=>{
@@ -46,17 +46,17 @@
   try{
    const incoming=ReviewBook.restore(d,JSON.parse(await file.text()));
    if((book.manual.size||book.events().some(x=>book.decision(x).updated_at))&&
-      !confirm('用导入文件替换本页的审核结论和手动标记？尚未导出的编辑会被替换。'))return;
+      !confirm('Replace all decisions and manual markers with this file? You will lose any edits you have not exported.'))return;
    book=incoming;selected=null;id('filter').value='all';cancelRange();refresh();
    if(events.length)selectEvent(events.find(x=>state(x)==='pending')||events[0]);
-   persist('导入成功 · ');
-  }catch(err){message('未导入，当前结果保留。'+err.message,true)}
+   persist('Import complete · ');
+  }catch(err){message('Import failed. Your review is unchanged. '+err.message,true)}
   finally{e.target.value=''}
  };
  // State and command channels can have different dimensions and names.
  const actionPlot=plots.find(p=>p.key==='du');
  const actionSelect=make('select',actionPlot.vp.previousElementSibling);
- actionSelect.id='actionAxis';actionSelect.setAttribute('aria-label','控制指令通道');
+ actionSelect.id='actionAxis';actionSelect.setAttribute('aria-label','Action channel');
  actionPlot.val.before(actionSelect);
  d.action_axes.forEach((n,i)=>{make('option',actionSelect,'',n).value=i});
  actionSelect.onchange=()=>{actionAxis=+actionSelect.value;draw(actionPlot);highlightAxis()};
@@ -160,17 +160,17 @@
   }
  }
  const addOption=(key,name)=>{make('option',id('filter'),'',name).value=key};
- addOption('all','全部状态');
+ addOption('all','All statuses');
  for(const [k,[n]] of Object.entries(states))addOption(k,n);
  id('filter').onchange=()=>{queue();if(visible.length&&!visible.includes(selected))selectEvent(visible[0])};
  function queue(){
   const total=events.length,finished=events.filter(e=>['confirmed','dismissed'].includes(state(e))).length;
   id('count').textContent=total;
-  id('done').textContent='已判定 '+finished+' / '+total+' · 存疑 '+events.filter(e=>state(e)==='uncertain').length;
+  id('done').textContent='Decided '+finished+' / '+total+' · Uncertain '+events.filter(e=>state(e)==='uncertain').length;
   id('ratio').style.width=(total?100*finished/total:0)+'%';
   const list=id('queue');const pos=list.scrollTop;list.replaceChildren();
   visible=events.filter(e=>id('filter').value==='all'||id('filter').value===state(e));
-  if(!visible.length)make('small',list,'','当前筛选下没有事件');
+  if(!visible.length)make('small',list,'','No events match this filter.');
   let currentButton=null;
   for(const e of visible){
    const b=make('button',list,'entry');
@@ -200,16 +200,16 @@
   id('focusTime').textContent=time(e);
   const box=id('measure');box.replaceChildren();
   const idle=e.rule==='stationary_segment',manual=e.rule==='manual';
-  if(idle)make('small',box,'','持续 '+(e.end_s-e.start_s).toFixed(3)+' s ≥ '+cfg.idle_seconds+' s · 各轴范围 / 上限');
-  else if(manual)make('small',box,'','人工补充 · '+(e.slot===e.end_slot?'单帧':'区间，包含首尾帧'));
-  else make('small',box,'',e.rule==='action_jump'?'动作轴 · 有符号变化量 / 绝对上限':'关节 · 有符号测量值 / 绝对上限');
+  if(idle)make('small',box,'','Duration '+(e.end_s-e.start_s).toFixed(3)+' s ≥ '+cfg.idle_seconds+' s · axis range / limit');
+  else if(manual)make('small',box,'','Manual entry · '+(e.slot===e.end_slot?'single frame':'inclusive range'));
+  else make('small',box,'',e.rule==='action_jump'?'Action · signed change / absolute limit':'Joint · signed value / absolute limit');
   e.axes.forEach((j,k)=>{
    const b=make('button',box,'axisHit');b.dataset.axis=j;
    make('span',b,'',e.axis_names[k]);
    if(!manual)make('b',b,'',number(e.values[k])+' / '+e.limits[k]);
    b.onclick=()=>chooseChannel(e,j);
   });
-  if(idle)make('small',box,'','逐轴速度上限 '+JSON.stringify(cfg.idle_speed));
+  if(idle)make('small',box,'','Speed limits by axis '+JSON.stringify(cfg.idle_speed));
   id('remove').hidden=!manual;id('resetChoice').disabled=answer.status==='pending';
   for(const button of document.querySelectorAll('[data-choice]')){
    const choice=button.dataset.choice;
@@ -262,7 +262,7 @@
   book.set(selected,{note:e.target.value});persist();
  };
  function cancelRange(){
-  range=null;id('rangeStart').textContent='＋ 标记区间';id('cancelRange').hidden=true;
+  range=null;id('rangeStart').textContent='+ Mark range';id('cancelRange').hidden=true;
  }
  function annotate(left,right,j){
   if(index!==requested)return;
@@ -274,11 +274,11 @@
   if(index!==requested)return;
   if(range){annotate(range.i,index,range.axis);return}
   stop();range={i:index,axis};id('cancelRange').hidden=false;
-  id('rangeStart').textContent='结束区间 · 起点 F'+d.frames[index];
+  id('rangeStart').textContent='End range from F'+d.frames[index];
  };
  id('cancelRange').onclick=cancelRange;
  id('remove').onclick=()=>{
-  if(!selected||selected.rule!=='manual'||!confirm('删除当前手动标记和它的审核记录？'))return;
+  if(!selected||selected.rule!=='manual'||!confirm('Delete this manual marker and its review?'))return;
   book.remove(selected);selected=null;refresh();
   if(events.length)selectEvent(visible[0]||events[0]);
   persist();
@@ -289,8 +289,8 @@
   if(firstEvent)selectEvent(firstEvent);else show(0);
  };
  const info=make('details',document.querySelector('main'));info.id='reviewHelp';
- make('summary',info,'','标记说明与检测配置');
- make('div',info,'','菱形表示单帧，色带表示持续区间，彩色虚线为当前通道的绝对上限。点击时间轴或列表定位，回放前后各 0.5 秒。判定和备注始终属于右侧标题所示事件。手动区间以开始时选择的状态轴为准。');
- make('div',info,'','检测候选仅供复核。确认异常或误报计入已判定，存疑留待复核。备注保存在本地，导出 JSON 可跨浏览器恢复，导入会替换本页结果。');
+ make('summary',info,'','Markers and detector settings');
+ make('div',info,'','Diamonds mark frames, bands mark intervals and dashed lines show the absolute limit for the selected channel. Select a marker or queue entry to seek to an event. Preview includes 0.5 seconds on either side. Decisions and notes apply to the event named in the inspector. A manual range uses the state axis selected at its start.');
+ make('div',info,'','Review each detection. Confirmed and dismissed events count as decided. Uncertain events remain open. Notes stay on this device. Export JSON to restore your work in another browser. Importing replaces this review.');
  make('pre',info,'',JSON.stringify(cfg,null,2));
 })();

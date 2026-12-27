@@ -32,13 +32,15 @@ def _integrity(p, data):
     total = n + data["extra"]
     windows = data["intervals"]
     return dimension(
-        metric(p, "invalid", invalid / total, 1, f"{invalid} / {total}，含额外行 {data['extra']}"),
+        metric(
+            p, "invalid", invalid / total, 1, f"{invalid} / {total} including {data['extra']} extra rows"
+        ),
         metric(
             p,
             "jitter",
             _fraction(data["jitter"], windows),
             _fraction(windows, n - 1),
-            f"{data['jitter']} / {windows} 个可比较间隔，容差 ±{p['tolerance']:.0%}",
+            f"{data['jitter']} / {windows} comparable intervals · tolerance ±{p['tolerance']:.0%}",
         ),
     )
 
@@ -49,9 +51,9 @@ def _motion(p, motion, n):
         entry = motion[key]
         count, bad = entry["total"], entry["bad"]
         cov = _fraction(count, max(0, n - width + 1)) if entry["enabled"] else 0
-        desc = f"{bad} / {count} 个有效窗口" if entry["enabled"] else "未设置物理量阈值"
+        desc = f"{bad} / {count} valid windows" if entry["enabled"] else "No physical limit specified"
         if bad:
-            desc += "，示例帧 " + "、".join(map(str, entry["examples"][:4]))
+            desc += " · example frames " + ", ".join(map(str, entry["examples"][:4]))
         result[key] = metric(p, key, _fraction(bad, count), cov, desc)
     return (
         dimension(result["speed"], result["acceleration"], result["jerk"]),
@@ -68,7 +70,9 @@ def _redundancy(p, motion, n, group_size, references):
         "idle",
         min(1.0, _fraction(idle["bad"], seconds)),
         _fraction(idle["eligible_windows"], n - 1) if enough else 0,
-        f"{idle['bad']:.3f} / {seconds:.3f} 秒" if enough else "未配置静止检测或有效时长不足",
+        f"{idle['bad']:.3f} / {seconds:.3f} s"
+        if enough
+        else "Stationarity detection is disabled or the valid duration is too short",
     )
     comparable = bool(group_size and references >= 2)
     duplicate = metric(
@@ -76,9 +80,9 @@ def _redundancy(p, motion, n, group_size, references):
         "duplicate",
         1 - 1 / group_size if comparable else None,
         int(comparable),
-        f"本次 {references} 条可比较轨迹中有 {group_size} 条完全相同（含本条）"
+        f"{group_size} of {references} comparable episodes share this trace, including this episode"
         if comparable
-        else "需要至少两条可比较的完整轨迹",
+        else "Requires two or more complete, comparable episodes",
     )
     return dimension(idle_m, duplicate)
 
@@ -95,7 +99,7 @@ def _cameras(root, keys, info, meta, times, p):
                 expected=len(times),
                 matched=0,
                 missing=len(times),
-                error=f"{type(e).__name__} · 相机文件、元数据或解码异常",
+                error=f"{type(e).__name__} · Camera file, metadata or decoding error",
                 freeze_windows=0,
                 eligible_freeze_windows=0,
                 p95_half_frames=None,
@@ -112,7 +116,7 @@ def _views(p, cams, n):
     def worst(key, hits, trials, capacity):
         available = [c for c in cams if c[trials]]
         if not available or not capacity:
-            return metric(p, key, None, 0, "没有可比较的画面或时长不足")
+            return metric(p, key, None, 0, "No comparable frames or insufficient duration")
         view = max(available, key=lambda c: c[hits] / c[trials])
         return metric(
             p,
@@ -134,22 +138,26 @@ def _views(p, cams, n):
         "skew",
         peak["p95_half_frames"] if peak else None,
         _fraction(matched, total),
-        f"{peak['camera']} · {peak['p95_ms']:.4f} ms，按相机半帧归一化"
+        f"{peak['camera']} · {peak['p95_ms']:.4f} ms · normalized by half a camera frame period"
         if peak
-        else "没有可计算时间偏差的画面",
+        else "No frames available to estimate time skew",
     )
     return video, dimension(unsynced, skew)
 
 
 def _review(p, n, snapshot):
     if snapshot is None:
-        return dimension(metric(p, "confirmed", None, 0, "没有审核快照")), None
+        return dimension(metric(p, "confirmed", None, 0, "No review snapshot")), None
     doc, digest = snapshot
     plan = plan_episode(n, doc["events"], min_frames=1, unresolved="keep")
     counts, total = plan["counts"], len(doc["events"])
     done = counts["confirmed"] + counts["dismissed"]
     bad = plan["removed_frames"]
-    detail = f"已判定 {done} / {total} 条，确认区间并集覆盖 {bad} / {n} 帧" if total else "无审核事件"
+    detail = (
+        f"{done} / {total} decided · confirmed intervals cover {bad} / {n} frames"
+        if total
+        else "No events to review"
+    )
     m = metric(p, "confirmed", bad / n, _fraction(done, total), detail)
     return dimension(m), dict(
         counts=counts,
@@ -170,34 +178,36 @@ def _status(row, p):
     if a["error"]:
         hard.append(a["error"])
     if a["invalid"] or a["extra"]:
-        hard.append(f"无效或缺失 {a['invalid']} 个帧位，额外 {a['extra']} 行")
+        hard.append(f"{a['invalid']} invalid or missing frame slots and {a['extra']} extra rows")
     if a["jitter"]:
-        soft.append(f"有 {a['jitter']} 个采样间隔超出容差")
+        soft.append(f"Sampling intervals outside tolerance · {a['jitter']}")
     for view in raw["cameras"]:
         if view.get("error"):
             hard.append(f"{view['camera']} · {view['error']}")
         elif view["missing"]:
             target = hard if view["missing"] / row["frames"] > g["block_missing"] else soft
-            target.append(f"{view['camera']} 有 {view['missing']} 帧未匹配")
+            target.append(f"{view['camera']} · unmatched frames {view['missing']}")
         if view["matched"] and view["p95_half_frames"] > g["review_skew"]:
-            soft.append(f"{view['camera']} P95 时间误差超过复核线")
+            soft.append(f"{view['camera']} · 95th percentile of time skew exceeds the review threshold")
     if raw["duplicate_group_size"] > 1:
-        soft.append("存在完全相同的数值轨迹，请核对来源")
+        soft.append("Identical numeric traces found. Check their origins.")
     review = raw["review"]
     if review:
         if review["confirmed_frames"]:
-            soft.append(f"人工确认覆盖 {review['confirmed_frames']} 帧")
+            soft.append(f"Frames covered by confirmed events · {review['confirmed_frames']}")
         if review["total"] > review["decided"]:
-            soft.append(f"待审或存疑 {review['total'] - review['decided']} 条")
+            soft.append(f"Pending or uncertain reviews · {review['total'] - review['decided']}")
     if row["coverage"] < g["min_coverage"] or row["score"] is None:
-        soft.append("评分证据覆盖率不足")
+        soft.append("Insufficient evidence coverage")
     if row["score"] is not None and row["score"] < g["min_score"]:
-        soft.append("综合分低于初筛线")
+        soft.append("Overall score below the screening threshold")
     for key, d in row["dimensions"].items():
         if p["weights"][key] and d["score"] is not None and d["score"] < g["min_dimension"]:
-            soft.append(f"{LABELS[key]}低于单项初筛线")
+            soft.append(f"{LABELS[key]} below the screening threshold")
         elif p["weights"][key]:
-            soft.extend(f"{m['label']}达到零分阈值" for m in d["metrics"] if m["score"] == 0)
+            soft.extend(
+                f"{m['label']} reached the zero-score threshold" for m in d["metrics"] if m["score"] == 0
+            )
     return ("blocked" if hard else "review" if soft else "ok"), hard + soft
 
 

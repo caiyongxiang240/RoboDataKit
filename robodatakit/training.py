@@ -289,7 +289,9 @@ def train_run(root, output, config=None, *, resume=None):
         validate_rollout(data, cfg)
         folder = _new_output(root, output)
         run = _one(data, cfg, folder, saved)
-        return _report(root, folder, data, [run], "行为克隆训练", "固定验证集 · 末次更新后的策略")
+        return _report(
+            root, folder, data, [run], "Behavior cloning", "Fixed validation set · Final policy"
+        )
 
 
 def load_policy(root, checkpoint):
@@ -309,7 +311,14 @@ def evaluate_checkpoint(root, output, checkpoint):
         saved = _load(checkpoint, data)
         folder = _new_output(root, output)
         run = _one(data, saved["config"], folder, saved, evaluate=True)
-        return _report(root, folder, data, [run], "检查点复评", "验证指标由保存的权重重新计算。")
+        return _report(
+            root,
+            folder,
+            data,
+            [run],
+            "Checkpoint evaluation",
+            "Validation metrics recomputed from saved weights.",
+        )
 
 
 def _expand(plan, data):
@@ -360,5 +369,10 @@ def benchmark(root, output, plan):
             dest.mkdir()
             runs.append(_one(data, cfg, dest))
         return _report(
-            root, folder, data, runs, plan.get("title", "行为克隆对照实验"), plan.get("note", "")
+            root,
+            folder,
+            data,
+            runs,
+            plan.get("title", "Behavior cloning comparison"),
+            plan.get("note", ""),
         )

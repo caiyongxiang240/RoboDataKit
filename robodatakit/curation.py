@@ -118,23 +118,23 @@ def quality_gate(row, weights, policy):
     review = evidence["review"]
     why = []
     if row["status"] == "blocked":
-        why.append("结构或视频检查未通过")
+        why.append("Structural or video check failed")
     if any(v.get("missing", 0) for v in evidence["cameras"]):
-        why.append("有视频帧未对齐")
+        why.append("Unmatched video frames")
     if review is not None and review["confirmed_frames"]:
-        why.append("存在已确认异常")
+        why.append("Confirmed anomalies")
     if review is not None and review["decided"] < review["total"]:
-        why.append("审核尚未完成")
+        why.append("Review incomplete")
     if policy["require_review"] and review is None:
-        why.append("缺少审核快照")
+        why.append("Missing review snapshot")
     if score is None or score < policy["min_score"]:
-        why.append("质量分不足")
+        why.append("Quality score below threshold")
     if coverage < policy["min_coverage"]:
-        why.append("评分证据不足")
+        why.append("Insufficient scoring evidence")
     for key, minimum in policy.get("dimension_minima", {}).items():
         observed = dims[key]["score"]
         if observed is None or observed < minimum:
-            why.append(f"{LABELS[key]}缺少证据或低于单项门槛")
+            why.append(f"{LABELS[key]} lacks evidence or falls below its threshold")
     return score, coverage, why
 
 
@@ -157,7 +157,7 @@ def _eligible(root, info, meta, ids, quality, cfg, policy):
             status="rejected",
             rank=None,
             duplicate_of=None,
-            reason="原始测试集，未参与评分与筛选",
+            reason="Original test split excluded from scoring and selection",
         )
         rows[i] = item
         if i not in scores:
@@ -180,9 +180,9 @@ def _eligible(root, info, meta, ids, quality, cfg, policy):
             # Same local-clock contract as clean_tables.make_piece.
             ideal = np.arange(len(e["t"])) / info["fps"]
             if np.max(np.abs(e["t"] - e["t"][0] - ideal)) > min(0.001, 0.05 / info["fps"]):
-                why.append("局部时间轴无法按原频率导出")
+                why.append("Local timestamps cannot be exported at the original frame rate")
         if why:
-            item["reason"] = "、".join(why)
+            item["reason"] = " · ".join(why)
         else:
             eligible.append(by_id[i])
     return rows, eligible
@@ -241,11 +241,15 @@ def curate_dataset(
             group=group, origin=split["origin_of"][ep], session=split["session_of"].get(ep)
         )
     for ep in val:
-        records[ep].update(status="validation", reason="整组留出，不参与特征拟合和选样")
+        records[ep].update(
+            status="validation", reason="Group held out from feature fitting and selection"
+        )
     candidates, removed = deduplicate(eligible, split, records)
     for ep, item in removed.items():
-        desc = "数值重复" if item["kind"] == "exact" else "近重复"
-        records[ep].update(item, status="duplicate", reason=f"{desc}，保留 EP {item['duplicate_of']}")
+        desc = "Exact numeric duplicate" if item["kind"] == "exact" else "Near duplicate"
+        records[ep].update(
+            item, status="duplicate", reason=f"{desc} · retained EP {item['duplicate_of']}"
+        )
     if policy["budget"] > len(candidates):
         raise ValueError(
             f"budget {policy['budget']} exceeds {len(candidates)} distinct training candidates"
@@ -254,7 +258,10 @@ def curate_dataset(
     Z, plot, labels, cells, features = fit_pool(pool, cfg)
     for j, ep in enumerate(candidates):
         records[ep].update(
-            cluster=labels[j], pca=plot[j].tolist(), status="reserve", reason="通过筛查，未进入本次预算"
+            cluster=labels[j],
+            pca=plot[j].tolist(),
+            status="reserve",
+            reason="Eligible but outside the current budget",
         )
     runs = [
         select_subset(
@@ -275,7 +282,7 @@ def curate_dataset(
     chosen = next(m for m in runs if m["method"] == policy["method"])
     for item in chosen["curve"]:
         rank = item["step"]
-        records[item["episode"]].update(status="train", reason=f"第 {rank} 步入选", rank=rank)
+        records[item["episode"]].update(status="train", reason=f"Selected at step {rank}", rank=rank)
     train = sorted(chosen["ids"])
     final = audit_split(split, train, val, eligible, vectors, threshold)
     if not final["passed"]:
@@ -305,7 +312,7 @@ def curate_dataset(
     )
     report = dict(
         schema="robodatakit.curation/1",
-        title=title or "训练子集筛选",
+        title=title or "Training subset selection",
         note=note,
         summary=summary,
         config=policy,

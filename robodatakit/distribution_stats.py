@@ -35,7 +35,7 @@ def task_summary(episodes, catalog):
     items = [
         dict(
             id=i,
-            name=catalog.get(i, f"任务 {i}"),
+            name=catalog.get(i, f"Task {i}"),
             episodes=present[i],
             frames=frames[i],
             share=frames[i] / total,
@@ -59,7 +59,7 @@ def channel_summary(episodes, key, feature, cfg):
     steps = np.concatenate([np.abs(np.diff(e[key], axis=0)) for e in episodes])
     d = data.shape[1]
     prefix = "joint" if key == "q" else "action"
-    units = cfg.get(prefix + "_units", ["原始单位"] * d)
+    units = cfg.get(prefix + "_units", ["native units"] * d)
     limits = cfg.get(prefix + "_limits", [None] * d)
     if not all(isinstance(x, list) and len(x) == d for x in [units, limits]):
         raise ValueError(f"{prefix} units and limits must each have {d} entries")

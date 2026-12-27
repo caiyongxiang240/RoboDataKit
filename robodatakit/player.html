@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>RoboDataKit · 同步回放</title>
+<title>RoboDataKit · Synchronized replay</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--ink:#edf4f9;--sub:#a1afc1;--line:#283340;--bg:#0c1016;--panel:#131a23;--mint:#60e1bf}
-body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1220px;margin:auto;padding:0 26px 18px}header,.line,nav,.heading,.camhead,.transport,.numbers,.tag{display:flex;align-items:center}header{min-height:74px;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0}
 h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.5px}.heading{gap:10px}.heading svg{color:var(--mint)}.title{font-size:15px;border-left:1px solid #354150;padding-left:14px;margin-left:4px}
 .numbers{gap:15px;flex-wrap:wrap;color:var(--sub);font-size:13px}.numbers b{color:var(--ink);font-weight:550}
@@ -48,32 +48,32 @@ a{color:var(--mint)}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </head>
 <body><main>
 <header>
- <div class="heading"><svg width="29" height="28" viewBox="0 0 32 28" fill="none" aria-hidden="true"><path d="M2 15h6l4-11 6 21 4-14 3 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>RoboDataKit</h1><span class="title">同步回放</span></div>
+ <div class="heading"><svg width="29" height="28" viewBox="0 0 32 28" fill="none" aria-hidden="true"><path d="M2 15h6l4-11 6 21 4-14 3 4h5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>RoboDataKit</h1><span class="title">Synchronized replay</span></div>
  <div class="numbers"><span class="tag" id="episode"></span><span id="info"></span><span id="camerasCount"></span></div>
 </header>
 <div id="issues" role="status"></div>
 <div class="layout">
- <section id="cameras" aria-label="相机"></section>
- <section class="panel" aria-label="轨迹曲线">
-  <div class="line"><strong>关节轨迹</strong><select id="axis" aria-label="关节通道"></select></div>
+ <section id="cameras" aria-label="Camera"></section>
+ <section class="panel" aria-label="Trajectories">
+  <div class="line"><strong>Joint trajectories</strong><select id="axis" aria-label="Joint channel"></select></div>
  </section>
- <nav aria-label="回放控制">
+ <nav aria-label="Playback controls">
   <div class="transport">
-   <button id="prev" aria-label="上一帧" title="上一帧 ←"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
-   <button id="play" aria-label="播放" title="播放 / 暂停（空格）"><svg viewBox="0 0 24 24"><path id="glyph" d="M6 3l15 9-15 9z"/></svg></button>
-   <button id="next" aria-label="下一帧" title="下一帧 →"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
+   <button id="prev" aria-label="Previous frame" title="Previous frame ←"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+   <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="glyph" d="M6 3l15 9-15 9z"/></svg></button>
+   <button id="next" aria-label="Next frame" title="Next frame →"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
   </div>
   <span class="mono"><b id="now">—</b> / <span id="end"></span> s</span>
-  <input type="range" min="0" step="1" value="0" id="seek" aria-label="数据帧">
+  <input type="range" min="0" step="1" value="0" id="seek" aria-label="Data frame">
   <span class="mono" id="frame"></span>
-  <select id="rate" aria-label="倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
  </nav>
 /*review.html*/
 </div>
-<footer><span>点击或拖动曲线定位 · 空格播放 / 暂停 · ← → 逐帧</span>
-<details id="more"><summary>时间对齐与数据说明</summary>
+<footer><span>Click or drag a plot to seek · Space to play or pause · ← → to step</span>
+<details id="more"><summary>Timing and units</summary>
 <div id="cameraDetails"></div>
-<div>PTS 为视频流内显示时间，Δ 为实际选帧时间减目标时间。它们只反映文件时间轴的匹配。位置保留数据集原始单位，速度归于区间右端，加速度归于中间帧。缺少数据以 — 表示。</div>
+<div>The presentation timestamp (PTS) is the time in the video stream. Δ is the selected frame time minus the target time. This measures agreement between file timelines. Position uses the original units. Velocity belongs to the end of each interval and acceleration to the middle frame. A dash indicates missing data.</div>
 </details></footer>
 <!-- SOURCE_CREDIT -->
 </main>
@@ -87,36 +87,36 @@ const make=(tag,parent,cls='',txt='')=>{const el=document.createElement(tag);el.
 const T=d.times,N=T.length,first=T[0],last=T[N-1],span=last-first||1;
 let axis=0, index=0, requested=-1, ticket=0, playing=false, anchor=0, startT=first, raf=0;
 id('episode').textContent='EP '+String(d.episode).padStart(2,'0');
-id('info').textContent=N+' 帧  /  '+d.fps+' Hz';
-id('camerasCount').textContent=d.cameras.length+' 路相机';
+id('info').textContent=N+' frames  /  '+d.fps+' Hz';
+id('camerasCount').textContent=d.cameras.length+(d.cameras.length===1?' camera':' cameras');
 id('seek').max=N-1;id('end').textContent=last.toFixed(3);
 d.axes.forEach((n,i)=>{const opt=make('option',id('axis'),'',String(i).padStart(2,'0')+'   '+n);opt.value=i});
 const warnings=[];
-if(d.missing_rows)warnings.push('缺少 '+d.missing_rows+' 条数值记录');
+if(d.missing_rows)warnings.push('Missing numeric rows · '+d.missing_rows);
 const gaps=d.v.slice(1).filter(v=>v===null).length;
-if(gaps)warnings.push('速度曲线断点 '+gaps+' 处');
+if(gaps)warnings.push('Gaps in the velocity trace · '+gaps);
 const views=d.cameras.map((cam,k)=>{
  const name=cam.key.replace(/^observation\.images\./,'');
  const fig=make('figure',id('cameras')),canvas=make('canvas',fig,'shot');
- canvas.setAttribute('aria-label',name+' 相机画面');
+ canvas.setAttribute('aria-label',name+' camera view');
  make('div',fig,'camhead',String(k+1).padStart(2,'0')+'  /  '+name);
  const cap=make('figcaption',fig);
  const pts=make('span',cap),err=make('span',cap);
  const worst=cam.skew_ms.reduce((m,v)=>v===null?m:Math.max(m,Math.abs(v)),0);
- make('div',id('cameraDetails'),'',cam.key+' · ['+cam.start.toFixed(4)+', '+cam.stop.toFixed(4)+') s · 时基 '+cam.time_base+' · 容差 '+cam.limit_ms.toFixed(3)+' ms · 匹配 '+(N-cam.missing)+' / '+N+' · 最大残差 '+(cam.missing===N?'—':worst.toFixed(6)+' ms'));
- if(cam.missing||cam.invalid_pts)warnings.push(name+' 未匹配 '+cam.missing+' 帧，忽略异常 PTS '+cam.invalid_pts+' 个');
+ make('div',id('cameraDetails'),'',cam.key+' · ['+cam.start.toFixed(4)+', '+cam.stop.toFixed(4)+') s · time base '+cam.time_base+' · tolerance '+cam.limit_ms.toFixed(3)+' ms · matched '+(N-cam.missing)+' / '+N+' · maximum residual '+(cam.missing===N?'—':worst.toFixed(6)+' ms'));
+ if(cam.missing||cam.invalid_pts)warnings.push(name+' · unmatched frames '+cam.missing+' · invalid timestamps skipped '+cam.invalid_pts);
  return {canvas,pts,err};
 });
-id('issues').textContent=warnings.join('　');
-const metrics=[['q','位置','原始单位','#60e1bf'],['v','速度','原始单位 / s','#78afff'],['a','加速度','原始单位 / s²','#ffb577']];
-if(d.review)metrics.push(['du','指令变化','每步','#c7a7ff']);
+id('issues').textContent=warnings.join(' · ');
+const metrics=[['q','Position','native units','#60e1bf'],['v','Velocity','native units / s','#78afff'],['a','Acceleration','native units / s²','#ffb577']];
+if(d.review)metrics.push(['du','Action change','per step','#c7a7ff']);
 const plots=metrics.map(([key,title,unit,color])=>{
  const wrap=make('div',document.querySelector('.panel'),'graph');wrap.style.setProperty('--trace',color);
  const head=make('div',wrap,'line'), metric=make('span',head,'metric');make('i',metric);
  make('span',metric,'',title);make('small',metric,'',unit);
  const val=make('span',head,'value');val.id='value-'+key;
  const vp=make('div',wrap,'viewport'),canvas=make('canvas',vp,'plot');
- canvas.setAttribute('aria-label',title+'时间曲线');
+ canvas.setAttribute('aria-label',title+' over time');
  const cursor=make('div',vp,'marker'),dot=make('div',vp,'dot');
  return {key,vp,canvas,cursor,dot,val,color};
 });
@@ -195,8 +195,8 @@ function paint(view,k,i,img){
   view.err.textContent='Δ '+(cam.skew_ms[i]>0.0005?'+':'')+(Math.abs(cam.skew_ms[i])<0.0005?'0.000':cam.skew_ms[i].toFixed(3))+' ms';
  }else{
   ctx.fillStyle='#151d26';ctx.fillRect(0,0,c.width,c.height);
-  ctx.fillStyle='#ffbf7b';ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('当前帧无可用画面',c.width/2,c.height/2);
-  view.pts.textContent='PTS —';view.err.textContent=cam.images[i]?'解码失败':'未匹配';
+  ctx.fillStyle='#ffbf7b';ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('Image unavailable',c.width/2,c.height/2);
+  view.pts.textContent='PTS —';view.err.textContent=cam.images[i]?'Decode error':'No match';
  }
 }
 async function show(i){
@@ -208,15 +208,15 @@ async function show(i){
  index=i;
  views.forEach((view,k)=>paint(view,k,i,ready[k]));
  plots.forEach(mark);
- id('now').textContent=T[i].toFixed(3);id('frame').textContent='帧 '+d.frames[i]+' / '+d.frames[N-1];
- id('seek').value=i;id('seek').setAttribute('aria-valuetext','帧 '+d.frames[i]+'，'+T[i].toFixed(3)+' 秒');
+ id('now').textContent=T[i].toFixed(3);id('frame').textContent='Frame '+d.frames[i]+' / '+d.frames[N-1];
+ id('seek').value=i;id('seek').setAttribute('aria-valuetext','Frame '+d.frames[i]+', '+T[i].toFixed(3)+' s');
  id('prev').disabled=i===0;id('next').disabled=i===N-1;
  hooks.onFrame?.(i);
  if(i+1<N)images(i+1);if(i+2<N)images(i+2);
 }
 function stop(){
  playing=false;cancelAnimationFrame(raf);
- id('play').setAttribute('aria-label','播放');id('glyph').setAttribute('d','M6 3l15 9-15 9z');
+ id('play').setAttribute('aria-label','Play');id('glyph').setAttribute('d','M6 3l15 9-15 9z');
 }
 function tick(ms){
  if(!playing)return;
@@ -229,7 +229,7 @@ function toggle(){
  if(playing){stop();return}
  if(requested===N-1)show(0);
  startT=T[Math.max(requested,0)];anchor=performance.now();playing=true;
- id('play').setAttribute('aria-label','暂停');id('glyph').setAttribute('d','M5 4h5v16H5zM14 4h5v16h-5z');
+ id('play').setAttribute('aria-label','Pause');id('glyph').setAttribute('d','M5 4h5v16H5zM14 4h5v16h-5z');
  raf=requestAnimationFrame(tick);
 }
 function seek(i){hooks.cancelClip?.();stop();show(i)}
