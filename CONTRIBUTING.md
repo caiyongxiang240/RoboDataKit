@@ -44,6 +44,8 @@ robodatakit check subsets/validation
 
 运行 `python -m unittest discover -s tests -p 'test_conversion*.py' -v`。用[双相机示例](CONVERSION.md)复核两种选帧策略，检查时间偏差的方向、未选帧数和逐像素回读。新增输入格式时，请给出已知正确的源帧序列，并用一个损坏的副本验证错误定位。
 
+涉及录包或强化学习数据集时，在单独的 Python 3.11 或 3.12 环境安装 `python -m pip install '.[convert,rosbag2,rlds]'`。运行 `python -m unittest tests.test_rosbag tests.test_rlds tests.test_interop tests.test_conversion_events -v`，跟着[跨格式实验](INTEROP.md)核对指令数、末次观测和消息时间对。提交示例生成脚本与测试，不要提交录包、图像、TFRecord 分片或本地生成的训练目录。
+
 ## 训练模块回归
 
 运行 `python -m unittest tests.test_training tests.test_bc_models tests.test_reach tests.test_copy_state_baseline -v`。训练类测试在没有 PyTorch 的环境中会跳过，应在安装 `train` 和 `curate` 后再执行。修改状态窗口需检查首帧、末帧、跨轨迹边界和有效计数。修改优化器、随机采样、检查点时，比较同机连续训练与中断续训所得的模型张量、回放状态和验证轨迹。CI 的 Python 3.12 任务还通过已安装的命令行工具验证续训与复评。

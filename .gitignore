@@ -47,6 +47,8 @@ runs/
 *.pth
 history.jsonl
 lab10*/
+lab11/
+lab12/
 *.npz
 visual-runs/
 curated-so101/
@@ -64,6 +66,7 @@ lab-so/
 *.mp4
 *.bag
 *.mcap
+*.tfrecord*
 *.hdf5
 *.h5
 *.db3

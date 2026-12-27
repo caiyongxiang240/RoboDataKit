@@ -1,5 +1,12 @@
 # 版本记录
 
+## 1.2.0
+
+- [跨格式转换教程](INTEROP.md)从同一段抓取动作出发，解释 ROS 2 录包、强化学习数据集规范 RLDS 和 LeRobot v3 如何表达一次决策。`convert` 与 `verify-conversion` 可在三者和 HDF5 之间复用。
+- 读取 TFDS 的嵌套步骤，保留奖励、折扣、末次观测和轨迹结束方式。缺少真实末步时显式标记占位，裁剪掉轨迹结尾时更新截断标记。
+- 读取 SQLite3 和 MCAP 录包，导出 SQLite3。按关节名恢复列序，按消息头的整数纳秒选择画面，同时保留记录时间。报告列出未映射字段和主题，缺帧时指出失败位置。
+- 新增两个离线示例。GitHub Actions 在 Python 3.11 和 3.12 上验证录包往返，并在 3.11 上用 TensorFlow Datasets 检查末步和分区。
+
 ## 1.1.0
 
 - [统一数据模型与 HDF5 双向转换](CONVERSION.md)新增 `convert` 和 `verify-conversion`。通过 `.[convert]` 安装可选依赖，支持外部单轨迹字段映射、项目多轨迹 HDF5 和 LeRobot v3。
