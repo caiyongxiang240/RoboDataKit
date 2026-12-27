@@ -1,0 +1,81 @@
+# How a recording becomes a policy decision
+
+[Overview](../README.md) · [Command reference](README.md) · [Examples](../examples/README.md) · [Experiment records](../reference/README.md)
+
+A robot issues a command at 5.000 seconds. A camera captures images at 4.970 and 5.020 seconds. The second image is closer, but only the first existed when the robot acted. That choice matters at three boundaries. Conversion selects an observation. Training decides which observations a policy may use. Evaluation decides whether to follow the expert’s recorded path or let the policy choose the next move.
+
+## 1. Preserve the observation behind a command
+
+The [recording adapters](../robodatakit/conversion.py) read LeRobot v3, Hierarchical Data Format version 5 (HDF5), Reinforcement Learning Datasets (RLDS) and rosbag2 recordings from Robot Operating System 2 (ROS 2). The [common representation](../robodatakit/conversion_model.py) groups observations and commands into episodes. The default alignment selects the latest eligible measurement at or before each command.
+
+```mermaid
+flowchart LR
+    A["Source recording"] --> B["Map fields and clocks"]
+    B --> C["Align each decision"]
+    C --> D["Write and reopen the export"]
+    B --> E["Expected observations"]
+    D --> F["Compare values and timing"]
+    E --> F
+```
+
+The [two-camera example](../CONVERSION.md) produces six decisions and twelve images. The [message-based example](../INTEROP.md) shows why a final observation can have no outgoing command. Verification reopens the exported recording and compares the decisions with those expected from the source.
+
+### Keep reviewed intervals traceable
+
+For a LeRobot dataset, [`check`](../robodatakit/audit.py) inspects metadata and numeric frame tables. Adding a [trajectory profile](../TRAJECTORY.md) identifies intervals for review. [Synchronized playback](../REPLAY.md) connects each interval to camera frames. A [reviewer](../REVIEW.md) can then mark an alert as confirmed or dismiss it.
+
+Removing an interval creates two fragments. Joining their endpoints would create a motion the robot never performed. [Cleaning](../CLEAN.md) writes continuous episodes and records the original episode and frame in `robodatakit/lineage.parquet`. [Curation](../CURATION.md) uses that common origin to keep related fragments together when assigning training and validation data.
+
+| Output | What the next component reads |
+|---|---|
+| `train/` and `validation/` | Separate LeRobot datasets with independent indices and links to the original frames |
+| `curation.json` | The selection configuration, selected episodes, split assignments and export details |
+| `dataset.npz` and `manifest.json` from `vision-prepare` | Image arrays, state and action sequences, camera order and the identities of each split |
+
+The [state training code](../robodatakit/training_data.py) uses the curated subsets directly. The [visual preparation code](../robodatakit/vision_data.py) checks image timing against the original and exported clocks before building a visual dataset. This second check prevents re-encoding from introducing a future observation.
+
+## 2. Choose the experiment that can answer the question
+
+An offline prediction uses observations from a recorded trajectory. A closed-loop trial executes a policy action and produces the next observation. Each requires a different source of evidence.
+
+| Starting point | Training path | Evaluation |
+|---|---|---|
+| Reviewed robot recordings | `vision-prepare` builds a visual dataset from the curated splits. | [Compare predicted and recorded commands](../VISION.md) on held-out episodes. |
+| Simulated planar reaches | [`make_reach_demo.py`](../examples/make_reach_demo.py) generates demonstrations and subsets for `train`. | [Compare prediction error and stopping success](../TRAINING.md) across target regions. |
+| Simulated cube grasps | `grasp-demo` records expert actions and camera frames. `study` changes one data treatment per comparison. | [Match trials by training seed and object position](../STUDY.md). Check finger contact and sustained lift. |
+| Mobile search and approach | `vla-scenario-demo` pairs observations with two instructions. `vla-train` learns to choose an activity. | [Change the controller or instruction](../CLOSED_LOOP.md). Verify stopping distance, lost tracks and time to recovery. |
+
+The [visual dataset reader](../robodatakit/vision_corpus.py) checks the stored arrays against their manifest. The task determines the action space. A grasp specifies a position and jaw opening. A mobile decision selects an activity. An adapter for a vision-language-action model binds the base model, training data, instructions and action schema in [`adapter.json`](../VLA.md). The evaluator checks that schema before execution.
+
+For the grasp study, [`study.analyze`](../robodatakit/study.py) verifies the saved observations and recomputes the comparisons. The [statistics module](../robodatakit/study_stats.py) groups outcomes by training seed. The [figure generator](../examples/plot_alignment.py) uses the same results as the interactive report.
+
+## 3. Follow a version into deployment
+
+A collection distributed across workers needs a stable identifier before training starts. A **manifest** lists the files that belong together and the information required to verify them. The [batch processor](../INFRASTRUCTURE.md) and [distributed processor](../DISTRIBUTED.md) publish the same collection format. A worker can reuse a verified conversion even when it restarts on another machine.
+
+```mermaid
+flowchart TD
+    L["Local workers"] --> C["Verified collection"]
+    R["Ray workers and shared storage"] --> C
+    C --> S["Pack decision windows into shards"]
+    S --> T["Train a stream policy"]
+    T --> V["Export and verify a release"]
+    V --> M["Monitor predictions"]
+    M --> H["Review incident clips"]
+    H --> A["Train a candidate with accepted corrections"]
+    S --> A
+    A --> E["Compare on held-out sessions"]
+```
+
+| Identity | Evidence | What changes it |
+|---|---|---|
+| Collection | `versions/<version>.json` and `CURRENT` in the [batch store](../robodatakit/batch_store.py) | Changing a source recording or its conversion settings |
+| Training stream | `manifest.json` and the [WebDataset archives](../robodatakit/stream_pack.py) | Changing the observation history or action horizon, even when the recordings stay fixed |
+| Training run | `latest.pt`, `report.json` and an optional [experiment record](../EXPERIMENTS.md) | Changing the training seed, optimizer settings or input stream |
+| Executable release | `policy.onnx` and the [release manifest](../DEPLOYMENT.md) | Changing the model, input contract or execution engine |
+
+The [exporter](../robodatakit/deploy_export.py) accepts a local `stream-train` run or a numbered MLflow version of that policy. It checks predicted actions against PyTorch before publishing a release. The visual grasp and mobile experiments use their own task evaluators.
+
+In the [monitoring example](../FEEDBACK.md), the existing controller continues to drive the actuators. The monitor publishes predictions on a diagnostic topic. A reviewer selects corrections, and the trainer combines them with original decisions. Separate validation sessions measure how the candidate performs before an operator chooses which version to activate.
+
+[Run the three linked examples](../examples/README.md#from-training-to-monitoring) · [Inspect their recorded results](../reference/README.md)
