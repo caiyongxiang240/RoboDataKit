@@ -22,6 +22,8 @@ A checkpoint becomes useful across machines when a replacement worker can verify
 
 An action changes what the robot can observe. The [mobile simulator](SCENARIO.md) separates world motion, sensor geometry and policy decisions. [Closed-loop evaluation](CLOSED_LOOP.md) keeps the person’s path and the robot’s gait signal fixed while changing the steering controller. It records the first loss, any subsequent recovery and the true distance at each reported arrival.
 
+[Failure analysis](FAILURES.md) compares different interruptions on the same path. In one crossing, changing a decision during the outage leaves the path intact. Changing the heading after recovery moves the final stop by 33 centimeters. The replay records when those effects first become visible.
+
 ## Toward v3.0
 
 A loss in the current experiment can come from geometry or an interruption in the sensor stream. How often would a detector lose the same person with the same camera motion? A recorded camera trajectory provides a common input for comparing detections against projected landmarks. Repeating that comparison in closed loop would show which perception errors change the robot’s path and which disappear after the next observation.

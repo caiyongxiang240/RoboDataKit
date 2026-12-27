@@ -68,6 +68,10 @@ A reviewer needs the intended task to decide whether a command is appropriate. [
 
 Choosing to approach still leaves a steering decision. [v2.2 · Closed-loop evaluation](CLOSED_LOOP.md) compares two ways to make that decision on the same six paths. Inspect the moment a turn keeps the person in view, then follow a sensor outage through loss and recovery. Replay measured body motion to see whether a reported arrival still agrees with the distance in the scene.
 
+## Why does the robot stop too far away?
+
+Three consecutive missing observations can force a new approach. [v2.3 · Failure analysis](FAILURES.md) asks why that interruption sometimes improves the final distance. Replay the same outage with the previous heading intact, then change only the activity decisions. The two interventions separate a change in policy from a change in motion.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -121,5 +125,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Language and action](VLA.md) | 16 training grasps and four validation grasps | Compare physical command errors with contact and lift in 24 new scenes. |
 | [Mobile simulation](SCENARIO.md) | Two instructions at each of three starting distances | Test both requests at a fourth distance and replay the resulting camera trajectories. |
 | [Tracking and recovery](CLOSED_LOOP.md) | Six scenes with paired controllers and two instructions | Identify an early stop, time the return of a lost track and count the losses that persist until timeout. |
+| [Failure analysis](FAILURES.md) | 252 simulated approaches and 162 additional runs | Check the sensor frames, find the first change in motion and test whether it alters the final distance. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
