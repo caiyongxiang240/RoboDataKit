@@ -10,13 +10,15 @@ We can trace that interaction by changing one part of the loop at a time. First 
 
 ## Inspect the first disagreement
 
-From the repository root, install the image dependencies and generate the [mobile demonstrations](CLOSED_LOOP.md#ask-a-learned-policy-to-choose-the-activity). The following experiment trains both classifiers locally. It also replays recorded decisions from SmolVLA, a pretrained vision-language-action model that takes an image, a state vector and an instruction.
+From the repository root, install the image dependencies and extract the [synthetic demonstrations](reference/memory-activities.zip) used for training. The following experiment trains both classifiers locally. It also replays recorded decisions from SmolVLA, a pretrained vision-language-action model that takes an image, a state vector and an instruction.
 
 ```bash
 python -m pip install ".[convert]"
-robodatakit vla-scenario-demo --output lab28-data
+python -m zipfile -e reference/memory-activities.zip lab28-data
 robodatakit memory-study lab28-data --output lab28 --recording reference/memory-smolvla.json
 ```
+
+The [demonstration generator](CLOSED_LOOP.md#ask-a-learned-policy-to-choose-the-activity) produces the same episode counts on macOS and Linux, but the generated arrays can differ at the byte level. The archive preserves the precise images, states, labels and split used by the recorded model. The loader checks the corpus digest against the adapter before replay. To train the classifiers on a fresh local collection, run `robodatakit vla-scenario-demo --output lab28-local-data` and then `robodatakit memory-study lab28-local-data --output lab28-local`.
 
 Open `lab28/report.html` in a browser. The report works offline. Start with the extended occlusion, fixed heading, zero delay and seed 28. Select **First loss** to find the screen at 2.00 s. Select **Classifier difference** to move to 4.00 s. The diamonds show proposals, the strips show applied activities and the curves show the true distance to the intended person. The shaded intervals mark a missing or incorrect match.
 
