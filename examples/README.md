@@ -54,6 +54,34 @@ python -m pip install ".[benchmark,distributed,emulator]"
 python examples/bench_cluster.py examples/benchmark.json lab30-cluster --workers 2
 ```
 
+## Compare two futures behind the same screen
+
+In one scene the person continues walking behind a screen. In the other the person leaves. Both robots use **History**, the original policy trained with seed 29. It reads up to two seconds of observations at each decision. The [paired design](paired.json) repeats this comparison under 72 conditions in each of two development sessions.
+
+To inspect the results immediately, download the `paired-observability` artifact from a successful [continuous integration run](https://github.com/caiyongxiang240/RoboDataKit/actions/workflows/ci.yml). Extract it and open `report.html`.
+
+To reproduce the [saved results](../reference/observability.json), first rebuild the [three-seed audit](../INTEGRITY.md#reproduce-the-study). This supplies the 360 earlier development trials and the training examples for the overlap check.
+
+```bash
+python -m pip install ".[benchmark]"
+python -m zipfile -e reference/memory-activities.zip lab32-data
+robodatakit benchmark-run examples/benchmark.json --all-seeds --output lab32-source
+robodatakit benchmark-audit lab32-source --corpus lab32-data --probes --output lab32-audit
+```
+
+Generate the paired scenes and compare the decision histories with the audit. The `--depth` option adds a separate study of depth measurements and sensor timing.
+
+```bash
+robodatakit pair-plan examples/paired.json --output lab32-plan
+robodatakit pair-run lab32-plan --benchmark examples/benchmark.json \
+  --audit lab32-audit --depth --output lab32
+robodatakit pair-verify lab32 --replay --reference reference/observability.json
+```
+
+Open `lab32/report.html`. Set **Screen clears** to **4.00 s** and **Camera delay** to **0 ms**. Select **Observations differ** and **Policy inputs differ**. Both lead to frame 60. Change the delay to **60 ms**. The first different observation now arrives at frame 61, just after the policy call. The next call receives it at frame 75.
+
+Under **Coverage**, set **Camera delay** to **0 ms**. Compare **Completed pairs** with **Different observations** in the **6.40 s** column. All 16 pairs finish and eight produce different observations. [Paired scenes and observability](../OBSERVABILITY.md) explains the other eight and shows how to reserve separate sessions for confirmation.
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.
