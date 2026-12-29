@@ -19,7 +19,7 @@ from robodatakit.batch_store import _encode, digest
 from robodatakit.bench_audit import _files
 from robodatakit.cli import main
 from robodatakit.pair_analysis import coverage, overlap
-from robodatakit.pair_confirm import _release, confirm
+from robodatakit.pair_confirm import HISTORY, _release, _trusted_windows, confirm
 from robodatakit.pair_plan import load, read
 from robodatakit.pair_report import Viewer
 from robodatakit.pair_runs import run, verify
@@ -168,9 +168,32 @@ class StudyTests(unittest.TestCase):
             confirm(directory, self.pin, self.dev, self.val)
 
     def test_locked_history_matches_the_portable_development_scorecard(self):
-        from robodatakit.pair_confirm import HISTORY
-
+        self.assertEqual(HISTORY, digest(read(ROOT / "reference/integrity.json")))
         self.assertEqual(HISTORY, read(ROOT / "reference/observability.json")["history"])
+
+    def test_portable_history_preserves_exact_keys_at_confirmation(self):
+        # A renderer difference can change an unrelated historical image without changing
+        # any measured overlaps. Confirmation still requires the original, exact windows.
+        first = dict(source=HISTORY, corpus="test", windows=[dict(window="a")])
+        other = dict(first, windows=[dict(window="b")])
+        model = dict(corpus="test")
+        with self.assertRaisesRegex(ValueError, "original v3.1 audit"):
+            _trusted_windows(model, first, None, None)
+        with patch("robodatakit.pair_confirm.historical", return_value=first):
+            self.assertEqual(_trusted_windows(model, first, None, self.root), first["windows"])
+            for dev, val in ((other, None), (first, other)):
+                with self.assertRaisesRegex(ValueError, "evaluator's audit"):
+                    _trusted_windows(model, dev, val, self.root)
+        with patch("robodatakit.pair_confirm.historical", return_value=dict(first, source="0" * 64)):
+            with self.assertRaisesRegex(ValueError, "evaluator's audit"):
+                _trusted_windows(model, first, None, self.root)
+
+    def test_portable_scores_identify_the_specific_difference(self):
+        path = self.root / "reference.json"
+        summary = read(self.dev / "summary.json")
+        replace(path, dict(summary, arrivals=99, visible=12))
+        with self.assertRaisesRegex(ValueError, "reference in arrivals, visible"):
+            verify(self.dev, reference=path)
 
     def test_one_separate_confirmation_releases_only_aggregates(self):
         vault = self.root / "held"
