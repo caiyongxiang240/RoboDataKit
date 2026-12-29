@@ -45,6 +45,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Compare two policies on matched scenarios | `benchmark-run`, `benchmark-verify`, `benchmark-fit` | [Closed-loop policy evaluation](../BENCHMARK.md) · [Scenarios](../robodatakit/bench_plan.py) · [Execution and verification](../robodatakit/bench_runs.py) · [Policy selection](../robodatakit/bench_fit.py) |
 | Audit repeated observations and executed motion | `benchmark-audit`, `benchmark-audit-verify` | [Evaluation integrity](../INTEGRITY.md) · [Decision records](../robodatakit/bench_audit.py) · [Execution](../robodatakit/bench_events.py) · [Group comparisons](../robodatakit/bench_statistics.py) |
 | Find the first observation that distinguishes two scenes | `pair-plan`, `pair-run`, `pair-verify`, `pair-confirm` | [Paired scenes and observability](../OBSERVABILITY.md) · [Session assignment](../robodatakit/pair_plan.py) · [Scene generation](../robodatakit/pair_world.py) · [First differences](../robodatakit/pair_observe.py) · [Coverage](../robodatakit/pair_analysis.py) |
+| Choose a recovery timer under a fixed budget | `search-plan`, `search-run`, `search-validate`, `search-verify`, `search-confirm` | [Policy search](../SEARCH.md) · [Proposals](../robodatakit/search_proposals.py) · [Experiment ledger](../robodatakit/search_ledger.py) · [Selection](../robodatakit/search_runs.py) · [Confirmation](../robodatakit/search_confirm.py) |
 
 ## Preserve the experiment across machines and releases
 
