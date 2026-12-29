@@ -32,11 +32,13 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Target identity](IDENTITY.md) follows a designated person among distractors. In a controlled interruption the nearest-person rule issues 12 incorrect approach commands before returning to the right person. The final distance alone hides that error.
 
-## Toward v3.0
+## From a failed decision to a closed-loop benchmark
 
 [Policy memory](MEMORY.md) separates a decision from its execution. After a long occlusion, replaying a failed sequence under pursuit still times out. Allowing the policy to use the new observations changes its request at five seconds and leads to a verified arrival.
 
 [Failure mining](MINING.md) closes the loop between evaluation and training. Changing two labels restores arrivals on two reserved paths. The revised policy also searches less often when the person leaves. One of the two paths repeats an observation window from development, which motivates a stricter test of transfer.
+
+The [v3.0 benchmark](BENCHMARK.md) runs each policy in its own copy of the same scene. It connects the first decision difference to a new camera view and a verified physical outcome. Removing the entire session with a repeated input leaves one path with a gain across three seeds. The next experiment needs more independent sessions to measure how often that benefit transfers.
 
 ## Next research question
 

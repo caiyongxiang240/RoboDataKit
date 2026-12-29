@@ -24,6 +24,28 @@ The base package can validate a small recording, recompute the statistics of a c
 | Does memory improve recovery? | `python -m zipfile -e reference/memory-activities.zip lab28-data` followed by `robodatakit memory-study lab28-data --recording reference/memory-smolvla.json --output lab28` | [Compare two classifiers, a recovery rule and recorded SmolVLA proposals](../MEMORY.md) under matched steering and delay. |
 | Which failed decisions help at the next crossing? | Use the [three study commands](../MINING.md#reproduce-the-comparison). Run `python examples/mining_cluster.py lab29-cluster --workers 2` to exercise recovery separately. | [Review failed proposals](../MINING.md), measure search after departure, and verify that a replacement worker reuses published evidence. |
 
+## Compare two mobile policies
+
+The [scenario plan](benchmark.json) pairs the original and retrained [policies](benchmark_models.json) on 25 scenes. The default run uses training seed 29. Replay all 50 episodes and compare the scores with the [saved results](../reference/benchmark.json).
+
+```bash
+python -m pip install ".[benchmark]"
+robodatakit benchmark-run examples/benchmark.json --output lab30
+robodatakit benchmark-verify lab30 --replay --reference reference/benchmark.json
+```
+
+Open `lab30/report.html` and select `screen-1`. Under **First differences**, choose **Request**. At 4.00 seconds, the original policy starts searching while the retrained policy waits. Choose **Observation** to see how their views diverge one frame later. [Closed-loop policy evaluation](../BENCHMARK.md) follows that decision through the test results across all three training seeds.
+
+The [SmolVLA example](bench_smol.py) runs a local vision-language-action model on two development cases. See the [adapter setup](../BENCHMARK.md#run-a-vision-language-action-model) for the checkpoint and training data.
+
+The [local profiler](bench_profile.py) measures the time spent at each stage of a trial. The [distributed example](bench_cluster.py) compares serial and parallel results before and after replacing a Ray worker node. Both examples run on a single machine.
+
+```bash
+python examples/bench_profile.py examples/benchmark.json --output lab30-profile
+python -m pip install ".[benchmark,distributed,emulator]"
+python examples/bench_cluster.py examples/benchmark.json lab30-cluster --workers 2
+```
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.

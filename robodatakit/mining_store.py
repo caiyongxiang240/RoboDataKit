@@ -1,12 +1,14 @@
 """Schedule bounded Ray simulations and publish independently reusable traces and scores."""
 
 from contextlib import closing
+from dataclasses import dataclass
 from gzip import BadGzipFile
 from math import isfinite
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from typing import Callable
 import zlib
 
 from .batch_store import SHA, digest, fingerprint
@@ -28,9 +30,35 @@ def _seconds(value):
     return float(value)
 
 
+@dataclass(frozen=True)
+class Simulation:
+    """Bind a trusted engine to a receipt namespace and a scoring revision.
+
+    The driver supplies this binding separately from the job. Workers import the
+    engine lazily so that reading an index never requires a renderer.
+    """
+
+    namespace: str
+    revision: str
+    load: Callable
+
+    def score_key(self, key, recovery_s):
+        return digest(dict(trace=_key(key), revision=self.revision, recovery_s=_seconds(recovery_s)))
+
+
+def _engine():
+    from . import mining_scene
+
+    return mining_scene
+
+
+def _mining():
+    return Simulation("mining", SCORE_REVISION, _engine)
+
+
 def score_key(key, recovery_s):
     """Keep the scoring rule independent of the sensor and policy inputs."""
-    return digest(dict(trace=_key(key), revision=SCORE_REVISION, recovery_s=_seconds(recovery_s)))
+    return _mining().score_key(key, recovery_s)
 
 
 def _read(remote, path, key):
@@ -52,11 +80,11 @@ def _publish(remote, path, value, tag):
     remote.compare_and_set(path, dict(value=value, digest=digest(value)), tag)
 
 
-def _trace(remote, key, job=None):
+def _trace(remote, key, job=None, *, simulation=None):
     """Download and verify the media even on a score hit. Only a worker may repair a trace."""
-    from .mining_scene import simulate, unpack
-
-    path = f"mining/traces/{_key(key)}.json"
+    simulation = simulation or _mining()
+    engine = simulation.load()
+    path = f"{simulation.namespace}/traces/{_key(key)}.json"
     receipt, tag = _read(remote, path, key)
     with TemporaryDirectory() as tmp:
         local = Path(tmp) / "trace.gz"
@@ -64,7 +92,7 @@ def _trace(remote, key, job=None):
             try:
                 remote.download(receipt["artifact"], local)
                 raw = local.read_bytes()
-                unpack(raw, key)
+                engine.unpack(raw, key)
                 return raw, receipt["artifact"], True
             except (
                 FileNotFoundError,
@@ -80,7 +108,8 @@ def _trace(remote, key, job=None):
         if job is None:
             raise ValueError(f"missing or damaged simulation trace {key}")
 
-        raw = simulate(job)
+        raw = engine.simulate(job)
+        engine.unpack(raw, key)
         local = Path(tmp) / "replacement.gz"
         local.write_bytes(raw)
         artifact = fingerprint(local)
@@ -90,28 +119,27 @@ def _trace(remote, key, job=None):
         return raw, artifact, False
 
 
-def read_trace(store, key):
+def read_trace(store, key, *, simulation=None):
     """Fetch one verified compressed trajectory by simulation digest."""
     _key(key)
     remote = S3Store(store)
     with closing(remote.client):
-        return _trace(remote, key)[0]
+        return _trace(remote, key, simulation=simulation)[0]
 
 
-def _score(remote, key, raw, artifact, recovery_s):
-    from .mining_scene import score
-
-    identity = score_key(key, recovery_s)
-    path = f"mining/scores/{identity}.json"
+def _score(remote, key, raw, artifact, recovery_s, *, simulation=None):
+    simulation = simulation or _mining()
+    identity = simulation.score_key(key, recovery_s)
+    path = f"{simulation.namespace}/scores/{identity}.json"
     cached, tag = _read(remote, path, identity)
     if cached and cached.get("artifact") == artifact and isinstance(cached.get("score"), dict):
         return cached["score"], True
-    result = score(raw, recovery_s=recovery_s)
+    result = simulation.load().score(raw, recovery_s=recovery_s)
     _publish(remote, path, dict(key=identity, artifact=artifact, score=result), tag)
     return result, False
 
 
-def _worker(index, items, *, store, recovery_s, retries):
+def _worker(index, items, *, store, recovery_s, retries, simulation):
     import ray
     import resource
 
@@ -120,9 +148,9 @@ def _worker(index, items, *, store, recovery_s, retries):
     key = digest(job)
     remote = S3Store(store, attempts=retries + 1)
     with closing(remote.client):
-        raw, artifact, reused = _trace(remote, key, job)
-        result, hit = _score(remote, key, raw, artifact, recovery_s)
-    row = dict(key=key, score_key=score_key(key, recovery_s), score=result)
+        raw, artifact, reused = _trace(remote, key, job, simulation=simulation)
+        result, hit = _score(remote, key, raw, artifact, recovery_s, simulation=simulation)
+    row = dict(key=key, score_key=simulation.score_key(key, recovery_s), score=result)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return [
         dict(
@@ -137,7 +165,7 @@ def _worker(index, items, *, store, recovery_s, retries):
     ]
 
 
-def _ordered(completed, keys, recovery_s):
+def _ordered(completed, keys, recovery_s, simulation):
     """Reject missing, substituted or repeated results before publishing the index."""
     ordered = sorted(completed, key=lambda x: x["index"])
     if len(keys) != len(ordered):
@@ -147,7 +175,7 @@ def _ordered(completed, keys, recovery_s):
         if (
             result["index"] != i
             or row["key"] != key
-            or row["score_key"] != score_key(key, recovery_s)
+            or row["score_key"] != simulation.score_key(key, recovery_s)
             or not isinstance(row["score"], dict)
         ):
             raise ValueError("simulation results do not match the submitted jobs")
@@ -164,6 +192,7 @@ def run_jobs(
     recovery_s=3.0,
     hourly_usd=None,
     progress_timeout=180,
+    simulation=None,
 ):
     """Return ordered scores and timing for one complete simulation index.
 
@@ -180,6 +209,7 @@ def run_jobs(
         type(hourly_usd) not in (int, float) or not isfinite(hourly_usd) or hourly_usd < 0
     ):
         raise ValueError("supply a finite nonnegative hourly cost for the entire cluster")
+    simulation = simulation or _mining()
     recovery_s = _seconds(recovery_s)
     timeout = _seconds(progress_timeout)
     jobs = list(jobs)
@@ -195,12 +225,12 @@ def run_jobs(
         task = ray.remote(
             num_cpus=1, scheduling_strategy="SPREAD", max_retries=retries, retry_exceptions=False
         )(_worker)
-        params = dict(store=remote.uri, recovery_s=recovery_s, retries=retries)
+        params = dict(store=remote.uri, recovery_s=recovery_s, retries=retries, simulation=simulation)
         completed = list(_schedule(ray, task, jobs, params, 1, workers, timeout))
-        rows = _ordered(completed, keys, recovery_s)
-        index = dict(revision=SCORE_REVISION, recovery_s=recovery_s, rows=rows)
+        rows = _ordered(completed, keys, recovery_s, simulation)
+        index = dict(revision=simulation.revision, recovery_s=recovery_s, rows=rows)
         manifest = digest(index)
-        remote.put_once(f"mining/indexes/{manifest}.json", index)
+        remote.put_once(f"{simulation.namespace}/indexes/{manifest}.json", index)
     elapsed = perf_counter() - start
     metrics = dict(
         jobs=len(rows),

@@ -7,6 +7,7 @@
   <a href="GUIDE.md">Guide</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="examples/README.md">Examples</a> ·
+  <a href="BENCHMARK.md">Mobile benchmark</a> ·
   <a href="#experimental-results">Results</a>
 </p>
 
@@ -64,7 +65,7 @@ source .venv/bin/activate
 python -m pip install .
 ```
 
-The base package uses NumPy and PyArrow. The three examples below run on a CPU. The [examples guide](examples/README.md) lists optional dependencies for video, training, and deployment. The [command reference](docs/README.md) describes each input and output.
+The base package uses NumPy and PyArrow. The examples below run on a CPU. The [examples guide](examples/README.md) lists optional dependencies for video, training, and deployment. The [command reference](docs/README.md) describes each input and output.
 
 ## Getting started
 
@@ -96,6 +97,18 @@ robodatakit scenario-eval examples/scenario_plan.json --output lab22-rules
 ```
 
 Open `lab22-rules/scene-01.html` and select **Next loss**. The fixed controller loses the track at 5.80 seconds. Select **Next recovery** to see it reacquire the person at 8.87 seconds. The pursuit controller turns as the person moves and maintains the track throughout the scene.
+
+### Trace a policy change through a closed loop
+
+Compare two trained policies in 25 scenes. Each robot sees the consequences of its own actions. The [mobile benchmark](BENCHMARK.md) includes both policies and runs on a CPU.
+
+```bash
+python -m pip install '.[benchmark]'
+robodatakit benchmark-run examples/benchmark.json --output lab30
+robodatakit benchmark-verify lab30 --replay --reference reference/benchmark.json
+```
+
+Open `lab30/report.html` at the first disagreement. Both policies see the same distractor at four seconds. One turns and the other waits. Step forward one frame to see how that decision changes the next observation.
 
 ## Experimental results
 
@@ -137,6 +150,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Target identity](IDENTITY.md) | Matching appearance restored the original track in 5 of 15 gaps on street footage, compared with 4 for motion alone. Across 144 simulated approaches, the nearest-person rule stopped at the wrong person in 32 of its 48 runs. |
 | [Policy memory](MEMORY.md) | Three classifiers with two seconds of history matched all 509 validation labels. With fixed steering, each timed out after a long occlusion. With pursuit, all three reached the intended person. |
 | [Failure mining](MINING.md) | Two corrections from simulated interventions raised verified arrivals from 48/54 to 54/54 on reserved paths. When the person left permanently, searches fell from 18/18 to 6/18. The gains came from two paths, one with a repeated observation window. |
+| [Closed-loop policy evaluation](BENCHMARK.md) | Across seven reserved sessions with changes in visibility, identity and delay, verified arrivals rose from 15/36 to 21/36. Excluding the session with a repeated input gives 15/30 and 18/30. Both policies spent 222 control ticks approaching the wrong person. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

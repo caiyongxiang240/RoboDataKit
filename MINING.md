@@ -227,4 +227,6 @@ The estimate multiplies elapsed seconds by the assumed price of the entire clust
 
 The test reveals where the next data collection would be most useful. Include temporary occlusions and permanent departures that look alike up to the decision. Measure when a new observation distinguishes the two cases. A policy that can use that evidence may learn when to stop waiting.
 
+Does the correction still help when the controller changes or a command arrives late? [Closed-loop policy evaluation](BENCHMARK.md) puts both checkpoints through the same changes. Start with the crossing at four seconds, then compare the decisions on a path where the tracker selects the wrong person.
+
 [Policy memory](MEMORY.md) · [Distributed processing](DISTRIBUTED.md) · [Guide](GUIDE.md) · [Commands](docs/README.md)

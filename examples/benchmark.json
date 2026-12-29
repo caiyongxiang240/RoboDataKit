@@ -1,0 +1,378 @@
+{
+  "format": "robodatakit.benchmark/1",
+  "name": "Mobile approach",
+  "seeds": [
+    29
+  ],
+  "recovery_s": 3.0,
+  "policies": {
+    "file": "benchmark_models.json",
+    "sha256": "16288ab212fe26b8e2ad2d1a1ff04ad672d0bd3b09dadb39bfd1043f28caa683"
+  },
+  "cases": [
+    {
+      "id": "screen-1",
+      "split": "development",
+      "session": "cross-1",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.45,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "screen-2",
+      "split": "development",
+      "session": "cross-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.18,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "side-step",
+      "split": "development",
+      "session": "side-a",
+      "controller": "fixed",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_side",
+          "distance": 3.2,
+          "duration": 15,
+          "lateral": 0.7
+        }
+      }
+    },
+    {
+      "id": "side-mask",
+      "split": "development",
+      "session": "side-a",
+      "controller": "fixed",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_side",
+          "distance": 3.2,
+          "duration": 15,
+          "lateral": 0.7,
+          "outages": [
+            [
+              5.33,
+              5.53,
+              "both"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "extended-1",
+      "split": "validation",
+      "session": "select-1",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.29,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-1",
+      "split": "validation",
+      "session": "select-1",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.29,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "extended-2",
+      "split": "validation",
+      "session": "select-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.4,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-2",
+      "split": "validation",
+      "session": "select-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.4,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "distractor",
+      "split": "validation",
+      "session": "select-3",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "brief",
+        "distance": 3.58,
+        "side": 1,
+        "uniform": false
+      },
+      "sensor": {
+        "selector": "nearest"
+      }
+    },
+    {
+      "id": "extended-test-1",
+      "split": "test",
+      "session": "person-1",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.27,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-test-1",
+      "split": "test",
+      "session": "person-1",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.27,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "extended-test-2",
+      "split": "test",
+      "session": "person-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.38,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-test-2",
+      "split": "test",
+      "session": "person-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.38,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "extended-test-3",
+      "split": "test",
+      "session": "person-3",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.49,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-test-3",
+      "split": "test",
+      "session": "person-3",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.49,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "extended-test-4",
+      "split": "test",
+      "session": "person-4",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.67,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "departure-test-4",
+      "split": "test",
+      "session": "person-4",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "departure",
+        "distance": 3.67,
+        "side": -1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "pursuit-test",
+      "split": "test",
+      "session": "person-1",
+      "controller": "pursuit",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.27,
+        "side": 1,
+        "uniform": false
+      }
+    },
+    {
+      "id": "delayed-test",
+      "split": "test",
+      "session": "person-2",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.38,
+        "side": -1,
+        "uniform": false
+      },
+      "timing": {
+        "inference_ms": 300,
+        "command_ms": 100
+      }
+    },
+    {
+      "id": "uniform-test",
+      "split": "test",
+      "session": "person-3",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "extended",
+        "distance": 3.49,
+        "side": 1,
+        "uniform": true
+      }
+    },
+    {
+      "id": "nearest-test",
+      "split": "test",
+      "session": "person-4",
+      "controller": "fixed",
+      "world": {
+        "kind": "crossing",
+        "schedule": "brief",
+        "distance": 3.67,
+        "side": -1,
+        "uniform": false
+      },
+      "sensor": {
+        "selector": "nearest"
+      }
+    },
+    {
+      "id": "walking-test",
+      "split": "test",
+      "session": "walking",
+      "controller": "fixed",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_close",
+          "distance": 3.05,
+          "duration": 15
+        }
+      }
+    },
+    {
+      "id": "depth-test",
+      "split": "test",
+      "session": "walking",
+      "controller": "fixed",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_close",
+          "distance": 3.05,
+          "duration": 15
+        }
+      },
+      "sensor": {
+        "depth_bias_m": 0.12
+      },
+      "timing": {
+        "depth_hz": 5,
+        "rgb_delay_ms": 60,
+        "inference_ms": 120
+      }
+    },
+    {
+      "id": "lateral-test",
+      "split": "test",
+      "session": "lateral",
+      "controller": "pursuit",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_side",
+          "distance": 3.1,
+          "duration": 15,
+          "lateral": -1.4
+        }
+      }
+    },
+    {
+      "id": "delay-test",
+      "split": "test",
+      "session": "stationary",
+      "controller": "fixed",
+      "world": {
+        "kind": "single",
+        "scene": {
+          "case": "approach_center",
+          "distance": 3.55,
+          "duration": 15
+        }
+      },
+      "timing": {
+        "inference_ms": 1100,
+        "command_ms": 20,
+        "deadline_ms": 1000
+      }
+    }
+  ]
+}

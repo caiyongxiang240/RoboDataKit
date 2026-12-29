@@ -42,6 +42,10 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [SmolVLA proposals](memory-smolvla.json) | [Reconstruct 60 runs](../MEMORY.md) from the local adapter's decisions, call times and observation digests. Each replay checks its inputs and outcome. |
 | [Failure mining](mining-study.json) | [Reproduce the 456 episodes](../MINING.md) from the mobile snapshot. Simulated interventions supply the two labels. The summary includes each seed, sampling counts and paired path differences. |
 | [Simulation scheduling](mining-cluster.json) | [Run the storage benchmark](../MINING.md#measure-the-cost-of-recovery) on 1,008 development jobs. The recorded timings describe one local Ray node and an emulated object store. |
+| [Mobile benchmark](benchmark.json) and [all seeds](benchmark-full.json) | [Replay the paired policies](../BENCHMARK.md) for 50 or 150 episodes. Both scorecards preserve per-case outcomes and separate arrivals from searches after departure. |
+| [SmolVLA development trials](bench-smolvla.json) | [Run the local adapter](../BENCHMARK.md#run-a-vision-language-action-model) on a crossing and a lateral approach. The record includes the model and corpus digests, proposed activities and observation hashes. |
+| [Mobile simulation profile](bench-profile.json) | [Measure the simulation stages](../BENCHMARK.md#measure-the-cost-of-a-decision) on two paths and repeat one with recorded body motion. The file records the motion digest and timing samples. |
+| [Distributed evaluation](bench-cluster.json) | [Replace a worker node](../BENCHMARK.md#distribute-the-same-experiment) on a local Ray cluster and compare 150 traces with serial execution. The storage endpoint runs on the same computer. |
 
 ## Processing and deployment
 

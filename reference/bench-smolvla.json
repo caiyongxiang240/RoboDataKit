@@ -1,0 +1,187 @@
+{
+  "format": "robodatakit.benchmark.smolvla/1",
+  "manifest": "39d9f40f4bc36dffb844b4b0557ee158c77e1deffb6143ee08315f31d2a840b1",
+  "simulator": "cfabd48c404ae6eab0714a72d0943ad811d587ac785f2828d541adef617f4cec",
+  "policy": {
+    "backend": "smolvla",
+    "seed": 17,
+    "steps": 8,
+    "trainable": 185664,
+    "total": 450231840,
+    "base": "a3bfc34a7fabde5e916525166d205cb21959e457f604034cafe23401a1cebdb2",
+    "corpus": "843c84528f6e5a5d54aaa0f252c6b12ee1c3151a0943846c6bc5a9c312e150ab",
+    "version": "ee62f2c2c23205f4547187cf5517f946fd17821cf62b83fcfb73221c44a1d593",
+    "rank": 4,
+    "alpha": 4.0,
+    "batch_size": 1,
+    "lr": 0.0002,
+    "train_windows": 1020,
+    "mode": "history",
+    "device": "mps",
+    "no_track_s": 2.066666666666667
+  },
+  "trials": [
+    {
+      "case": "screen-1",
+      "key": "c2a4a4c2e1ae7d5f45e13a8b17998ec68df6d8503bc0dd342988ffdb0264e155",
+      "proposals": [
+        [
+          0,
+          "approach"
+        ],
+        [
+          15,
+          "wander"
+        ],
+        [
+          30,
+          "wander"
+        ],
+        [
+          45,
+          "approach"
+        ],
+        [
+          60,
+          "wander"
+        ],
+        [
+          75,
+          "wander"
+        ],
+        [
+          90,
+          "approach"
+        ],
+        [
+          105,
+          "approach"
+        ],
+        [
+          120,
+          "approach"
+        ],
+        [
+          135,
+          "wander"
+        ],
+        [
+          150,
+          "wander"
+        ],
+        [
+          165,
+          "wander"
+        ],
+        [
+          180,
+          "approach"
+        ],
+        [
+          195,
+          "wander"
+        ],
+        [
+          210,
+          "wander"
+        ]
+      ],
+      "inputs": "07c9ece67e26d4a76ec85694c3ede2f329daee5e8b4b1daec7e40eb11fe82888",
+      "score": {
+        "outcome": "timeout",
+        "departure": false,
+        "frames": 225,
+        "wrong_commands": 0,
+        "failed": true,
+        "losses": 1,
+        "recovered": 0,
+        "first_loss": 30,
+        "first_search": 30,
+        "switches": 0,
+        "expired": 0,
+        "busy": 0
+      }
+    },
+    {
+      "case": "side-step",
+      "key": "585f6245d81c12086de3c9cf73552cce1fe3bbc52871a0f00b39f05322d2a806",
+      "proposals": [
+        [
+          0,
+          "approach"
+        ],
+        [
+          15,
+          "approach"
+        ],
+        [
+          30,
+          "wander"
+        ],
+        [
+          45,
+          "approach"
+        ],
+        [
+          60,
+          "approach"
+        ],
+        [
+          75,
+          "wander"
+        ],
+        [
+          90,
+          "approach"
+        ],
+        [
+          105,
+          "wander"
+        ],
+        [
+          120,
+          "wander"
+        ],
+        [
+          135,
+          "wander"
+        ],
+        [
+          150,
+          "wander"
+        ],
+        [
+          165,
+          "approach"
+        ],
+        [
+          180,
+          "approach"
+        ],
+        [
+          195,
+          "wander"
+        ],
+        [
+          210,
+          "wander"
+        ]
+      ],
+      "inputs": "d8d94791b5c7ad45ea07a9ace3944f6fe3d4aa014af60fd72d397d3e0ebe600a",
+      "score": {
+        "outcome": "timeout",
+        "departure": false,
+        "frames": 225,
+        "wrong_commands": 0,
+        "failed": true,
+        "losses": 1,
+        "recovered": 0,
+        "first_loss": 134,
+        "first_search": 135,
+        "switches": 0,
+        "expired": 0,
+        "busy": 0
+      }
+    }
+  ]
+}

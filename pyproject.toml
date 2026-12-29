@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "2.9.0"
+version = "3.0.0"
 description = "Prepare robot demonstrations, train policies and evaluate their behavior in simulation"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["pyarrow>=16", "numpy>=1.23"]
 
 [project.optional-dependencies]
+benchmark = ["Pillow>=10.1"]
 vla = ["torch>=2.6,<3", "Pillow>=10.1"]
 openvla = ["torch==2.8.0", "torchvision==0.23.0", "transformers==4.40.1", "tokenizers==0.19.1", "timm==0.9.16", "sentencepiece>=0.2", "accelerate>=0.30,<2", "Pillow>=10.1"]
 smolvla = ["lerobot[smolvla]==0.7.1", "torch==2.13.0", "torchvision==0.28.0", "transformers==5.22.2"]
@@ -42,7 +43,7 @@ robodatakit = "robodatakit.cli:main"
 packages = ["robodatakit"]
 
 [tool.setuptools.package-data]
-robodatakit = ["mining.html", "memory.html", "identity.html", "perception.html", "latency.html", "failure.html", "scenario.html", "experiments.html", "study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
+robodatakit = ["bench.html", "mining.html", "memory.html", "identity.html", "perception.html", "latency.html", "failure.html", "scenario.html", "experiments.html", "study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
 
 
 [tool.ruff]

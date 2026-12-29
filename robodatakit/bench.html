@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Closed-loop benchmark · RoboDataKit</title>
+<style>
+:root{
+  --ink:#102e3c;--muted:#4d6574;--line:#d7e2e6;--teal:#006e63;
+  --baseline:#4156a8;--candidate:#007564;--target:#a34316;
+  --approach:#138674;--wait:#7464b9;--wander:#c36127;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1190px,94%);margin:auto}
+header>div{padding:11px 0}
+.row,.group,.brand,.key,.stat,.keys,button{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row,.stat{justify-content:space-between}
+.brand{font-size:19px;letter-spacing:-.6px;font-weight:740}
+.brand svg,.overline{color:var(--teal)}
+.overline{font-size:11px;text-transform:uppercase;font-weight:710;letter-spacing:1.35px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(25px,2.45vw,32px);letter-spacing:-.9px;line-height:1.2}
+h2{font-size:18px;letter-spacing:-.35px}
+h3{font-size:15px;letter-spacing:-.2px;line-height:1.3}
+p,footer,.sub,.keys,.stat{color:var(--muted);font-size:12px}
+.heading{margin:16px 0 12px}
+.heading p{font-size:14px;font-weight:550}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:13px}
+footer{margin:0 0 20px}
+button,select,input{font:inherit;color:var(--ink);max-width:100%;accent-color:var(--teal)}
+button,select{background:#fff;font-size:13px;padding:6px 10px;min-height:34px;border:1px solid #c6d6dc;border-radius:7px;font-weight:550}
+button,select,input[type=range]{cursor:pointer}
+select{text-overflow:ellipsis}
+button{justify-content:center;gap:6px}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{color:#748791;border-color:#e0e7ed;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f5a74b;outline-offset:2px}
+#play:enabled{background:var(--teal);color:white;border-color:transparent}
+#play:hover:enabled{background:#035d55}
+#play{min-width:76px}
+.baseline{--arm:var(--baseline)}
+.candidate{--arm:var(--candidate)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--arm);flex:none}
+.name{display:flex;gap:7px;align-items:center;font-weight:670}
+#aggregate{font-size:13px}
+table{border-collapse:collapse;margin:5px 0 8px;width:100%}
+th,td{text-align:right;border-bottom:1px solid #e2e9ec;padding:6px;font-size:13px;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:550}
+td:first-child,th:first-child{text-align:left;padding-left:0;white-space:normal}
+td:last-child,th:last-child{padding-right:0}
+.rate{display:inline-block;vertical-align:middle;width:76px;height:7px;border-radius:4px;background:#e7eef1;overflow:hidden;margin-right:8px}
+.rate i{display:block;height:100%;background:var(--arm)}
+.rate+b{display:inline-block;min-width:54px}
+#filters{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+#filters nav{display:flex;align-items:center;gap:5px}
+#pair{flex:1}
+.conditions{margin:11px 0}
+.conditions p{font-size:13px}
+.triptych{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:15px}
+.aperture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.98fr);align-items:center;gap:13px}
+.frame{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;background:#e8eef2}
+.frame img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.frame figcaption{position:absolute;inset:0;display:grid;place-content:center;background:#0e263bc9;color:white;text-align:center;font-weight:600;font-size:12px;padding:4px}
+.tag{padding:3px 8px;background:#e1f4ed;border-radius:5px;font-size:12px;font-weight:630;color:#006356}
+.tag.fail{background:#ffede0;color:#99380f}
+.subhead{min-height:27px;margin-bottom:6px}
+.stat{padding:2px 0;gap:2px 4px}
+.stat:not(:last-of-type){border-bottom:1px solid #e9eef0}
+.stat b{font-size:13px;font-weight:630;color:var(--ink)}
+.stat b.alert{color:#9a3b16}
+.stat b.match{color:var(--teal)}
+#map{width:100%;height:100%;position:absolute;inset:0}
+.field{display:grid;grid-template-rows:auto 1fr}
+.field figure{position:relative;min-height:156px;background:#f3f7f9;border-radius:7px;overflow:hidden}
+.keys{gap:6px 13px}
+.key{gap:5px;flex-wrap:nowrap}
+.key i{display:inline-block;width:11px;height:10px;background:var(--color);border-radius:2px}
+.key i.missing,.lost{background:repeating-linear-gradient(-45deg,#ac4718,#ac4718 3px,#ffddbc 3px,#ffddbc 5px)}
+.timebar{margin:13px 0 7px}
+.plot{position:relative;isolation:isolate;cursor:pointer;background:#f2f5f7;height:20px;border-radius:3px}
+.segment,.lost,.grid,.pin{position:absolute;top:0}
+.segment{height:13px}
+.lost{bottom:0;top:auto;height:5px}
+.grid{height:100%;width:1px;background:#ffffff8c}
+.pin{height:calc(100% + 4px);top:-2px;width:2px;left:var(--x);transform:translateX(-50%);background:var(--ink);box-shadow:0 0 0 1px #ffffffc9;pointer-events:none}
+.track{display:grid;grid-template-columns:85px minmax(0,1fr);align-items:center;gap:12px;margin:4px 0;font-size:12px}
+.track label{font-weight:590;color:var(--muted)}
+#scrub{display:block;width:calc(100% + 15px);max-width:none;height:16px;margin:0 -7.5px}
+#ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#time{font-weight:660}
+.controls{margin-top:8px}
+.controls .group{gap:5px}
+#loss,#recovery{color:var(--teal)}
+#loss:disabled,#recovery:disabled{color:#748791}
+.evidence{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+#changes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#changes button{font-size:12px;min-height:29px;padding:4px 8px}
+#changes button[aria-current=true]{background:#e3f4f0;color:var(--teal);border-color:#9bcfc5}
+#changes button b{font-weight:700}
+#trials{display:flex;gap:6px;flex-wrap:wrap}
+#trials span{padding:4px 8px;border-radius:5px;background:#eef3f6;color:#425b6a;font-size:12px}
+#trials span.good{background:#e2f5ee;color:var(--teal)}
+#explain{margin-top:10px;font-size:13px}
+#trials:not(:empty){margin-top:6px}
+@media(max-width:1160px){
+.aperture{gap:10px;grid-template-columns:minmax(0,1fr) 138px}
+.triptych{gap:12px;grid-template-columns:1fr 1fr 1.03fr}
+.rate{display:none}
+section{padding:13px}
+}
+@media(max-width:990px){
+table{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:repeat(9,auto);grid-auto-flow:column}
+thead,tbody,tr{display:contents}
+th,td{display:flex;align-items:center;justify-content:flex-start;text-align:left;white-space:normal;padding:4px 2px}
+th:first-child,td:first-child{padding:5px 2px}
+article .subhead{display:grid;justify-items:start;align-content:start;gap:4px}
+.triptych{grid-template-columns:1fr 1fr 1.25fr;gap:16px}
+.aperture{display:block}
+.frame{width:min(100%,180px);margin:0 auto 7px}
+.stat{padding:2px 0}
+}
+@media(max-width:810px){
+.overline{display:none}
+#filters{grid-template-columns:1fr 1fr}
+#filters nav{grid-column:1/-1}
+.triptych{grid-template-columns:1fr 1fr;gap:10px 18px}
+.aperture{display:grid;grid-template-columns:minmax(0,1fr) 137px}
+.frame{margin:0}
+.field{grid-column:1/-1}
+.field figure{min-height:165px}
+
+}
+@media(max-width:660px){
+.aperture{display:block}
+.frame{margin:0 auto 7px}
+.triptych{gap:10px 14px}
+button,select{padding-inline:7px}
+.track{grid-template-columns:84px minmax(0,1fr);gap:6px}
+#frame{font-size:12px}
+.keys{gap:5px 8px}
+}
+@media(max-width:470px){
+main,header>div{width:95%}
+h3{font-size:14px}
+section{padding:11px}
+th,td{font-size:11px}
+.name{gap:4px}
+.subhead{display:grid;justify-items:start;align-content:start;gap:4px}
+.field .subhead{display:flex;align-items:center;justify-content:space-between}
+.triptych{gap:10px}
+#play{min-width:66px}
+#prev,#next{padding-inline:5px}
+.stat,.stat b,.tag{font-size:11px}
+#ticks{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<span class="overline">Closed-loop benchmark · v3.0</span>
+</div></header>
+<main>
+<div class="row heading"><h1 id="title"></h1><p id="overview"></p></div>
+<section aria-labelledby="resultTitle" id="evaluation">
+<div class="row"><h2 id="resultTitle">Test results</h2><p id="aggregate"></p></div>
+<table aria-labelledby="resultTitle">
+<thead><tr><th>Policy</th><th>Arrivals</th><th>Recoveries</th><th>Wrong commands</th><th>Wrong person</th><th>False stops</th><th>Timeouts</th><th>Searches after departure</th><th>Stops after departure</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<p id="caption"></p>
+</section>
+<section aria-label="Synchronized replay" id="workspace">
+<div id="filters">
+<select id="split" aria-label="Partition"></select>
+<select id="filter" aria-label="Pair outcome"></select>
+<nav aria-label="Choose a matched pair">
+<button id="prevPair" aria-label="Previous pair" title="Previous pair">←</button>
+<select id="pair" aria-label="Matched pair"></select>
+<button id="nextPair" aria-label="Next pair" title="Next pair">→</button>
+</nav>
+</div>
+<div class="row conditions"><h2 id="scene"></h2><p id="settings"></p></div>
+<div class="triptych">
+<template id="camera">
+<article>
+<div class="row subhead"><h3 class="name"><i class="dot"></i><span></span></h3><span class="tag"></span></div>
+<div class="aperture">
+<figure class="frame"><img width="48" height="48"><figcaption hidden></figcaption></figure>
+<div>
+<div class="stat">Request<b></b></div>
+<div class="stat">Activity<b></b></div>
+<div class="stat">Detection<b></b></div>
+<div class="stat">Depth<b></b></div>
+<div class="stat">Track<b></b></div>
+<div class="stat">True gap<b></b></div>
+<div class="stat">Estimate<b></b></div>
+<div class="stat">Action age<b></b></div>
+</div>
+</div>
+</article>
+</template>
+<div class="field" id="field">
+<div class="row subhead"><h3>World paths</h3><div class="keys"><span class="key"><i style="--color:var(--target)"></i>Target</span><span id="scale"></span></div></div>
+<figure><canvas id="map" aria-label="Top view of both robot paths and the intended person. Dotted lines indicate the remaining path."></canvas></figure>
+</div>
+</div>
+<div class="row timebar">
+<h3>Applied activities</h3>
+<div class="keys" aria-label="Activity legend">
+<span class="key"><i style="--color:var(--approach)"></i>Approach</span>
+<span class="key"><i style="--color:var(--wait)"></i>Wait</span>
+<span class="key"><i style="--color:var(--wander)"></i>Wander</span>
+<span class="key"><i class="missing"></i>No target match</span>
+</div>
+</div>
+<div id="timeline"></div>
+<div class="track">
+<label for="scrub" id="frame"></label>
+<div><input type="range" min="0" step="1" value="0" id="scrub" aria-label="Playback frame"><div id="ticks"></div></div>
+</div>
+<div class="row controls">
+<div class="group">
+<button id="play">Play</button>
+<button id="prev" aria-label="Previous frame" title="Previous frame"><svg width="14" height="14" fill="currentColor" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1H4V13H2ZM12 1L5 7 12 13Z"/></svg></button>
+<button id="next" aria-label="Next frame" title="Next frame"><svg width="14" height="14" fill="currentColor" viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1H12V13H10ZM2 1L9 7 2 13Z"/></svg></button>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<output id="time" for="scrub"></output>
+</div>
+<div class="group"><button id="loss">Next loss</button><button id="recovery">Next recovery</button></div>
+</div>
+<div class="evidence">
+<div id="changes"><h3>First differences</h3></div>
+<p id="explain"></p>
+<div id="trials"></div>
+</div>
+</section>
+<footer>Both cameras follow the same clock. Dotted paths show future motion. Shaded camera views mark completed runs.</footer>
+</main>
+<script type="application/json" id="data">___BENCH_JSON___</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el("data").textContent);
+const arms=["baseline","candidate"];
+const multipleSeeds=new Set(data.pairs.map(p=>p.seed)).size>1;
+const split=el("split"),filter=el("filter"),menu=el("pair"),scrub=el("scrub");
+const current=()=>data.pairs[Number(menu.value)];
+const time=i=>(i/data.hz).toFixed(2)+" s";
+const meters=n=>Number.isFinite(n)?n.toFixed(2)+" m":"—";
+const pct=x=>100*x+"%";
+const title=s=>s?s[0].toUpperCase()+s.slice(1).replaceAll("_"," "):"—";
+const describe=(n,label)=>n+" "+label+(n===1?"":"s");
+function add(parent,tag,cls="",text=""){
+  const child=document.createElement(tag);
+  child.className=cls;
+  child.textContent=text;
+  parent.append(child);
+  return child;
+}
+function category(pair){
+  const a=pair.baseline.score.failed,b=pair.candidate.score.failed;
+  return a?(b?"Both failed":"Candidate gain"):(b?"Candidate regression":"Both passed");
+}
+function outcome(s){
+  if(s.departure&&s.outcome==="timeout")return "No stop";
+  return s.outcome==="verified"?"Verified arrival":title(s.outcome);
+}
+function summary(){
+  el("title").textContent=data.name;
+  el("overview").textContent=describe(data.pairs.length,"matched pair")+" · "+data.hz+" Hz";
+  const test=data.pairs.filter(p=>p.split==="test");
+  if(!test.length){el("evaluation").hidden=true;return;}
+  const gains=test.filter(p=>category(p)==="Candidate gain").length;
+  const losses=test.filter(p=>category(p)==="Candidate regression").length;
+  el("aggregate").textContent=describe(test.length,"pair")+" · "+describe(gains,"gain")+" · "+
+    describe(losses,"regression")+" · "+describe(test.length-gains-losses,"tie");
+  const rate=(a,b)=>b?a+" / "+b:"—";
+  for(const arm of arms){
+    const rows=test.map(p=>p[arm].score);
+    const arrivals=rows.filter(s=>!s.departure),departures=rows.filter(s=>s.departure);
+    const count=o=>arrivals.filter(s=>s.outcome===o).length;
+    const total=(list,key)=>list.reduce((n,s)=>n+s[key],0);
+    const row=add(el("results"),"tr",arm);
+    const name=add(add(row,"td"),"div","name");
+    add(name,"i","dot");
+    add(name,"span","",data[arm]);
+    const status=add(row,"td");
+    if(arrivals.length)add(add(status,"span","rate"),"i").style.width=pct(count("verified")/arrivals.length);
+    add(status,"b","",rate(count("verified"),arrivals.length));
+    const searches=departures.filter(s=>s.first_search!=null).length;
+    const stops=departures.filter(s=>s.outcome!=="timeout").length;
+    for(const text of [
+      rate(total(arrivals,"recovered"),total(arrivals,"losses")),total(rows,"wrong_commands"),
+      count("wrong_person"),count("false_stop"),count("timeout"),
+      rate(searches,departures.length),rate(stops,departures.length)
+    ])add(row,"td","",text);
+  }
+  el("caption").textContent="Recoveries count correct returns within "+data.recovery_s+" s per loss. "+
+    "Wrong commands count approaches to the distractor across all trials. Departure trials measure searches without a track and stops separately.";
+  if(data.overlap?.excluded_sessions.length){
+    const audit=data.overlap;
+    let note="A failed baseline search repeats a development window in "+audit.excluded_sessions.join(", ")+".";
+    if(audit.remaining){
+      const rest=arms.map(a=>rate(audit.remaining[a].verified,audit.remaining[a].trials));
+      note+=" Excluding the matching sessions gives "+rest.join(" versus ")+" arrivals in table order.";
+    }
+    add(el("caption"),"span",""," "+note);
+  }
+}
+const widgets={};
+for(const arm of arms){
+  const article=el("camera").content.firstElementChild.cloneNode(true);
+  article.className=arm;
+  article.querySelector("h3 span").textContent=data[arm];
+  el("field").before(article);
+  const track=add(el("timeline"),"div","track "+arm);
+  const key=add(track,"span","name");
+  add(key,"i","dot");
+  add(key,"span","",title(arm));
+  const plot=add(track,"div","plot");
+  plot.onclick=event=>{
+    const box=plot.getBoundingClientRect();
+    seek(Math.floor((event.clientX-box.left)*(Number(scrub.max)+1)/box.width));
+  };
+  const image=article.querySelector("img");
+  image.alt=title(arm)+" policy input";
+  widgets[arm]={image,plot,tag:article.querySelector(".tag"),cover:article.querySelector("figcaption"),stats:article.querySelectorAll(".stat b")};
+}
+function segments(plot,frames,field){
+  const n=Number(scrub.max)+1;
+  let start=0;
+  for(let i=1;i<=frames.length;i++){
+    const value=frames[start][field];
+    if(i<frames.length&&frames[i][field]===value)continue;
+    if(field==="action"||!value){
+      const bar=add(plot,"div",field==="action"?"segment":"lost");
+      bar.style.left=pct(start/n);
+      bar.style.width=pct((i-start)/n);
+      if(field==="action")bar.style.background="var(--"+value+")";
+      bar.title=(field==="action"?title(value):"Target unconfirmed")+" · "+time(start)+" – "+time(i-1);
+    }
+    start=i;
+  }
+}
+let events;
+function timeline(pair){
+  events={loss:new Set(),recovery:new Set()};
+  for(const arm of arms){
+    const {frames,score}=pair[arm],{tag,plot}=widgets[arm];
+    tag.textContent=outcome(score);
+    tag.classList.toggle("fail",score.failed);
+    if(score.wrong_commands&&score.outcome!=="wrong_person")tag.textContent+=" · "+describe(score.wrong_commands,"wrong command");
+    tag.title=describe(score.wrong_commands,"wrong command");
+    plot.replaceChildren();
+    segments(plot,frames,"action");
+    segments(plot,frames,"correct");
+    for(let j=1;j<4;j++)add(plot,"i","grid").style.left=pct(j/4);
+    add(plot,"i","pin");
+    let lost=false;
+    for(let i=1;i<frames.length;i++){
+      if(frames[i-1].correct&&!frames[i].correct){events.loss.add(i);lost=true;}
+      if(lost&&frames[i].correct){events.recovery.add(i);lost=false;}
+    }
+  }
+  for(const event of ["loss","recovery"]){
+    const indices=Array.from(events[event]).sort((a,b)=>a-b);
+    el(event).disabled=!indices.length;
+    el(event).onclick=()=>seek(indices.find(i=>i>Number(scrub.value))??indices[0]);
+  }
+  el("ticks").replaceChildren();
+  const n=Number(scrub.max);
+  for(const f of (n?[0,.25,.5,.75,1]:[0]))add(el("ticks"),"span","",(n*f/data.hz).toFixed(1)+" s");
+}
+function evidence(pair){
+  const changes=el("changes"),trials=el("trials");
+  changes.replaceChildren(changes.firstElementChild);
+  trials.replaceChildren();
+  const labels={observation:"Observation",proposal:"Request",action:"Activity",control:"Control",pose:"Pose"};
+  const points=Object.keys(labels).map(k=>[k,pair.difference[k]]).filter(([,i])=>i!=null).sort((a,b)=>a[1]-b[1]);
+  if(!points.length)add(changes,"span","sub","No difference in the shared interval.");
+  for(const [name,i] of points){
+    const button=add(changes,"button","",labels[name]||title(name));
+    add(button,"b","",time(i));
+    button.dataset.frame=i;
+    button.onclick=()=>seek(i);
+  }
+  const explain=el("explain");
+  explain.hidden=!pair.interventions.length;
+  explain.textContent="Each simulation changes one condition. Times mark the first difference from the original run.";
+  for(const test of pair.interventions){
+    const where=test.frame==null?"":" · "+time(test.frame);
+    const label=title(test.arm)+" · "+title(test.change)+where+" → "+outcome(test);
+    const wrong=test.wrong_commands?" · "+describe(test.wrong_commands,"wrong command"):"";
+    add(trials,"span",test.restored?"good":"",label+wrong+(test.restored?" · Restored":""));
+  }
+}
+// Use the same metric scale on both axes. A dotted path never enters a policy input.
+const map=el("map"),ctx=map.getContext("2d");
+const color=arm=>getComputedStyle(document.documentElement).getPropertyValue("--"+arm);
+const colors={baseline:color("baseline"),candidate:color("candidate"),target:color("target")};
+let paths,extent;
+function prepareMap(pair){
+  const longest=pair.baseline.frames.length>=pair.candidate.frames.length?pair.baseline:pair.candidate;
+  paths={baseline:pair.baseline.frames.map(f=>f.pose),candidate:pair.candidate.frames.map(f=>f.pose),target:longest.frames.map(f=>f.target)};
+  const points=Object.values(paths).flat().filter(Boolean);
+  const bounds=d=>points.reduce(([a,b],p)=>[Math.min(a,p[d]),Math.max(b,p[d])],[Infinity,-Infinity]);
+  const [x0,x1]=bounds(0),[y0,y1]=bounds(1);
+  extent={x:(x0+x1)/2,y:(y0+y1)/2,w:Math.max(x1-x0,1),h:Math.max(y1-y0,.5)};
+}
+function plotMap(index){
+  if(!paths)return;
+  const w=map.clientWidth,h=map.clientHeight;
+  if(!w||!h)return;
+  const dpr=window.devicePixelRatio||1;
+  if(map.width!==Math.round(w*dpr)||map.height!==Math.round(h*dpr)){
+    map.width=Math.round(w*dpr);
+    map.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const unit=Math.min((w-54)/extent.w,(h-50)/extent.h);
+  if(unit<=0)return;
+  const x=v=>w/2+unit*(v-extent.x),y=v=>h/2-unit*(v-extent.y);
+  const grid=Math.pow(2,Math.ceil(Math.log2(28/unit)));
+  el("scale").textContent=grid+" m per square";
+  ctx.strokeStyle="#d5e1e7";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let u=x(0)%(grid*unit);u<w;u+=grid*unit){ctx.moveTo(u,0);ctx.lineTo(u,h);}
+  for(let v=y(0)%(grid*unit);v<h;v+=grid*unit){ctx.moveTo(0,v);ctx.lineTo(w,v);}
+  ctx.stroke();
+  ctx.lineCap=ctx.lineJoin="round";
+  for(const [k,path] of Object.entries(paths)){
+    const stop=Math.min(index,path.length-1);
+    ctx.strokeStyle=colors[k];
+    for(const future of [true,false]){
+      ctx.globalAlpha=future ? 0.55 : 1;
+      ctx.setLineDash(future?[2,5]:[]);
+      ctx.lineWidth=future?2:k==="baseline"?5:2.7;
+      ctx.beginPath();
+      let move=true;
+      for(let j=future?stop:0;j<=(future?path.length-1:stop);j++){
+        if(!path[j]){move=true;continue;}
+        const [a,b]=path[j];
+        if(move)ctx.moveTo(x(a),y(b));else ctx.lineTo(x(a),y(b));
+        move=false;
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.globalAlpha=1;
+  for(const [k,path] of Object.entries(paths)){
+    const point=path[Math.min(index,path.length-1)];
+    if(!point)continue;
+    const [a,b,theta]=point;
+    ctx.save();
+    ctx.translate(x(a),y(b));
+    ctx.fillStyle=colors[k];
+    ctx.strokeStyle="#fff";
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    if(k==="target"){
+      ctx.arc(0,0,6.5,0,Math.PI*2);
+    }else{
+      const r=k==="baseline"?13:8;
+      ctx.rotate(-theta);
+      ctx.moveTo(1.45*r,0);
+      ctx.lineTo(-.85*r,-.85*r);
+      ctx.lineTo(-.45*r,0);
+      ctx.lineTo(-.85*r,.85*r);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+new ResizeObserver(()=>plotMap(Number(scrub.value))).observe(map);
+function draw(){
+  const pair=current(),i=Number(scrub.value),end=Number(scrub.max);
+  el("time").textContent=time(i);
+  el("frame").textContent="Frame "+i;
+  scrub.setAttribute("aria-valuetext",time(i));
+  el("prev").disabled=i===0;
+  el("next").disabled=i===end;
+  el("play").disabled=end===0;
+  el("timeline").style.setProperty("--x",pct(end?i/end:0));
+  for(const button of el("changes").querySelectorAll("button")){
+    button.setAttribute("aria-current",String(Number(button.dataset.frame)===i));
+  }
+  for(const arm of arms){
+    const frames=pair[arm].frames,ended=i>=frames.length;
+    const f=frames[Math.min(i,frames.length-1)];
+    const {image,cover,stats}=widgets[arm];
+    const src=pair[arm].images?.[f.image]||f.image;
+    image.hidden=!src;
+    if(src&&image.getAttribute("src")!==src)image.src=src;
+    cover.hidden=!ended&&Boolean(src);
+    cover.textContent=ended?"Ended at "+time(frames.length-1):"Image unavailable";
+    const tracked=f.correct?"Correct":f.actor===2?"Distractor":f.track!=null?"Uncertain":f.target?"Lost":"Absent";
+    const request=f.status==="busy"?"Busy":f.status==="expired"?"Expired":title(f.proposal);
+    stats[0].title=ended?"":title(f.proposal);
+    stats[0].className=!ended&&f.status==="expired"?"alert":"";
+    stats[4].className=ended?"":f.correct?"match":"alert";
+    const values=[request,title(f.action),f.rgb_visible?"Yes":"No",f.depth_valid?"Valid":"Missing",
+      tracked+(f.track!=null?" · "+f.track:""),f.target?meters(f.gap_m):"Absent",meters(f.range_m),
+      Number.isFinite(f.age_ms)?Math.round(f.age_ms)+" ms":"—"];
+    stats.forEach((node,j)=>{node.textContent=ended?"—":values[j];});
+  }
+  plotMap(i);
+}
+let animation,playing=false;
+function play(on){
+  cancelAnimationFrame(animation);
+  playing=on;
+  el("play").textContent=on?"Pause":"Play";
+  if(!on)return;
+  const end=Number(scrub.max),start=Number(scrub.value)===end?0:Number(scrub.value);
+  const anchor=performance.now(),speed=data.hz*Number(el("speed").value);
+  function tick(now){
+    const i=Math.min(end,start+Math.max(0,Math.floor((now-anchor)*speed/1000)));
+    if(i!==Number(scrub.value)){scrub.value=i;draw();}
+    if(i===end)play(false);else animation=requestAnimationFrame(tick);
+  }
+  animation=requestAnimationFrame(tick);
+}
+function seek(i){
+  play(false);
+  scrub.value=i;
+  draw();
+}
+function selectPair(index){
+  menu.selectedIndex=index;
+  const pair=current();
+  el("prevPair").disabled=index===0;
+  el("nextPair").disabled=index===menu.length-1;
+  const sceneNames={extended:"Extended occlusion",brief:"Brief occlusion",departure:"Target departure",crossing:"Open crossing"};
+  el("scene").textContent=(sceneNames[pair.scene]||title(pair.scene))+" · "+pair.session;
+  const settings=[title(pair.split),title(pair.controller)+" steering",pair.delay_ms+" ms delay"];
+  if(pair.seed!=null)settings.push("Seed "+pair.seed);
+  el("settings").textContent=settings.join(" · ");
+  scrub.max=Math.max(...arms.map(a=>pair[a].frames.length))-1;
+  timeline(pair);
+  evidence(pair);
+  prepareMap(pair);
+  const firstLoss=events.loss.size?Math.min(...events.loss):0;
+  const d=pair.difference;
+  seek(d.proposal??d.action??d.control??d.observation??firstLoss);
+}
+function choose(){
+  const options=data.pairs.map((pair,i)=>({pair,i})).filter(({pair})=>
+    (!split.value||pair.split===split.value)&&(!filter.value||category(pair)===filter.value));
+  const old=menu.value;
+  menu.replaceChildren();
+  for(const {pair,i} of options){
+    const label=pair.id+(multipleSeeds&&pair.seed!=null?" · Seed "+pair.seed:"");
+    menu.add(new Option((menu.length+1)+" / "+options.length+" · "+label+" · "+category(pair),String(i)));
+  }
+  let index=options.findIndex(({i})=>String(i)===old);
+  if(index===-1)index=options.findIndex(({pair:p})=>p.interventions.length&&p.difference.proposal!=null);
+  if(index===-1)index=options.findIndex(({pair:p})=>p.difference.proposal!=null);
+  if(index===-1)index=options.findIndex(({pair:p})=>p.interventions.length);
+  selectPair(Math.max(0,index));
+}
+function outcomes(){
+  const old=filter.value;
+  const rows=data.pairs.filter(p=>!split.value||p.split===split.value);
+  filter.replaceChildren(new Option("All outcomes",""));
+  for(const value of new Set(rows.map(category)))filter.add(new Option(value,value));
+  if(rows.some(p=>category(p)===old))filter.value=old;
+  choose();
+}
+el("play").onclick=()=>play(!playing);
+el("prev").onclick=()=>seek(Number(scrub.value)-1);
+el("next").onclick=()=>seek(Number(scrub.value)+1);
+el("speed").onchange=()=>{if(playing)play(true);};
+scrub.oninput=()=>seek(scrub.value);
+el("prevPair").onclick=()=>selectPair(menu.selectedIndex-1);
+el("nextPair").onclick=()=>selectPair(menu.selectedIndex+1);
+menu.onchange=()=>selectPair(menu.selectedIndex);
+filter.onchange=choose;
+split.onchange=outcomes;
+split.add(new Option("All partitions",""));
+for(const name of new Set(data.pairs.map(p=>p.split)))split.add(new Option(title(name),name));
+summary();
+if(data.pairs.length)outcomes();else el("workspace").hidden=true;
+</script>
+</body>
+</html>
