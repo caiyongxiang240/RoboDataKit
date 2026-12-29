@@ -155,6 +155,25 @@ jobs:
             python -m pip install '.[train,vision,sim,streaming,emulator,experiments,deploy]' mujoco==3.3.7
           fi
           python -m pip check
+      - name: Compare policy memory and controller effects
+        if: matrix.python == '3.12'
+        run: |
+          python -m zipfile -e reference/memory-activities.zip lab28-data
+          robodatakit memory-study lab28-data --recording reference/memory-smolvla.json --output lab28
+          cmp reference/memory-study.json lab28/summary.json
+          cmp reference/memory-smolvla.json lab28/smolvla.json
+          test -s lab28/report.html
+          test "$(find lab28/runs -name '*.json.gz' | wc -l)" -eq 576
+          robodatakit memory-verify lab28/runs/smolvla-17-measured-outage-fixed.json.gz
+          robodatakit memory-verify lab28/runs/history-28-frozen-extended-pursuit-from-extended-fixed.json.gz \
+            --source-trace lab28/runs/history-28-equal-extended-fixed.json.gz
+      - name: Publish the policy memory study
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: memory-study
+          path: lab28/
+          if-no-files-found: error
       - name: Run regression suite
         run: python -m unittest discover -s tests
       - name: Rebuild and replay the closed-loop training set
@@ -208,25 +227,6 @@ jobs:
           path: |
             lab27/
             reference/camera-tracking.json
-          if-no-files-found: error
-      - name: Compare policy memory and controller effects
-        if: matrix.python == '3.12'
-        run: |
-          robodatakit vla-scenario-demo --output lab28-data
-          robodatakit memory-study lab28-data --recording reference/memory-smolvla.json --output lab28
-          cmp reference/memory-study.json lab28/summary.json
-          cmp reference/memory-smolvla.json lab28/smolvla.json
-          test -s lab28/report.html
-          test "$(find lab28/runs -name '*.json.gz' | wc -l)" -eq 576
-          robodatakit memory-verify lab28/runs/smolvla-17-measured-outage-fixed.json.gz
-          robodatakit memory-verify lab28/runs/history-28-frozen-extended-pursuit-from-extended-fixed.json.gz \
-            --source-trace lab28/runs/history-28-equal-extended-fixed.json.gz
-      - name: Publish the policy memory study
-        if: matrix.python == '3.12'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: memory-study
-          path: lab28/
           if-no-files-found: error
       - name: Convert a two-camera recording and verify both directions
         run: |
