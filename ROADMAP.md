@@ -40,6 +40,8 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 The [v3.0 benchmark](BENCHMARK.md) runs each policy in its own copy of the same scene. It connects the first decision difference to a new camera view and a verified physical outcome. Removing the entire session with a repeated input leaves one path with a gain across three seeds. The next experiment needs more independent sessions to measure how often that benefit transfers.
 
+The [v3.1 audit](INTEGRITY.md) also checks validation histories. Both sessions with gains repeat a previous decision window. An additional 360 development trials show how long two different futures can look identical to the policy. This makes the time of the first observable difference an experimental variable.
+
 ## Next research question
 
 How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.

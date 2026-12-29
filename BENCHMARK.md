@@ -339,4 +339,6 @@ Use `--gate` for a challenger with new weights. The gate requires the same cases
 
 The gate compares the challenger with the **published candidate**. The original policy still searches more often after departure. Whether that trade is acceptable depends on the task. The replay identifies the exact decisions a new candidate must improve.
 
+A search in this scorecard records a policy request. To check whether the command reached the controller and produced a turn, follow the [decision audit](INTEGRITY.md). It also compares the observation history at each call with training, development and validation examples.
+
 [Guide](GUIDE.md) · [Command reference](docs/README.md) · [Reference experiments](reference/README.md)

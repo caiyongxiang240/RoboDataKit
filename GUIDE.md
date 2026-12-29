@@ -96,6 +96,8 @@ What should the policy learn from that turn? [v2.9 · Failure mining](MINING.md)
 
 A person who steps behind a screen and a person who leaves can produce the same camera view. [v3.0 · Closed-loop policy evaluation](BENCHMARK.md) pairs the original and retrained policies on the same scenes. Find the first decision where the policies disagree. Follow its effect on the next image, then compare two outcomes. Does the robot reach the intended person when they return? Does it resume searching when they leave?
 
+A search request appears in the log at four seconds. The robot stays still. [v3.1 · Evaluation integrity](INTEGRITY.md) follows that request to its deadline, then examines a second source of ambiguity. Two test sessions repeat the observation history of earlier decisions. How much of the measured gain comes from those sessions?
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -157,5 +159,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Policy memory](MEMORY.md) | Three training seeds, two controllers and four timing conditions | Separate the effect of prior observations from the effect of steering. Replay recorded SmolVLA decisions on a CPU. |
 | [Failure mining](MINING.md) | 456 simulated episodes across development, validation and test paths | Separate label correction from repeated sampling. Resume interrupted simulations with Ray and shared object storage. |
 | [Closed-loop policy evaluation](BENCHMARK.md) | 25 scenarios, two policies and three training seeds | On the [test paths](reference/benchmark-full.json), verified arrivals rose from 15 of 36 to 21 of 36. Searches after departure fell from 12 of 12 to 4 of 12. |
+| [Evaluation integrity](INTEGRITY.md) | 150 benchmark trials and 360 development probes | Compare 1,173 test calls with earlier observations. Trace each search to measured motion and estimate the change across seven groups. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
