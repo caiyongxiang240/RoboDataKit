@@ -191,6 +191,24 @@ jobs:
             lab26/
             reference/camera-detection.json
           if-no-files-found: error
+      - name: Compare target identity across 144 simulated approaches
+        if: matrix.python == '3.12'
+        run: |
+          robodatakit identity-study --output lab27
+          cmp reference/identity-study.json lab27/summary.json
+          test -s lab27/report.html
+          test "$(find lab27/runs -name '*.json.gz' | wc -l)" -eq 144
+          robodatakit identity-verify lab27/runs/brief-left-distinct-32ms-appearance.json.gz
+          robodatakit identity-verify lab27/runs/departure-right-same-0ms-nearest.json.gz
+      - name: Publish the target identity study
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: identity-study
+          path: |
+            lab27/
+            reference/camera-tracking.json
+          if-no-files-found: error
       - name: Convert a two-camera recording and verify both directions
         run: |
           python examples/make_conversion_demo.py lab11
