@@ -102,6 +102,10 @@ A search request appears in the log at four seconds. The robot stays still. [v3.
 
 At two seconds, a person walks behind a screen. In one scene the person continues across the room. In the other they leave. [v3.2 · Paired scenes and observability](OBSERVABILITY.md) keeps the screen in place for the same interval in both scenes. Check that every image and tracking state matches while the person is hidden. Then delay the sensor readings by 60 milliseconds and follow the first visible difference to the policy call that receives it.
 
+## How long should the robot wait for evidence?
+
+A longer wait gives the camera another chance to see the returning person. It also costs the robot time when the person has left. [v3.3 · Policy search under a fixed budget](SEARCH.md) gives a grid search, a random search and a language model the same number of attempts to choose when to turn. Inspect one rejected timer, then follow the finalists to a separate set of paths.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -165,5 +169,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Closed-loop policy evaluation](BENCHMARK.md) | 25 scenarios, two policies and three training seeds | On the [test paths](reference/benchmark-full.json), verified arrivals rose from 15 of 36 to 21 of 36. Searches after departure fell from 12 of 12 to 4 of 12. |
 | [Evaluation integrity](INTEGRITY.md) | 150 benchmark trials and 360 development probes | Compare 1,173 test calls with earlier observations. Trace each search to measured motion and estimate the change across seven groups. |
 | [Paired scenes and observability](OBSERVABILITY.md) | 72 conditions in each of two new development sessions | Locate the first different observation in 136 pairs. Inspect the eight pairs whose observations match through the last shared frame. |
+| [Policy search](SEARCH.md) | One grid, three random searches and three adaptive searches with 12 proposals each | [Replay the proposals](examples/README.md#choose-a-recovery-timer), compare the number of simulations each search reuses and check the validation decision. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
