@@ -40,6 +40,8 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [Policy memory](memory-study.json) | [Reproduce the classifier comparison](../MEMORY.md) with three paired seeds. The fixture excludes machine timings and measured-delay trials. |
 | [Mobile training snapshot](memory-activities.zip) | [Extract the six synthetic episodes](../MEMORY.md) with the exact arrays used to train the recorded model. The two files are `dataset.npz` and `manifest.json`. |
 | [SmolVLA proposals](memory-smolvla.json) | [Reconstruct 60 runs](../MEMORY.md) from the local adapter's decisions, call times and observation digests. Each replay checks its inputs and outcome. |
+| [Failure mining](mining-study.json) | [Reproduce the 456 episodes](../MINING.md) from the mobile snapshot. Simulated interventions supply the two labels. The summary includes each seed, sampling counts and paired path differences. |
+| [Simulation scheduling](mining-cluster.json) | [Run the storage benchmark](../MINING.md#measure-the-cost-of-recovery) on 1,008 development jobs. The recorded timings describe one local Ray node and an emulated object store. |
 
 ## Processing and deployment
 
