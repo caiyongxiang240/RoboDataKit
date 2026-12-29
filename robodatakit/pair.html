@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Paired scene observability · RoboDataKit</title>
+<style>
+:root{
+  --ink:#123343;--muted:#506977;--line:#d7e2e6;--indigo:#4659af;--green:#007461;
+  --accent:#a34113;--tint:#e6f5f0;--paper:#f2f6f7;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:12px 0}
+.row,nav,.brand,.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--green)}
+nav{gap:20px}
+a{font-size:13px;text-decoration:none;font-weight:600;color:var(--muted)}
+a:hover{color:var(--green);text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(24px,2.9vw,32px);letter-spacing:-.9px;line-height:1.25}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}
+h3{font-size:15px;letter-spacing:-.2px}
+p,footer,dt{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:710;text-transform:uppercase;color:var(--green)}
+.heading{margin:20px 0 15px}
+.heading p{margin-top:6px;font-size:14px;max-width:880px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin:12px}
+section>p{margin-top:6px}
+footer{padding:0 0 24px}
+button,select,input{font:inherit;color:var(--ink);max-width:100%;accent-color:var(--green);cursor:pointer}
+button,select{background:white;font-size:13px;font-weight:580;min-height:36px;padding:6px 10px;border:1px solid #bdd0d6;border-radius:7px}
+select{text-overflow:ellipsis}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{cursor:default;color:var(--muted)}
+:focus-visible{outline:3px solid #ed9438;outline-offset:2px}
+button[aria-current=true]{background:var(--tint);border-color:var(--green);color:var(--green)}
+label{display:grid;gap:4px;color:var(--muted);font-size:12px;font-weight:600}
+#filters{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:8px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#notice{margin-top:8px}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:28px;margin-top:16px}
+#status{border-radius:5px;padding:3px 8px;font-size:12px;font-weight:640;color:var(--green);background:var(--tint)}
+#status.different{color:#883f14;background:#fff1d4}
+#images{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+img,canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:7px;background:var(--paper)}
+canvas{background:var(--ink)}
+figcaption{font-size:13px;font-weight:640;padding-bottom:4px}
+#pixels{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+#ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#scrub{display:block;width:100%;margin:0;height:22px}
+#controls{margin-top:12px}
+#controls button{min-height:32px;font-size:12px}
+#play{width:70px;color:white;background:var(--green);border-color:var(--green)}
+#play:hover{background:#005a4b}
+#signals{display:grid;grid-template-columns:98px 1fr;gap:8px 10px;align-items:center;font-size:12px;font-weight:600;margin-top:8px}
+#signals svg{display:block;width:100%;height:18px;cursor:crosshair}
+#cursor{grid-column:2}
+#role{margin-top:3px}
+#jumps{display:grid;gap:6px;margin:11px 0}
+#jumps button{display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:10px;text-align:left}
+#jumps strong{font-size:14px}
+#jumps small{width:69px;font-size:12px;text-align:right;font-weight:470}
+#jumps button:disabled{border-style:dashed;font-weight:500}
+#jumps button:disabled strong{font-size:12px;font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:right;padding:6px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead{color:var(--muted);font-size:12px}
+tbody th{font-weight:510}
+tbody tr:last-child>*{border:0}
+#values{margin-top:12px;table-layout:fixed}
+#values th:first-child{width:38%}
+#values td{font-weight:590}
+#values .different{color:#8b451a;background:#fff5e4}
+#explanation{padding:8px 10px;border-left:3px solid #7890c4;background:#f2f6fc;color:#324c69;border-radius:0 6px 6px 0}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:620;cursor:pointer;color:var(--green)}
+details p{margin-top:8px}
+#evidence{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin-top:10px}
+#evidence dd{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:17px 0}
+.stats>div{border-left:1px solid var(--line);padding-left:12px}
+.stats>div:first-child{padding-left:0;border:0}
+.stats dd{font-size:22px;font-weight:670;letter-spacing:-.6px}
+#totals{margin:0 0 16px}
+#coverageFilters label{display:flex;align-items:center;gap:8px}
+.matrix{table-layout:fixed;margin-top:7px}
+.matrix th,.matrix td{text-align:center;border:0;padding:3px}
+.matrix th:first-child{width:26%;text-align:left}
+.matrix thead th{padding:8px 3px}
+.matrix tbody th{line-height:1.25;font-weight:600}
+.matrix button,.missing{display:block;width:100%;min-height:34px;line-height:1.2;border:1px solid transparent;border-radius:6px;padding:6px 3px;font-size:13px;font-weight:580}
+.matrix button{background:var(--cell,#edf2f5)}
+.matrix button[aria-current=true]{outline:2px solid var(--green);outline-offset:-2px;color:var(--green)}
+.matrix button:enabled:hover{background:#edf7ff;border-color:var(--indigo)}
+.missing{display:grid;place-content:center;background:repeating-linear-gradient(135deg,#f3f6f8 0 5px,#e4ebef 5px 7px);color:var(--muted)}
+.incomplete{background:#fff3de;color:var(--accent)}
+.matrix th span{display:block;color:var(--muted);font-size:12px;font-weight:500}
+#depth .grid{grid-template-columns:1.55fr 1fr;align-items:start}
+#depthTable{margin:0}
+#depthTable thead th{padding-top:0}
+#depthTable button{min-height:44px}
+#depthDetails{padding:14px;border-radius:8px;background:var(--paper)}
+#depthDetails p{margin-top:6px}
+#depthDetails dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+#depthDetails dd{font-weight:610}
+@media(max-width:920px){
+  .grid,#depth .grid{grid-template-columns:1fr;gap:18px}
+  section{padding:16px}
+  .heading{margin-top:14px}
+  #filters{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats>div{padding-left:0;border:0}
+}
+@media(max-width:610px){
+  nav{gap:12px}
+  .heading p{font-size:13px}
+  #filters,.stats{grid-template-columns:1fr 1fr}
+  .stats{gap:8px}
+  .stats dd{font-size:18px}
+  button,select{padding-inline:6px;font-size:12px}
+  #images{gap:5px}
+  figcaption,#pixels{font-size:11px}
+  #jumps button{gap:4px}
+  #jumps small{width:55px;font-size:11px}
+  #jumps strong{font-size:13px}
+  #signals{grid-template-columns:74px 1fr;gap:5px;font-size:11px}
+  #ticks span:nth-child(even){display:none}
+  #evidence{grid-template-columns:1fr;gap:3px}
+  #evidence dd{margin-bottom:6px}
+  .matrix{font-size:11px}
+  .matrix td,.matrix th,.matrix thead th{padding:2px}
+  .matrix button,.missing,.matrix th span,.matrix thead{font-size:11px}
+  .matrix button,.missing{padding:6px 1px}
+  #depthTable button{font-size:10px}
+  th,td{font-size:12px}
+  .matrix td,.matrix th{font-size:11px}
+  h2{font-size:18px}
+  section{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<nav aria-label="Report sections"><a href="#replay">Replay</a><a href="#coverage">Coverage</a><a href="#depth" id="depthLink" hidden>Depth study</a></nav>
+</div></header>
+<main>
+<div class="heading">
+<div class="row"><div class="eyebrow">Paired scenes · v3.2</div><p id="overview"></p></div>
+<h1>When can the robot tell the scenes apart?</h1>
+<p>The target continues behind a screen in one scene and leaves in the other. Compare the two camera views and tracking states, then follow the first difference through the policy and controller.</p>
+</div>
+<section id="replay" aria-label="Synchronized replay">
+<div id="filters">
+<label>Source session<select id="session"></select></label>
+<label>Starting side<select id="side"></select></label>
+<label>Target shirt<select id="shirt"></select></label>
+<label>Search turn<select id="turn"></select></label>
+<label>Screen clears<select id="clear_frame"></select></label>
+<label>Camera delay<select id="delay_ms"></select></label>
+</div>
+<p id="notice" role="status" hidden></p>
+<div class="grid">
+<div>
+<div class="row"><h2 id="clock"></h2><span id="status"></span></div>
+<div id="images">
+<figure><figcaption>Return</figcaption><img id="left" width="48" height="48" alt="Robot view when the target continues behind the screen"></figure>
+<figure><figcaption>Departure</figcaption><img id="right" width="48" height="48" alt="Robot view when the target leaves"></figure>
+<figure><figcaption>Changed pixels</figcaption><canvas id="difference" width="48" height="48" aria-describedby="pixels"></canvas></figure>
+</div>
+<p id="pixels"></p>
+<div id="controls" class="row">
+<div class="inline"><button id="play">Play</button><button id="previous">−1 frame</button><button id="next">+1 frame</button></div>
+<button id="lastMatch">Before the first difference</button>
+</div>
+<div id="signals">
+<span>Screen</span><svg id="screen" role="img" aria-label="Screen occlusion in both scenes"></svg>
+<span>Images</span><svg id="imagesTrack" role="img" aria-label="Frames with different images"></svg>
+<span>State</span><svg id="stateTrack" role="img" aria-label="Frames with different tracking states"></svg>
+<span>Policy calls</span><svg id="calls" role="img" aria-label="Policy calls with different input windows"></svg>
+<span>Commands</span><svg id="commands" role="img" aria-label="Intervals with different active commands"></svg>
+<label for="scrub">Time</label>
+<div id="cursor"><input type="range" id="scrub" min="0" step="1"><div id="ticks"></div></div>
+</div>
+<p id="role">Gray marks the screen interval. Color marks differences between scenes. Each tick marks a policy call.</p>
+</div>
+<div>
+<h2>First differences</h2>
+<p>Select an event to inspect its frame in both scenes.</p>
+<div id="jumps"></div>
+<p id="explanation"></p>
+<table id="values" aria-label="Observations and commands at the selected frame">
+<thead><tr><th id="frameLabel">Selected frame</th><th>Return</th><th>Departure</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<details>
+<summary>Observation history and evidence</summary>
+<p id="prefix"></p>
+<dl id="evidence"></dl>
+</details>
+</section>
+<section id="coverage" aria-labelledby="coverageHeading">
+<h2 id="coverageHeading">Which conditions have evidence?</h2>
+<p>Each pair shares a source session, camera delay, starting side, shirt, search direction and screen schedule. Each session can contribute multiple pairs. This report excludes reserved test scenes.</p>
+<dl id="stats" class="stats"></dl>
+<p id="totals"></p>
+<div class="row">
+<h3>Screen clearing time</h3>
+<div class="inline" id="coverageFilters">
+<label>Camera delay<select id="delay"></select></label>
+<label>Measure<select id="measure">
+<option value="observed">Completed pairs</option>
+<option value="visible">Different observations</option>
+<option value="calls">Different policy inputs</option>
+<option value="changed">Different proposals</option>
+</select></label>
+</div>
+</div>
+<div style="overflow:auto;padding:4px"><table class="matrix" id="cells" aria-label="Scenario coverage by screen clearing time"></table></div>
+<p id="legend"></p>
+</section>
+<section id="depth" aria-labelledby="depthHeading" hidden>
+<h2 id="depthHeading">How do depth and timing affect a single approach?</h2>
+<p>The simulator repeats one approach under 16 conditions. Each row sets the range bias and depth sampling rate. Each column shows the color delay above the inference time. Select a cell to compare its outcome with the reference run.</p>
+<div class="grid">
+<table class="matrix" id="depthTable" aria-label="Depth measurements against color and policy timing"></table>
+<div id="depthDetails" aria-live="polite"></div>
+</div>
+</section>
+<footer>RoboDataKit · Offline report · All times refer to the simulation clock.</footer>
+</main>
+<script>
+"use strict";
+const data=___PAIR_JSON___;
+const el=id=>document.getElementById(id);
+const text=(id,value)=>{el(id).textContent=value};
+function add(node,tag,value,cls){
+  const child=document.createElement(tag);
+  if(value!=null)child.textContent=value;
+  if(cls)child.className=cls;
+  node.append(child);
+  return child;
+}
+const title=v=>v==null?"—":v[0].toUpperCase()+v.slice(1).replaceAll("_"," ");
+const sec=i=>i==null?"—":(i/data.hz).toFixed(2)+" s";
+const direction=d=>d>0?"Left":"Right";
+const unique=values=>[...new Set(values)].sort((a,b)=>typeof a==="number"?a-b:String(a).localeCompare(String(b)));
+const fields={session:v=>v,side:direction,shirt:title,turn:direction,clear_frame:sec,delay_ms:v=>v+" ms"};
+function options(select,values,display){
+  for(const v of unique(values))select.add(new Option(display(v),String(v)));
+}
+function fact(dl,label,value){
+  add(dl,"dt",label);
+  add(dl,"dd",value??"—");
+}
+let row,index,playback;
+const scrub=el("scrub");
+const images=[el("left"),el("right")];
+const mask=el("difference").getContext("2d",{willReadFrequently:true});
+function difference(){
+  if(images.some(img=>!img.complete||img.naturalWidth!==48))return;
+  const [left,right]=images.map(img=>{
+    mask.drawImage(img,0,0);
+    return mask.getImageData(0,0,48,48).data;
+  });
+  const pixels=mask.createImageData(48,48);
+  let count=0;
+  for(let i=0;i<left.length;i+=4){
+    const changed=left[i]!==right[i]||left[i+1]!==right[i+1]||left[i+2]!==right[i+2];
+    count+=Number(changed);
+    pixels.data.set(changed?[255,197,86,255]:[18,51,67,255],i);
+  }
+  mask.putImageData(pixels,0,0);
+  text("pixels",count?count.toLocaleString("en")+" of 2,304 pixels differ. Gold marks their positions.":"All 2,304 pixels match.");
+}
+for(const image of images)image.onload=difference;
+const stateDiff=(a,b)=>a.state.some((v,i)=>!Object.is(v,b.state[i]));
+const inputDiff=(a,b)=>a.view!==b.view||stateDiff(a,b);
+function track(id,color,active,calls=false){
+  const svg=el(id),n=row.common_frames;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox","0 0 "+n+" 18");
+  svg.setAttribute("preserveAspectRatio","none");
+  function shape(type,values){
+    const node=document.createElementNS("http://www.w3.org/2000/svg",type);
+    for(const [key,value] of Object.entries(values))node.setAttribute(key,value);
+    svg.append(node);
+  }
+  shape("rect",{x:0,y:2,width:n,height:14,fill:"#eef3f5"});
+  for(let i=0;i<n;i++){
+    if(calls&&row.left[i].proposal==null)continue;
+    const match=active(row.left[i],row.right[i],i);
+    if(calls){
+      shape("rect",{x:i-.35,y:4,width:1.7,height:10,rx:.8,fill:match?color:"#718994"});
+    }else if(match){
+      const start=i;
+      while(i+1<n&&active(row.left[i+1],row.right[i+1],i+1))i++;
+      shape("rect",{x:start,y:2,width:i-start+1,height:14,fill:color});
+    }
+  }
+  shape("line",{y1:0,y2:18,stroke:"#101c35","stroke-width":2,"vector-effect":"non-scaling-stroke"});
+  svg.onclick=e=>{
+    pause();
+    seek(Math.floor(e.offsetX*n/svg.clientWidth));
+  };
+}
+function timeline(){
+  track("screen","#aabdc6",(_,__,i)=>i>=row.private_frame&&i<row.clear_frame);
+  track("imagesTrack","#178578",(a,b)=>a.view!==b.view);
+  track("stateTrack","#158a9e",stateDiff);
+  track("calls","#643f9b",(_,__,i)=>{
+    for(let j=Math.max(0,i-30);j<=i;j++)if(inputDiff(row.left[j],row.right[j]))return true;
+    return false;
+  },true);
+  track("commands","#c76a2f",(a,b)=>a.action!==b.action);
+  scrub.max=row.common_frames-1;
+  el("ticks").replaceChildren();
+  for(let i=0;i<=4;i++)add(el("ticks"),"span",sec(Math.round(scrub.max*i/4)));
+}
+function seek(i){
+  index=Math.max(0,Math.min(i,row.common_frames-1));
+  scrub.value=index;
+  scrub.setAttribute("aria-valuetext","Frame "+index+", "+sec(index));
+  el("previous").disabled=index===0;
+  el("next").disabled=index===row.common_frames-1;
+  text("clock",sec(index)+" · Frame "+index);
+  const a=row.left[index],b=row.right[index];
+  text("status",inputDiff(a,b)?"Observations differ":"Observations match");
+  el("status").classList.toggle("different",inputDiff(a,b));
+  for(const [j,frame] of [a,b].entries()){
+    const url=data.views[frame.view];
+    if(url!==images[j].getAttribute("src"))images[j].src=url;
+  }
+  difference();
+  for(const line of document.querySelectorAll("#signals line")){
+    line.setAttribute("x1",index+.5);
+    line.setAttribute("x2",index+.5);
+  }
+  for(const button of el("jumps").children)button.setAttribute("aria-current",button.value===String(index));
+  const body=el("values").tBodies[0];
+  body.replaceChildren();
+  text("frameLabel","Frame "+index);
+  function detail(name,read,display){
+    const tr=add(body,"tr");
+    add(tr,"th",name).scope="row";
+    if(!Object.is(read(a),read(b)))tr.className="different";
+    for(const f of [a,b])add(tr,"td",display(read(f)));
+  }
+  detail("Track",f=>f.state[0],v=>v?"Present":"Lost");
+  detail("Measurement",f=>f.state[1],v=>v?"Available":"Missing");
+  detail("Range",f=>f.state[1]?f.state[2]:null,v=>v==null?"—":v.toFixed(3)+" m");
+  detail("Bearing",f=>f.state[0]?f.state[3]:null,v=>v==null?"—":v.toFixed(3)+" rad");
+  detail("Proposal",f=>f.proposal,v=>v==null?"No call":title(v));
+  detail("Active command",f=>f.action,title);
+}
+function pause(){
+  clearInterval(playback);
+  playback=null;
+  text("play","Play");
+}
+el("play").onclick=()=>{
+  if(playback)return pause();
+  if(index===row.common_frames-1)seek(0);
+  text("play","Pause");
+  playback=setInterval(()=>{
+    seek(index+1);
+    if(index===row.common_frames-1)pause();
+  },1000/data.hz);
+};
+scrub.oninput=()=>{pause();seek(+scrub.value)};
+el("previous").onclick=()=>{pause();seek(index-1)};
+el("next").onclick=()=>{pause();seek(index+1)};
+el("lastMatch").onclick=()=>{pause();seek(row.public_frame-1)};
+function events(){
+  const group=el("jumps");
+  group.replaceChildren();
+  for(const [label,i] of [
+    ["Target leaves",row.private_frame],
+    ["Screen clears",row.clear_frame],
+    ["Observations differ",row.public_frame],
+    ["Policy inputs differ",row.decision_frame],
+    ["Proposals differ",row.proposal_frame],
+    ["Active commands differ",row.action_frame]
+  ]){
+    const jump=add(group,"button");
+    add(jump,"span",label);
+    jump.disabled=i==null||i>=row.common_frames;
+    if(jump.disabled){
+      add(jump,"strong","Unobserved");
+    }else{
+      add(jump,"strong",sec(i));
+      add(jump,"small","Frame "+i);
+      jump.value=i;
+      jump.onclick=()=>{pause();seek(i)};
+    }
+  }
+  const lag=row.decision_lag_frames;
+  let note;
+  if(row.public_frame==null){
+    note="Both scenes produce identical observations through the last shared frame.";
+  }else if(lag==null){
+    note="An observation differs, but no policy call receives a different input during the shared interval.";
+  }else{
+    note=lag===0?"The first different observation reaches the policy on the same frame.":
+      "The first different observation reaches a policy call "+lag+" frame"+(lag===1?"":"s")+" later ("+sec(lag)+").";
+    if(row.proposal_frame==null)note+=" The policy makes the same proposals in both scenes.";
+    else if(row.proposal_frame!==row.decision_frame)note+=" The first different input still elicits the same proposal.";
+  }
+  text("explanation",note);
+  el("lastMatch").disabled=!(row.public_frame>0);
+  text("prefix","The first "+row.prefix_frames+" observations match. The first "+row.prefix_calls+
+    " calls receive identical inputs. Each call uses up to 31 observations. The replay ends at the last frame shared by both scenes. A dash indicates an unavailable value.");
+  const dl=el("evidence");
+  dl.replaceChildren();
+  for(const [k,v] of [
+    ["Motion family",title(row.family)],["Starting distance",row.distance+" m"],
+    ["First eligible delivery",sec(row.eligible_frame)],["First image difference",sec(row.image_frame)],
+    ["First state difference",sec(row.state_frame)],["First controller output difference",sec(row.control_frame)],
+    ["First pose difference",sec(row.pose_frame)],["Return outcome",title(row.left_outcome)],
+    ["Departure outcome",title(row.right_outcome)],["First measured search turn after departure",sec(row.departure_sweep)],["Pair identifier",row.id],
+    ["Shared observation digest",row.prefix_digest],["Return window digest",row.left_window],
+    ["Departure window digest",row.right_window]
+  ])fact(dl,k,v);
+}
+function load(trial,notice=""){
+  pause();
+  row=trial;
+  for(const key in fields)el(key).value=row[key];
+  el("delay").value=row.delay_ms;
+  text("notice",notice);
+  el("notice").hidden=!notice;
+  events();
+  timeline();
+  seek(row.public_frame??Math.min(row.clear_frame,row.common_frames-1));
+  coverage();
+}
+function choose(key){
+  const eligible=data.rows.filter(r=>String(r[key])===el(key).value);
+  const cost=r=>Object.keys(fields).filter(k=>k!==key&&r[k]!==row[k]).length;
+  const best=eligible.reduce((a,b)=>cost(a)<=cost(b)?a:b);
+  const note=cost(best)?"That combination has no completed pair. The other controls now show the closest available settings.":"";
+  load(best,note);
+}
+function headers(table,labels){
+  table.replaceChildren();
+  const tr=add(add(table,"thead"),"tr");
+  for(const label of labels)add(tr,"th",label).scope="col";
+  return add(table,"tbody");
+}
+function coverage(){
+  const selected=el("measure").value;
+  const delay=+el("delay").value;
+  const cells=data.coverage.cells.filter(c=>c.delay_ms===delay);
+  const byTime=unique(cells.map(c=>c.clear_frame));
+  el("cells").style.minWidth=byTime.length<=5?"0":(byTime.length*62+120)+"px";
+  const rows=headers(el("cells"),["Side · shirt · turn",...byTime.map(sec)]);
+  for(const side of [1,-1]){
+    for(const shirt of ["blue","orange"]){
+      for(const turn of [1,-1]){
+        const subset=cells.filter(c=>c.side===side&&c.shirt===shirt&&c.turn===turn);
+        if(!subset.length)continue;
+        const tr=add(rows,"tr");
+        const label=[direction(side),shirt,direction(turn).toLowerCase()].join(" · ");
+        add(tr,"th",label).scope="row";
+        for(const t of byTime){
+          const c=subset.find(x=>x.clear_frame===t),td=add(tr,"td");
+          if(!c?.planned||!c.observed){
+            add(td,"span",c?.planned?"0/"+c.planned:"—",c?.planned?"missing incomplete":"missing");
+            continue;
+          }
+          const total=selected==="observed"?c.planned:c.observed,count=c[selected];
+          const button=add(td,"button",count+"/"+total);
+          button.setAttribute("aria-label",label+", "+sec(t)+", "+count+" of "+total+" pairs");
+          button.style.setProperty("--cell","hsl(166,44%,"+(96-count/total*19)+"%)");
+          const matches=r=>r.side===side&&r.shirt===shirt&&r.turn===turn&&r.clear_frame===t&&r.delay_ms===delay;
+          button.setAttribute("aria-current",matches(row));
+          button.onclick=()=>{
+            const field={visible:"public_frame",calls:"decision_frame",changed:"proposal_frame",
+              different_actions:"action_frame",different_poses:"pose_frame",arrivals:"clean_arrival",searches:"timely_search"}[selected];
+            const options=data.rows.filter(matches);
+            const examples=options.filter(r=>!field||(r[field]!=null&&r[field]!==false));
+            load(examples.find(r=>r.session===row.session)??examples[0]??options[0]);
+            el("replay").scrollIntoView({block:"start"});
+            scrub.focus({preventScroll:true});
+          };
+        }
+      }
+    }
+  }
+  const rule=({
+    observed:"Completed pairs out of planned pairs.",
+    arrivals:"Verified arrivals without a wrong approach out of completed return trials.",
+    searches:"Measured search turns by six seconds from episode start out of completed departure trials."
+  })[selected]??"Pairs with "+el("measure").selectedOptions[0].text.toLowerCase()+" out of completed pairs.";
+  text("legend",rule+" Striped cells mark omitted conditions. Select a completed cell to replay a pair.");
+}
+function initializeCoverage(){
+  const c=data.coverage;
+  const visible=data.rows.filter(r=>r.public_frame!=null).length;
+  const same=data.rows.length-visible;
+  text("totals","Observations differ in "+visible+" of "+data.rows.length+" pairs."+
+    (same?" In the other "+same+" pairs, the shared replay ends without an observable difference.":""));
+  for(const [key,label] of [
+    ["different_actions","Different commands"],["different_poses","Different poses"],
+    ["arrivals","Clean arrivals"],["searches","Search turns by 6 s"]
+  ])if(key in c)el("measure").add(new Option(label,key));
+  for(const [name,value] of [
+    ["Source sessions",c.sessions],["Motion families",c.families],
+    ["Pairs completed",c.observed+" / "+c.planned],["Pairs omitted",c.possible-c.planned],
+    ["Pairs outstanding",c.planned-c.observed]
+  ])fact(add(el("stats"),"div"),name,value);
+  options(el("delay"),c.cells.map(c=>c.delay_ms),fields.delay_ms);
+  el("delay").onchange=el("measure").onchange=coverage;
+}
+function depth(){
+  if(!data.depth?.length)return;
+  el("depth").hidden=el("depthLink").hidden=false;
+  const byMask=mask=>data.depth.find(d=>d.mask===mask);
+  const outcomes={false_stop:"False stop",verified:"Verified",timeout:"Timeout",wrong_person:"Wrong person"};
+  const table=el("depthTable");
+  const body=headers(table,["Bias and depth rate",...Array(4).fill("")]);
+  for(let j=0;j<4;j++){
+    const header=table.tHead.rows[0].cells[j+1],timing=byMask(j*4);
+    header.textContent=timing.rgb_delay_ms+" ms";
+    add(header,"span",timing.inference_ms+" ms");
+    header.setAttribute("aria-label",timing.rgb_delay_ms+" ms color delay, "+timing.inference_ms+" ms inference");
+  }
+  for(let i=0;i<4;i++){
+    const tr=add(body,"tr"),rig=byMask(i);
+    const label=add(tr,"th",rig.bias_m.toFixed(2)+" m");
+    label.scope="row";
+    add(label,"span",rig.depth_hz+" Hz");
+    for(let j=0;j<4;j++){
+      const trial=byMask(i+j*4);
+      const button=add(add(tr,"td"),"button",outcomes[trial.outcome]??title(trial.outcome));
+      button.style.setProperty("--cell",trial.outcome==="verified"?"#d6f1e8":trial.outcome==="timeout"?"#edf2f5":"#fff1de");
+      button.onclick=()=>{
+        for(const b of table.querySelectorAll("button"))b.setAttribute("aria-current",b===button);
+        const panel=el("depthDetails");
+        panel.replaceChildren();
+        add(panel,"h3",trial.mask===0?"Reference condition":"Compared with the reference");
+        add(panel,"p",trial.bias_m.toFixed(2)+" m bias · "+trial.depth_hz+" Hz depth · "+trial.rgb_delay_ms+" ms color delay · "+trial.inference_ms+" ms inference");
+        const dl=add(panel,"dl");
+        const gap=t=>t.min_gap_m==null?"—":t.min_gap_m.toFixed(3)+" m";
+        fact(dl,"Closest target distance",gap(trial));
+        fact(dl,"Reference distance",gap(byMask(0)));
+        fact(dl,"First observation difference",sec(trial.first_public_frame));
+        fact(dl,"First command difference",sec(trial.first_action_frame));
+        fact(dl,"First pose difference",sec(trial.first_pose_frame));
+        add(panel,"p","The top left cell is the reference. A dash indicates no recorded difference.");
+      };
+      if(trial.mask===15)button.click();
+    }
+  }
+}
+text("overview",[title(data.split),data.policy,"Seed "+data.seed,data.rows.length+" pairs"].join(" · "));
+for(const key in fields){
+  options(el(key),data.rows.map(row=>row[key]),fields[key]);
+  el(key).onchange=()=>choose(key);
+}
+initializeCoverage();
+depth();
+const initial=data.rows.find(r=>r.clear_frame===4*data.hz&&r.delay_ms===60&&r.action_frame!=null)
+  ?? data.rows.find(r=>r.action_frame!=null&&r.decision_lag_frames>0&&r.delay_ms>0)
+  ?? data.rows.find(r=>r.action_frame!=null) ?? data.rows.find(r=>r.public_frame!=null) ?? data.rows[0];
+load(initial);
+</script>
+</body>
+</html>
