@@ -34,7 +34,9 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 ## Toward v3.0
 
-How much of a successful recovery comes from the policy’s memory, and how much comes from steering? A paired comparison can give each policy the same observation history, hold the controller and decision clock fixed, then repeat the comparison with each model’s measured latency.
+[Policy memory](MEMORY.md) separates a decision from its execution. After a long occlusion, replaying a failed sequence under pursuit still times out. Allowing the policy to use the new observations changes its request at five seconds and leads to a verified arrival.
+
+Can a reviewed failure improve the next policy? A controlled retraining study can compare reviewed development failures with a random sample of the same size. Both arms would use the same update budget and controller. Independent test sessions would remain reserved until model selection ends.
 
 ## Next research question
 
