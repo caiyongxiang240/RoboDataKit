@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Benchmark integrity audit · RoboDataKit</title>
+<style>
+:root{
+  --ink:#123343;--muted:#506977;--line:#d7e2e6;--base:#4659af;--cand:#007461;
+  --warn:#a34113;--tint:#e6f5f0;--paper:#f2f6f7;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:12px 0}
+.row,nav,.brand,.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg,.accent{color:var(--cand)}
+nav{gap:20px}
+a{font-size:13px;text-decoration:none;font-weight:600;color:var(--muted)}
+a:hover{color:var(--cand);text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.95px}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}
+h3{font-size:15px;letter-spacing:-.2px}
+p,footer,.muted,dt{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:710;text-transform:uppercase;color:var(--cand)}
+.heading{margin:22px 0 14px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin:12px}
+section>p{margin-top:6px}
+footer{padding:0 0 24px}
+button,select,input{font:inherit;color:var(--ink);max-width:100%;accent-color:var(--cand);cursor:pointer}
+button,select{background:white;font-size:13px;font-weight:580;min-height:36px;padding:6px 10px;border:1px solid #bdd0d6;border-radius:7px}
+select{text-overflow:ellipsis}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{cursor:default;color:var(--muted);border-color:var(--line);border-style:dashed}
+:focus-visible{outline:3px solid #ed9438;outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead{color:var(--muted);font-size:12px}
+tbody tr:last-child>*{border:0}
+.base{color:var(--base)}
+.cand{color:var(--cand)}
+#metric{font-size:13px;font-weight:620}
+#matches{gap:6px;margin-top:8px}
+#matches:empty{display:none}
+#matches button{font-size:12px;min-height:30px;padding:4px 7px}
+#outcome{font-size:13px;color:var(--muted)}
+#pilot td:first-child span{display:block;color:var(--muted)}
+#pilot td:not(:first-child),#pilot th:not(:first-child){width:21%;white-space:nowrap}
+.rate b{white-space:nowrap}
+.note{background:#fff5e7;color:#784015;border-left:3px solid #de8232;padding:9px 12px;border-radius:0 6px 6px 0;margin-top:12px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;margin-top:15px}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.stats>div{border-left:1px solid var(--line);padding-left:12px}
+.stats>div:first-child{padding-left:0;border:0}
+.stats dd{font-size:22px;font-weight:670;letter-spacing:-.6px}
+#filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:8px;margin:14px 0}
+label{display:grid;gap:4px;color:var(--muted);font-size:12px;font-weight:600}
+.track{display:grid;grid-template-columns:74px 1fr;gap:12px;font-size:12px;align-items:center;color:var(--muted)}
+#axis,#plot{display:block;width:100%}
+#plot{height:128px;cursor:crosshair;overflow:visible;background:linear-gradient(#f3f7f9 32px,#fff 32px,#fff 60px,#f3f7f9 60px)}
+#axis{display:flex;justify-content:space-between}
+#scrub{width:calc(100% + 15px);max-width:none;margin:0 -7.5px;height:22px}
+#labels{display:grid;grid-template-rows:32px 28px 68px;align-items:center;font-weight:600}
+#jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#jumps button{text-align:left;line-height:1.25}
+#jumps b{display:block;font-size:16px;line-height:1.5}
+.source{min-height:auto;border:none;padding:0;color:var(--cand);font:inherit}
+button[aria-current=true]{background:var(--tint);border-color:var(--cand);color:var(--cand)}
+.key{font-size:12px;color:var(--muted);gap:12px}
+.key span:before{display:inline-block;content:"";width:10px;height:10px;margin-right:5px;background:var(--color);border-radius:2px}
+.key .expired:before{background:transparent;border:1.5px solid var(--warn);border-radius:50%}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.details>div{border-top:1px solid var(--line);padding-top:5px}
+dd{font-weight:610}
+#threshold{margin-top:7px}
+#history{margin:12px 0 8px;gap:6px}
+#history label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#history select{font-size:12px}
+#historyNote{border-left:3px solid #879dc3;padding-left:9px}
+#session{margin:6px 0}
+#evidence{margin-top:4px}
+details{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:620;cursor:pointer;color:var(--cand)}
+code{font-size:12px;color:#385269}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;margin-top:8px}
+#pilot table,#contrasts{margin-top:12px}
+#comparisons p+p{margin-top:8px}
+#comparisons .grid{align-items:start}
+#comparisons table{table-layout:fixed}
+#comparisons th:first-child{width:49%}
+#comparisons summary span{font-weight:500;margin-inline-start:8px}
+@media(max-width:610px){
+  #comparisons th:first-child{width:42%}
+  #comparisons th,#comparisons td{font-size:11px}
+  #comparisons summary span{display:block;margin-inline-start:0}
+}
+#overlap{display:grid;gap:7px;margin:9px 0}
+#overlap button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;align-items:center}
+#overlap button span:last-child{grid-column:2;grid-row:1/3;color:var(--cand)}
+#overlap .muted{font-weight:440;font-size:12px}
+.rate{display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center}
+.rate i{display:block;background:#e9eff3;border-radius:2px;overflow:hidden}
+.rate i:before{content:"";display:block;height:8px;width:var(--width);background:currentColor}
+@media(max-width:920px){
+  .grid{grid-template-columns:1fr;gap:16px}
+  section{padding:16px}
+  .heading{margin-top:14px}
+}
+@media(max-width:610px){
+  #filters{grid-template-columns:1fr 1fr}
+  nav{gap:12px}
+  .stats{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:8px}
+  .stats>div{padding:0;border:none}
+  .stats dd{font-size:18px}
+  .track{grid-template-columns:61px 1fr;gap:6px;font-size:11px;padding-right:5px}
+  button,select{padding-inline:6px;font-size:12px}
+  #jumps{gap:5px}
+  #jumps button{display:flex;flex-direction:column;justify-content:space-between}
+  th,td{padding:6px 3px;font-size:12px}
+  .rate{grid-template-columns:1fr;gap:1px;justify-items:end}
+  .rate i{width:95%;order:2}
+  #pilot td:not(:first-child),#pilot th:not(:first-child){width:auto}
+  #pilot th:nth-child(3){white-space:normal}
+  #pilot th,#pilot td{font-size:11px}
+  #overlap button{padding:7px}
+  h2{font-size:18px}
+  section{padding:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<nav aria-label="Audit sections">
+<a href="#inputs">Inputs</a><a href="#execution">Execution</a><a href="#sessions">Sessions</a><a href="#pilot" id="pilotLink" hidden>Pilot</a>
+</nav>
+</div></header>
+<main>
+<div class="row heading">
+<div><div class="eyebrow">Closed-loop evaluation · v3.1</div><h1>Benchmark integrity audit</h1></div>
+<p id="overview"></p>
+</div>
+<section id="inputs" aria-labelledby="inputHeading">
+<h2 id="inputHeading">Which decisions share an input history?</h2>
+<p>Each policy call receives a sequence of images, tracking states and timestamps. An exact match repeats the entire sequence and instruction. Each match below includes a short input identifier.</p>
+<div class="grid">
+<div>
+<dl class="stats" id="counts"></dl>
+<h3 style="margin-top:14px">First searches in failed baseline trials</h3>
+<div id="overlap"></div>
+<p id="overlapNote"></p>
+</div>
+<div>
+<div class="row"><h3>Test sensitivity</h3>
+<select id="metric" aria-label="Test metric">
+<option value="verified">Verified arrivals</option>
+<option value="departure_searches">Departure · Search requested</option>
+<option value="applied">Departure · Search active</option>
+<option value="swept">Departure · Turn observed</option>
+</select></div>
+<table aria-label="Test sensitivity to session exclusions">
+<thead><tr><th>Sessions excluded</th><th class="base" id="baseline"></th><th class="cand" id="candidate"></th></tr></thead>
+<tbody id="sensitivity"></tbody>
+</table>
+<p class="note"><strong>Exploratory sensitivity analysis.</strong> Removing entire sessions changes the mix of tasks. Identical inputs can arise on different paths. These comparisons cannot establish memorization.</p>
+</div>
+</div>
+<details id="comparisons" hidden>
+<summary>Input matches across datasets <span class="muted" id="edgeCounts"></span></summary>
+<div class="grid">
+<table aria-label="Matches against the reference test partition">
+<thead><tr><th>Source partition</th><th>Exact</th><th>Relative</th><th>Near</th></tr></thead>
+<tbody id="edgeRows"></tbody>
+</table>
+<div>
+<p>Each row compares one partition with the reference test set. Relative matches preserve the observations and time intervals but shift the start time. Near matches allow small differences in the images, range or bearing.</p>
+<p>The audit groups repeated pairs of matching histories into a single link called an edge. The table counts these edges. <code>matches.parquet</code> records each edge and the number of pairs it represents.</p>
+<p id="examplesNote" hidden><code>examples.parquet</code> lists labeled corpus examples separately from policy calls in <code>decisions.parquet</code>.</p>
+<p id="single" class="note" hidden>The only exact match between training and test inputs contains a single frame.</p>
+</div>
+</div>
+</details>
+</section>
+<section id="execution" aria-labelledby="executionHeading">
+<div class="row"><h2 id="executionHeading">Did the robot turn?</h2><div id="caseStatus" class="inline"><span id="outcome"></span></div></div>
+<p>Follow a search from the policy request to the active command and the first measured turn. A search begins when the robot wanders without a track. Departure trials count searches from 2 s onward.</p>
+<div id="filters">
+<label>Partition<select id="split"></select></label>
+<label>Scenario<select id="scene"></select></label>
+<label>Policy<select id="arm"></select></label>
+<label>Training seed<select id="seed"></select></label>
+</div>
+<div class="grid">
+<div>
+<div class="row"><b id="clock"></b><div class="inline key"><span style="--color:#138371">Approach</span><span style="--color:#7362bd">Wait</span><span style="--color:#ce692f">Wander</span><span class="expired">Expired</span></div></div>
+<div id="jumps" aria-label="First search events"></div>
+<div class="track">
+<div id="labels"><span>Request</span><span>Active</span><span>Heading<br>(radians)</span></div>
+<svg id="plot" role="img" aria-label="Requested and active activities above the recorded heading. The dashed line marks zero radians."></svg>
+<label for="scrub">Time</label><input id="scrub" type="range" min="0" step="1">
+<span></span><div id="axis"></div>
+</div>
+<p id="threshold"></p>
+<div class="inline" id="history">
+<label>Policy call<select id="call"></select></label>
+<button id="start">History start</button><button id="end">Call time</button>
+</div>
+<p id="historyNote"></p><div id="matches" class="inline"></div>
+</div>
+<div>
+<div class="row"><h3>Frame evidence</h3><p id="session"></p></div>
+<dl class="details" id="evidence"></dl>
+<p id="reason" class="note" hidden></p>
+</div>
+</div>
+<details><summary>Trace and model lineage</summary><dl id="keys"></dl></details>
+</section>
+<section id="sessions" aria-labelledby="sessionHeading">
+<div class="row"><h2 id="sessionHeading">How consistent is the difference across sessions?</h2>
+<select id="grouping" aria-label="Comparison and grouping" hidden></select></div>
+<p>Each group contributes one paired difference, regardless of the number of seeds or scenarios. Sessions with a shared path or recording stay together.</p>
+<div id="contrasts"></div>
+</section>
+<section id="pilot" hidden aria-labelledby="pilotHeading">
+<h2 id="pilotHeading">What changes when the robot waits once?</h2>
+<div id="pilotBody"></div>
+</section>
+<footer id="footer"></footer>
+</main>
+<script id="data" type="application/json">___BENCH_AUDIT_JSON___</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("data").textContent);
+const el=id=>document.getElementById(id);
+const set=(id,value)=>{el(id).textContent=value;};
+function add(parent,tag,value,cls){
+  const node=document.createElement(tag);
+  if(value!=null)node.textContent=value;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+function metric(id,label,value){
+  const item=add(el(id),"div");
+  add(item,"dt",label);
+  return add(item,"dd",value);
+}
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+const unit=(n,u,d=2)=>n==null?"—":fmt(n,d)+" "+u;
+const title=s=>s[0].toUpperCase()+s.slice(1).replaceAll("_"," ");
+const distinct=arr=>[...new Set(arr)];
+const pct=n=>n==null?"—":fmt(100*n,1)+"%";
+const points=n=>n==null?"—":(n>0?"+":"")+fmt(100*n,1);
+const ref=data.episodes.filter(e=>e.dataset==="reference");
+const diagnostic=data.episodes.find(e=>e.dataset==="diagnostic");
+const names={baseline:"Baseline",candidate:"Candidate"};
+const trials=Object.keys(names);
+const at=i=>i==null?"—":unit(episode.frames[i].t,"s");
+let episode,move;
+function bar(tr,n,total,cls){
+  const rate=add(add(tr,"td"),"div",null,"rate "+cls);
+  add(rate,"i").style.setProperty("--width",total?pct(n/total):"0%");
+  add(rate,"b",total?n+"/"+total:"—");
+}
+function inputs(){
+  const w=data.windows;
+  set("overview",ref.length+" reference trials · "+distinct(ref.map(e=>e.session)).length+" sessions across all partitions");
+  metric("counts","Test calls",w.test_calls.toLocaleString("en"));
+  metric("counts","Distinct histories",w.distinct_test_windows);
+  for(const split of ["development","validation"]){
+    metric("counts","Also in "+split,w[split].unique_shared_windows);
+  }
+  for(const a of trials)set(a,names[a]);
+  sensitivity();
+  el("metric").onchange=sensitivity;
+  overlaps();
+}
+function sensitivity(){
+  const field=el("metric").value;
+  el("sensitivity").replaceChildren();
+  for(const cohort of data.sensitivities){
+    const tr=add(el("sensitivity"),"tr");
+    const cell=add(tr,"td",cohort.excluded.join(", ")||"None");
+    cell.title=cohort.label;
+    for(const a of trials)bar(tr,cohort[a][field],cohort[a][field==="verified"?"trials":"departures"],a==="baseline"?"base":"cand");
+  }
+}
+function overlaps(){
+  const shown=new Set();
+  for(const item of data.matches){
+    const e=ref.find(e=>e.id===item.case&&e.seed===item.seed&&e.arm==="baseline"&&e.split==="test");
+    const key=JSON.stringify([item.case,item.frame,item.window,item.source_split,item.source_case]);
+    if(!e||shown.has(key))continue;
+    shown.add(key);
+    const btn=add(el("overlap"),"button");
+    add(btn,"b",item.case+" · "+item.session+" · "+unit(e.frames[item.frame].t,"s"));
+    add(btn,"span",title(item.source_split)+" match · "+item.source_case+" · "+item.window.slice(0,10),"muted");
+    add(btn,"span","Inspect →");
+    btn.onclick=()=>openTrial(e,item.frame);
+  }
+  set("overlapNote",shown.size?"Identical matches across training seeds appear once. A test history may occur in both earlier partitions.":"No earlier exact matches appear for these searches.");
+}
+function comparisons(){
+  const rows=data.comparisons;
+  if(!rows?.length)return;
+  const types=["exact","relative","near"];
+  el("comparisons").hidden=false;
+  set("edgeCounts",types.map(k=>rows.reduce((n,r)=>n+r[k],0)+" "+k).join(" · ")+" edges against the reference test set");
+  for(const r of rows){
+    const tr=add(el("edgeRows"),"tr");
+    add(tr,"td",title(r.dataset)+" · "+title(r.split));
+    for(const key of types)add(tr,"td",r[key]);
+    if(r.dataset==="corpus"){
+      el("examplesNote").hidden=false;
+      if(r.split==="train"&&r.single_frame===1&&r.exact===1)el("single").hidden=false;
+    }
+  }
+}
+function openTrial(e,i){
+  load(e,i);
+  el("execution").scrollIntoView({block:"start"});
+  scrub.focus({preventScroll:true});
+}
+const fields=[
+  ["split",e=>e.dataset==="diagnostic"?"diagnostic":e.split,title],
+  ["scene",e=>e.id,v=>v],
+  ["arm",e=>e.arm,v=>names[v]],
+  ["seed",e=>String(e.seed),v=>v]
+];
+function choices(select,options,value){
+  select.replaceChildren();
+  for(const [key,label] of options)add(select,"option",label).value=key;
+  select.value=value;
+}
+function filters(e){
+  let list=data.episodes;
+  for(const [id,key,label] of fields){
+    const options=distinct(list.map(key)).sort().map(v=>[v,label(v)]);
+    choices(el(id),options,key(e));
+    list=list.filter(t=>key(t)===key(e));
+  }
+}
+function change(){
+  let list=data.episodes;
+  for(const [id,key] of fields){
+    const v=el(id).value;
+    const selected=list.filter(t=>key(t)===v);
+    if(selected.length)list=selected;
+  }
+  load(list[0]);
+}
+for(const [id] of fields)el(id).onchange=change;
+const colors={approach:"#138371",wait:"#7362bd",wander:"#ce692f"};
+const plot=el("plot"), scrub=el("scrub");
+function svg(tag,attrs){
+  const shape=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,value);
+  plot.append(shape);
+  return shape;
+}
+function draw(frames){
+  plot.replaceChildren();
+  const width=plot.clientWidth;
+  const last=frames.length-1;
+  const x=i=>width*i/Math.max(1,last);
+  const heading=frames.map(f=>f.pose[2]);
+  const lo=Math.min(-.1,...heading),hi=Math.max(.1,...heading);
+  const y=i=>120-(heading[i]-lo)*52/(hi-lo);
+  const line=(x1,y1,x2,y2,stroke,attrs={})=>svg("line",{x1,y1,x2,y2,stroke,...attrs});
+  svg("rect",{id:"shade",y:0,height:128,fill:"#6288ca","fill-opacity":.15});
+  for(let i=0;i<=4;i++)line(width*i/4,0,width*i/4,128,"#d7e2e6");
+  line(0,120+lo*52/(hi-lo),width,120+lo*52/(hi-lo),"#91a7b2",{"stroke-dasharray":"3 3"});
+  svg("polyline",{points:frames.map((_,i)=>x(i)+","+y(i)).join(" "),stroke:"#24456a","stroke-width":2,fill:"none"});
+  let start=0;
+  frames.forEach((f,i)=>{
+    if(f.proposal){
+      const expired=f.status==="expired";
+      const dot=svg("circle",{cx:x(i),cy:16,r:4.5,fill:expired?"white":colors[f.proposal],stroke:expired?"#a34113":"white","stroke-width":1.5});
+      const title=document.createElementNS(dot.namespaceURI,"title");
+      title.textContent=at(i)+" · "+f.proposal+" · "+f.status;
+      dot.append(title);
+    }
+    if(i===last||frames[i+1].action!==f.action){
+      svg("rect",{x:x(start),y:37,width:Math.max(1,x(Math.min(last,i+1))-x(start)),height:17,fill:colors[f.action]});
+      start=i+1;
+    }
+  });
+  line(0,0,0,128,"#123343",{"stroke-width":1.5,id:"cursor"});
+  svg("circle",{r:4.5,fill:"#123343",stroke:"#fff","stroke-width":1.5,id:"mark"});
+  el("axis").replaceChildren();
+  for(let i=0;i<=4;i++)add(el("axis"),"span",fmt(i*frames[last].t/4,1)+" s");
+  plot.onclick=e=>seek(Math.round((e.clientX-plot.getBoundingClientRect().left)*last/width));
+  return i=>{
+    el("cursor").setAttribute("transform","translate("+x(i)+",0)");
+    el("mark").setAttribute("transform","translate("+x(i)+","+y(i)+")");
+  };
+}
+
+function seek(i){
+  const frames=episode.frames;
+  i=Math.max(0,Math.min(i,frames.length-1));
+  const f=frames[i],prior=frames[Math.max(0,i-1)];
+  scrub.value=i;
+  scrub.setAttribute("aria-valuetext",at(i)+" · Frame "+i);
+  set("clock",at(i)+" · Frame "+i);
+  move(i);
+  for(const button of el("jumps").children)button.setAttribute("aria-current",String(button.value)===String(i));
+  el("evidence").replaceChildren();
+  metric("evidence","Requested",f.proposal?title(f.proposal)+" · "+f.status:f.status==="busy"?"Policy busy":"No new request");
+  metric("evidence","Active command",title(f.action));
+  const origin=metric("evidence","Active command source",f.issued_frame==null?"Initial state":"");
+  if(f.issued_frame!=null){
+    const jump=add(origin,"button","Frame "+f.issued_frame+" · "+at(f.issued_frame)+" →","source");
+    jump.onclick=()=>{
+      el("call").value=episode.events.findIndex(v=>v.frame===f.issued_frame);
+      historyView();
+      seek(f.issued_frame);
+      scrub.focus({preventScroll:true});
+    };
+  }
+  metric("evidence","Tracker",f.tracked?"Track present":"No track");
+  metric("evidence","Position (x, y)",fmt(f.pose[0])+", "+fmt(f.pose[1])+" m");
+  metric("evidence","Heading",unit(f.pose[2],"rad",3));
+  metric("evidence","Turn since last frame",i?unit(f.pose[2]-prior.pose[2],"rad",3):"—");
+  metric("evidence","Maximum search turn",episode.max_sweep_rad==null?"No active search":unit(episode.max_sweep_rad,"rad",3));
+  metric("evidence","Wrong approach time",unit(episode.wrong_seconds,"s"));
+  metric("evidence","Closest target distance",unit(episode.min_gap_m,"m"));
+}
+function historyStart(i){
+  const cutoff=episode.frames[i].t-2;
+  return episode.frames.findIndex(f=>f.t>=cutoff-1e-8);
+}
+function historyView(){
+  const event=episode.events[Number(el("call").value)];
+  const end=event.frame,first=historyStart(end);
+  const scale=plot.clientWidth/Math.max(1,episode.frames.length-1);
+  el("shade").setAttribute("x",first*scale);
+  el("shade").setAttribute("width",Math.max(1,(end-first)*scale));
+  const span=first===end?"The policy receives a single frame at "+at(first):"The shaded input spans "+at(first)+" to "+at(end)+" ("+(1+end-first)+" frames)";
+  set("historyNote",span+". "+
+    title(event.proposal)+(event.applied_frame!=null?" took effect at "+at(event.applied_frame):event.status==="expired"?" expired before delivery":" remained pending at the final frame")+".");
+  set("window",event.window);
+  // Offer only calls that reproduce the selected input, even across policies.
+  el("matches").replaceChildren();
+  if(event.window&&data.matches.some(m=>m.window===event.window)){
+    const seen=new Set();
+    for(const trial of ref.filter(t=>t.seed===episode.seed).concat(ref.filter(t=>t.seed!==episode.seed))){
+      if(trial.id===episode.id&&trial.arm===episode.arm)continue;
+      const call=trial.events.find(v=>v.window===event.window);
+      const key=JSON.stringify([trial.id,trial.arm,call?.proposal]);
+      if(!call||seen.has(key))continue;
+      seen.add(key);
+      const link=add(el("matches"),"button",trial.id+" · "+names[trial.arm]+" · "+title(call.proposal)+" →");
+      link.onclick=()=>openTrial(trial,call.frame);
+    }
+    if(seen.size)el("matches").prepend("Same input");
+  }
+  el("start").onclick=()=>seek(first);
+  el("end").onclick=()=>seek(end);
+}
+function describeSearch(e,expired){
+  const first=e.events.find(v=>v.search_start===e.applied_frame);
+  const turn=e.events.find(v=>v.swept_frame===e.swept_frame);
+  let text="";
+  if(e.applied_frame!=null&&e.swept_frame!=null&&first&&turn&&turn.search_start!==e.applied_frame){
+    text="The first search reached "+unit(first.sweep_rad,"radians",3)+". The turn at "+at(e.swept_frame)+
+      " belongs to a later search that began at "+at(turn.search_start)+".";
+  }else if(e.applied_frame!=null&&e.swept_frame==null){
+    text="The largest recorded turn during a search was "+unit(e.max_sweep_rad,"radians",3)+
+      ", below the threshold of "+data.sweep_rad+" radians.";
+  }else if(expired===e.events.length&&e.requested_frame!=null){
+    text="Every request expired before delivery. The robot kept its initial command throughout the trial.";
+  }
+  set("reason",text);
+  el("reason").hidden=!text;
+}
+function load(e,frame){
+  if(diagnostic){
+    if(e===diagnostic&&episode&&episode!==e)priorTrial={episode,frame:Number(scrub.value)};
+    const toggle=el("diagnostic");
+    toggle.textContent=e===diagnostic?"Return to reference":"Inspect expired requests";
+  }
+  episode=e;
+  filters(e);
+  scrub.max=e.frames.length-1;
+  const expired=e.events.filter(v=>v.status==="expired").length;
+  set("session",e.session+" · "+e.events.length+(e.events.length===1?" call":" calls")+" · "+expired+" expired");
+  set("outcome",title(e.outcome)+(e.dataset==="diagnostic"?" · Diagnostic only":""));
+  describeSearch(e,expired);
+  el("jumps").replaceChildren();
+  for(const [name,i] of [["Search requested",e.requested_frame],["Search active",e.applied_frame],["Turn observed",e.swept_frame]]){
+    const button=add(el("jumps"),"button",name);
+    add(button,"b",i==null?"None":at(i));
+    button.disabled=i==null;
+    button.value=i??"";
+    button.onclick=()=>{
+      const scan=e.events.find(v=>v.swept_frame===i);
+      const origin=i===e.requested_frame?i:scan?.frame??e.frames[e.applied_frame]?.issued_frame;
+      const index=e.events.findIndex(v=>v.frame===origin);
+      if(index>=0){el("call").value=index;historyView();}
+      seek(i);
+    };
+  }
+  el("keys").replaceChildren();
+  for(const [key,value] of [
+    ["Plan",e.plan],["Simulator",e.simulator],["Source recording",e.recording],["Path",e.path],
+    ["Transform",e.transform],["Trace key",e.key],["Trace digest",e.trace_sha256],["Score key",e.score_key],
+    ["Policy",e.policy],["Training corpus",e.corpus],["Selected input",""]
+  ]){
+    if(value===undefined)continue;
+    add(el("keys"),"dt",key);
+    const code=add(add(el("keys"),"dd"),"code",value??"Unavailable");
+    if(key==="Selected input")code.id="window";
+  }
+  const i=frame??e.requested_frame??0;
+  choices(el("call"),e.events.map((v,j)=>[j,at(v.frame)+" · "+title(v.proposal)]),Math.max(0,e.events.findIndex(v=>v.frame===i)));
+  move=draw(e.frames);
+  historyView();
+  seek(i);
+}
+scrub.oninput=()=>seek(Number(scrub.value));
+el("call").onchange=()=>{historyView();seek(episode.events[Number(el("call").value)].frame);};
+window.addEventListener("resize",()=>{
+  move=draw(episode.frames);
+  historyView();
+  move(Number(scrub.value));
+});
+function sessions(){
+  const choicesByGroup=[
+    ["groups","Arrivals by session group"],
+    ["families","Arrivals by scene family"],
+    ["departures","Departure turns by session group"]
+  ].filter(([key])=>data[key]?.count);
+  el("grouping").hidden=choicesByGroup.length<2;
+  choices(el("grouping"),choicesByGroup,el("grouping").value||choicesByGroup[0]?.[0]);
+  el("grouping").onchange=sessions;
+  const g=data[el("grouping").value]||data.groups;
+  if(!g.count){el("sessions").hidden=true;document.querySelector('[href="#sessions"]').hidden=true;return;}
+  const area=el("contrasts");
+  area.className="grid";
+  area.replaceChildren();
+  const table=add(area,"table");
+  const head=add(add(table,"thead"),"tr");
+  for(const label of ["Group","Pairs",names.baseline,names.candidate,"Change"])add(head,"th",label);
+  const body=add(table,"tbody");
+  for(const row of g.rows){
+    const tr=add(body,"tr");
+    for(const value of [row.sessions?.join(", ")||row.session,row.pairs,pct(row.baseline),pct(row.candidate),points(row.delta)])add(tr,"td",value);
+  }
+  const detail=add(area,"div");
+  const turns=el("grouping").value==="departures";
+  add(detail,"h3",turns?"Mean change in observed turns after departure":"Mean change in verified arrivals");
+  add(detail,"h2",points(g.mean)+" percentage points","accent");
+  add(detail,"p","Each row shows the candidate rate minus the baseline rate in percentage points.");
+  if(g.gains!=null){
+    add(detail,"p","The candidate leads in "+g.gains+" of "+g.count+" groups, trails in "+g.regressions+" and ties in "+g.ties+".");
+    if(g.sign_p!=null)add(detail,"p","The two-sided sign test excludes ties (p = "+Number(g.sign_p).toPrecision(3)+").");
+  }
+  add(detail,"p",g.interval?"The descriptive 95% bootstrap interval spans "+points(g.interval[0])+" to "+points(g.interval[1])+" percentage points. Resampling keeps each group intact.":"Fewer than eight groups contribute. The report shows individual differences and omits the bootstrap interval.","note");
+}
+function pilot(){
+  if(!data.probes?.length)return;
+  el("pilot").hidden=el("pilotLink").hidden=false;
+  const body=el("pilotBody");
+  const total=data.probes.reduce((n,r)=>n+r.trials,0);
+  add(body,"p","In "+total+" separate simulations, Wait once replaces the first untracked search after a sighting with a wait. History is the baseline policy. Corrected is the candidate.");
+  const arms=["History","Wait once","Corrected"];
+  const table=add(body,"table");
+  const head=add(add(table,"thead"),"tr");
+  for(const label of ["Measure and clearing time",...arms])add(head,"th",label);
+  const rows=add(table,"tbody");
+  for(const condition of ["return","departure"]){
+    const arrivals=condition==="return";
+    const subset=data.probes.filter(r=>r.condition===condition);
+    for(const time of distinct(subset.map(r=>r.clear_s)).sort((a,b)=>a-b)){
+      const tr=add(rows,"tr");
+      const label=add(tr,"td",arrivals?"Arrival after return":"Active search by 5 s");
+      add(label,"span","Screen clears at "+unit(time,"s",1));
+      for(const a of arms){
+        const x=subset.find(r=>r.clear_s===time&&r.arm===a);
+        if(x)bar(tr,arrivals?x.verified:x.searched_by_5s,x.trials,a==="History"?"base":a==="Corrected"?"cand":"");
+        else add(tr,"td","—");
+      }
+    }
+  }
+  add(body,"p","Departure trials count a search that became active by 5 s. These exploratory trials remain separate from the reference benchmark.");
+}
+inputs();
+comparisons();
+sessions();
+pilot();
+set("threshold","A turn requires a net heading change of at least "+data.sweep_rad+" radians during a continuous search. The dashed line marks zero.");
+set("footer","RoboDataKit · Offline audit · All times refer to the simulation clock.");
+let priorTrial;
+if(diagnostic){
+  const button=add(el("caseStatus"),"button");
+  button.id="diagnostic";
+  button.onclick=()=>episode===diagnostic?openTrial(priorTrial.episode,priorTrial.frame):openTrial(diagnostic);
+}
+load(ref.find(e=>e.split==="test"&&e.swept_frame!=null)??ref[0]);
+</script>
+</body>
+</html>

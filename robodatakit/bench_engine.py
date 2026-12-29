@@ -136,8 +136,6 @@ def _outcome(frames):
 
 def execute(job, *, policy: Policy | None = None, override=None):
     """Live execution for built-in checkpoints or an explicitly supplied Python policy."""
-    from .scenario_async import _Drive
-
     if job["contract"] != CONTRACT or job["simulator"] != revision():
         raise ValueError("job requires a different simulator or policy contract")
     if override is not None and (
@@ -150,6 +148,13 @@ def execute(job, *, policy: Policy | None = None, override=None):
     ):
         raise ValueError("interventions require a non-test case and a valid activity")
     sensor = Sensor(job["world"], job.get("sensor", {}))
+    return _execute(job, sensor, policy, override)
+
+
+def _execute(job, sensor, policy, override=None):
+    """Advance an isolated rig. Development probes supply their own screen schedule."""
+    from .scenario_async import _Drive
+
     clock = timing_for(job)
     drive = _Drive(sensor.spec, clock, job["controller"], None)
     window = Window()
