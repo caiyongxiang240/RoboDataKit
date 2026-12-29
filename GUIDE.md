@@ -84,6 +84,10 @@ At decision 78, two newer images have already left the camera. Neither has reach
 
 A camera can deliver the right image on time and still leave the robot with a poor estimate of distance. [v2.6 · Visual perception](PERCEPTION.md) follows a person at the edge of that held-out path. Compare the visible box with the true distance, then replay the approach with a single detection missing.
 
+## Whom does the robot follow?
+
+A second person enters the scene. The robot stops 1.09 m from that person while the intended person stands 2.11 m away. [v2.7 · Target identity](IDENTITY.md) traces this error to the first change in selection. Compare the same crossing with a motion estimate and a reference image, then remove the target entirely.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -141,5 +145,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Sensor timing](LATENCY.md) | 252 approaches under 15 timing and sensor configurations | Compare the age of the inputs at actuation, missed opportunities to decide and verified arrivals on matched paths. |
 | [Closed-loop training data](TRAJECTORIES.md) | 64 simulations of four paths | Trace 10,810 training windows to the observations available at each decision. Keep all 16 variants of the validation path together. |
 | [Visual perception](PERCEPTION.md) | Two annotated videos and 216 simulated approaches | Score detections on a separate recording. Compare missed observations, tracking losses and incorrect stops under three inference delays. |
+| [Target identity](IDENTITY.md) | Two annotated recordings and 144 simulated approaches | Follow the original person across a gap. Separate a change in track number from an approach to the wrong person. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

@@ -238,4 +238,6 @@ print(changed["case"], changed["seed"], trace["events"])
 
 Use `--delays-ms 0 32 66 67 100` to examine the boundary around one decision interval. Include zero for pairing. Omitting `--calibration` runs just the landmark and pixel estimators. Each study writes to a new directory outside the dataset.
 
+When two people appear together, even an accurate estimate of distance can send the robot to the wrong person. The [tracking experiment](IDENTITY.md) keeps the camera detections fixed and tests how the robot carries an identity across frames.
+
 [Training data](TRAJECTORIES.md) · [Sensor timing](LATENCY.md) · [Guide](GUIDE.md) · [Commands](docs/README.md)
