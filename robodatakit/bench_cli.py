@@ -3,7 +3,13 @@
 import json
 from pathlib import Path
 
-COMMANDS = ("benchmark-run", "benchmark-verify", "benchmark-fit")
+COMMANDS = (
+    "benchmark-run",
+    "benchmark-verify",
+    "benchmark-fit",
+    "benchmark-audit",
+    "benchmark-audit-verify",
+)
 
 
 def register(commands):
@@ -35,6 +41,20 @@ def register(commands):
         "--simulate-review", action="store_true", help="Use verified single-decision interventions"
     )
     labels.add_argument("--review", type=Path, help="Import the human review exported by review.html")
+    integrity = commands.add_parser(
+        "benchmark-audit", help="Trace repeated inputs and verify executed behavior"
+    )
+    integrity.add_argument("directory", type=Path, help="Saved benchmark to audit")
+    integrity.add_argument("--output", type=Path, required=True, help="New audit directory")
+    integrity.add_argument("--compare", type=Path, help="Additional benchmark to index separately")
+    integrity.add_argument("--corpus", type=Path, help="Mobile activity archive extracted for training")
+    integrity.add_argument(
+        "--probes", action="store_true", help="Reproduce the fixed development study and expiry control"
+    )
+    evidence = commands.add_parser("benchmark-audit-verify", help="Check a saved integrity report")
+    evidence.add_argument("directory", type=Path)
+    for command in (integrity, evidence):
+        command.add_argument("--reference", type=Path, help="Require a matching integrity scorecard")
     for command in (run, fit):
         command.add_argument("--output", required=True, type=Path, help="New output directory")
         command.add_argument("--store", help="Ray worker storage under s3://bucket/prefix")
@@ -50,7 +70,22 @@ def dispatch(args):
     from .bench_runs import audit, run
     from .mining_runs import read
 
-    if args.command == "benchmark-verify":
+    if args.command == "benchmark-audit":
+        from .bench_audit import build
+
+        result = build(
+            args.directory,
+            args.output,
+            corpus=args.corpus,
+            compare_run=args.compare,
+            probes=args.probes,
+            reference=args.reference,
+        )
+    elif args.command == "benchmark-audit-verify":
+        from .bench_audit import verify
+
+        result = verify(args.directory, args.reference)
+    elif args.command == "benchmark-verify":
         _, artifacts, _ = audit(args.directory, replay=args.replay)
         summary = artifacts["summary"]
         if args.reference and digest(read(args.reference)) != digest(summary):

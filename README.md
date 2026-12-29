@@ -110,6 +110,8 @@ robodatakit benchmark-verify lab30 --replay --reference reference/benchmark.json
 
 Open `lab30/report.html` at the first disagreement. Both policies see the same distractor at four seconds. One turns and the other waits. Step forward one frame to see how that decision changes the next observation.
 
+Did the robot actually turn? Run `robodatakit benchmark-audit lab30 --output lab31` and open `lab31/report.html`. The [integrity audit](INTEGRITY.md) traces a request through the controller and shows which test decisions repeat an earlier observation.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?

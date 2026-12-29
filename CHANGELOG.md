@@ -1,5 +1,11 @@
 # Release history
 
+## 3.1.0
+
+- [Evaluation integrity](INTEGRITY.md) adds `benchmark-audit` and `benchmark-audit-verify`. Compare policy inputs across datasets and follow a request through delivery to measured motion in the offline report.
+- The [reference audit](reference/integrity.json) preserves the 150 original outcomes, separates 360 development probes and reports paired differences by scene group.
+- A private execution helper accepts an isolated sensor rig. Existing runs remain readable. The simulator revision changes, so exact replay of an older run requires its original environment.
+
 ## 3.0.0
 
 - [Closed-loop policy evaluation](BENCHMARK.md) pairs mobile policies on a versioned scenario plan. `benchmark-run` records the observations, decisions and subsequent motion in a synchronized offline replay.
