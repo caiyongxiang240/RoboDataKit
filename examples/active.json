@@ -1,0 +1,13 @@
+{
+  "format": "robodatakit.active/1",
+  "search": "search.json",
+  "benchmark": "benchmark.json",
+  "seed": 34,
+  "clear_frames": [60, 78, 96],
+  "sessions": [
+    {"session": "alcove-a", "distance": 3.21, "delay_ms": 0, "shirt": "blue", "turn": -1},
+    {"session": "alcove-b", "distance": 3.38, "delay_ms": 60, "shirt": "blue", "turn": 1},
+    {"session": "alcove-c", "distance": 3.53, "delay_ms": 0, "shirt": "orange", "turn": 1},
+    {"session": "alcove-d", "distance": 3.74, "delay_ms": 60, "shirt": "orange", "turn": -1}
+  ]
+}

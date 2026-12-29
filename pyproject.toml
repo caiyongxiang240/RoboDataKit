@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robodatakit"
-version = "3.3.0"
+version = "3.4.0"
 description = "Prepare robot demonstrations, train policies and evaluate their behavior in simulation"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -43,7 +43,7 @@ robodatakit = "robodatakit.cli:main"
 packages = ["robodatakit"]
 
 [tool.setuptools.package-data]
-robodatakit = ["search.html", "pair.html", "bench.html", "bench_audit.html", "mining.html", "memory.html", "identity.html", "perception.html", "latency.html", "failure.html", "scenario.html", "experiments.html", "study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
+robodatakit = ["active.html", "search.html", "pair.html", "bench.html", "bench_audit.html", "mining.html", "memory.html", "identity.html", "perception.html", "latency.html", "failure.html", "scenario.html", "experiments.html", "study.html", "annotation.html", "annotation_fixture.json", "vision.html", "training.html", "curation.html", "distribution.html", "player.html", "score.html", "review.html", "review.css", "review_store.js", "review.js"]
 
 
 [tool.ruff]

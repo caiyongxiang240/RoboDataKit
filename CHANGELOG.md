@@ -1,5 +1,11 @@
 # Release history
 
+## 3.4.0
+
+- [Active perception and policy memory](ACTIVE.md) adds `active-study`. Compare a fixed timer with policies that use recent sightings to choose when and where to turn. The offline replay follows each prediction through the search request to the measured turn.
+- The [reference study](reference/active.json) compares two rules for selecting a timer on the same development paths. Four separate validation sessions isolate the effects of search timing, turn direction and memory.
+- `active-verify` checks the saved evidence against the reference results. Add `--replay` to rerun the simulations.
+
 ## 3.3.0
 
 - [Policy search under a fixed budget](SEARCH.md) adds `search-plan` and `search-run`. Compare grid, random and adaptive searches on paired returns and departures. Resume an interrupted run from its ledger and saved simulations.

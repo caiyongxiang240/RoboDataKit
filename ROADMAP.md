@@ -46,8 +46,10 @@ The [v3.2 paired scenes](OBSERVABILITY.md) hold the screen schedule fixed as a p
 
 The [v3.3 search study](SEARCH.md) asks how long the robot should wait for that next observation. A fixed grid, a random sampler and a language model each propose 12 recovery timers per run. Across seven runs they test 34 of the 45 possible timers. The language model meets the eligibility criteria in 27 of 36 attempts, compared with 9 of 36 for random search. On separate validation paths, a timer found by random search achieves the highest clean arrival rate among eligible finalists.
 
+The [v3.4 active perception study](ACTIVE.md) breaks ties between timers by counting how often the policy receives evidence that distinguishes a return from a departure. That evidence reaches the policy in 12 of 12 development pairs, up from 9 of 12. The selected timer produces 60 clean arrivals in 72 validation pairs. Choosing which way to turn from recent sightings adds six arrivals, all in one of four sessions. Changing the timing alone shortens the wait after departure and leaves the arrival count unchanged.
+
 ## Next research question
 
-Can the robot use its last sighting to decide when and where to turn? Compare the best fixed timer with a policy that estimates the person’s direction from recent observations. Keep steering and inference delay fixed, then repeat the experiment with the observation history hidden. Measure arrivals after brief interruptions, timely turns after departures and unnecessary turns as the interruption grows longer.
+When two people come into view after an interruption, how much evidence should the robot require before following one of them? Vary the similarity of their appearances and let the robot wait when the match is uncertain. Measure how often it recovers the intended person, how long it approaches someone else and where it stops.
 
 [Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

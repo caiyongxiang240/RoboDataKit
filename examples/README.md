@@ -99,6 +99,20 @@ robodatakit search-verify lab33 --reference reference/search.json
 
 Open `lab33/report.html`. Set **Restart seed** to **7** and select **Adaptive**. Compare trials 1 and 2. The second timer waits one extra policy call before scanning. Timely turns fall from six to zero across 12 departures. Trial 3 removes the initial wait and restores all 12 turns. Under **Budget axis**, switch from **Allocated episodes** to **Computed episodes** to see how much work the runs reuse. [Policy search under a fixed budget](../SEARCH.md) explains the selection rule and the separate confirmation step.
 
+## Choose when and where to turn
+
+The [active perception study](../ACTIVE.md) uses the person’s motion before an interruption to predict where to look. The [plan](active.json) reuses the development scenes from the timer search and adds four validation sessions. Run the study from the repository root.
+
+```bash
+python -m pip install ".[benchmark]"
+robodatakit active-study examples/active.json --output lab34 --workers 3
+robodatakit active-verify lab34 --reference reference/active.json --workers 3
+```
+
+Open `lab34/report.html`. Set **Starting side** to **Right · alcove-a** and **Policy** to **Active**. Jump to **Track loss**, then **First sweep**. The robot predicts that the person has crossed to the left and turns left. Change **Starting side** to see the predicted bearing and measured turn reverse. Under **Ablations**, compare **Timing only** and **Direction only** with **Active**. Which change accounts for the six additional arrivals?
+
+Add `--replay` to the verification command to repeat the simulations.
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.

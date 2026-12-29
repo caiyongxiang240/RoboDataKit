@@ -106,6 +106,10 @@ At two seconds, a person walks behind a screen. In one scene the person continue
 
 A longer wait gives the camera another chance to see the returning person. It also costs the robot time when the person has left. [v3.3 · Policy search under a fixed budget](SEARCH.md) gives a grid search, a random search and a language model the same number of attempts to choose when to turn. Inspect one rejected timer, then follow the finalists to a separate set of paths.
 
+## Which way should the robot turn?
+
+A person disappears on the left and continues walking to the right behind the screen. By the time the robot turns toward the last sighting, the person may have crossed to the other side. [v3.4 · Active perception and policy memory](ACTIVE.md) estimates motion from recent sightings. Change the timing of the search and the direction of the turn separately to see which choice affects recovery.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -170,5 +174,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Evaluation integrity](INTEGRITY.md) | 150 benchmark trials and 360 development probes | Compare 1,173 test calls with earlier observations. Trace each search to measured motion and estimate the change across seven groups. |
 | [Paired scenes and observability](OBSERVABILITY.md) | 72 conditions in each of two new development sessions | Locate the first different observation in 136 pairs. Inspect the eight pairs whose observations match through the last shared frame. |
 | [Policy search](SEARCH.md) | One grid, three random searches and three adaptive searches with 12 proposals each | [Replay the proposals](examples/README.md#choose-a-recovery-timer), compare the number of simulations each search reuses and check the validation decision. |
+| [Active perception and policy memory](ACTIVE.md) | Ten policies on 72 validation pairs across four sessions | [Replay a turn](examples/README.md#choose-when-and-where-to-turn), compare it with the predicted direction and check when the robot first receives evidence of a return. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

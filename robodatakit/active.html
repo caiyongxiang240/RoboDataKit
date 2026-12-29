@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Active perception and policy memory · RoboDataKit</title>
+<style>
+:root{
+  --ink:#123343;--muted:#506977;--line:#d7e2e6;--indigo:#4659af;--green:#007461;
+  --accent:#a34113;--tint:#e6f5f0;--paper:#f2f6f7;--amber:#fff1e5;--soft:#f7fafb;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:12px 0}
+.row,nav,.brand,.inline,.legend,.legend span,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--green)}
+nav{gap:20px}
+a{font-size:13px;text-decoration:none;font-weight:600;color:var(--muted)}
+a:hover{color:var(--green);text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(24px,2.9vw,32px);letter-spacing:-.9px;line-height:1.25}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}
+h3{font-size:15px;letter-spacing:-.2px}
+p,footer,dt,label{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:710;text-transform:uppercase;color:var(--green)}
+.heading{margin:18px 0 15px}
+.heading p{margin-top:6px;font-size:14px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin:12px}
+section>p{margin-top:6px}
+footer{padding:0 0 24px}
+button,select{font:inherit;color:var(--ink);max-width:100%;cursor:pointer;background:white;font-size:13px;font-weight:580;min-height:36px;padding:6px 10px;border:1px solid #bdd0d6;border-radius:7px}
+select{text-overflow:ellipsis}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{cursor:default;color:var(--muted);background:var(--soft)}
+:focus-visible{outline:3px solid #ed9438;outline-offset:2px}
+label{gap:6px}
+#clock{font-size:16px;font-weight:670;letter-spacing:-.2px}
+.columns{display:grid;grid-template-columns:1.27fr 1fr;gap:22px;margin-top:16px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:7px;background:var(--paper)}
+figure{display:grid;grid-template-rows:1fr auto}
+figcaption{margin-bottom:7px;font-size:15px;font-weight:680}
+figcaption span{display:inline-flex;align-items:center;gap:6px}
+.badge{padding:3px 9px;border-radius:20px;font-weight:650;font-size:12px;background:var(--paper);color:var(--muted)}
+.pass{background:var(--tint);color:var(--green)}
+.fail{background:var(--amber);color:var(--accent)}
+.key{width:10px;height:10px;display:inline-block;background:var(--green);border-radius:50%}
+.indigo{background:var(--indigo);border-radius:2px}
+.legend{font-size:12px;color:var(--muted);gap:7px 14px}
+.legend span{gap:6px}
+.legend i{width:20px;border-top:3px solid var(--green)}
+.legend .dash{border-color:var(--indigo);border-top-style:dashed}
+.legend .shade{width:13px;height:13px;border:1px solid var(--line);background:#eaf0f3}
+#player{gap:7px;margin:12px 0;flex-wrap:nowrap}
+#play{min-width:68px;background:var(--green);border-color:var(--green);color:white}
+#play:hover{background:#07584d}
+#previous,#next{font-size:17px;padding:3px 5px;min-width:36px}
+input[type=range]{flex:1;margin:0 5px;accent-color:var(--green);cursor:pointer;min-height:32px}
+#headingChart{display:block;width:100%;height:130px;overflow:visible;cursor:crosshair;touch-action:pan-y}
+svg text{fill:var(--muted);font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{align-self:start;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:15px}
+#inspector td{font-weight:620}
+#inspector th,#inspector td{padding:6px 0 6px 5px}
+#inspector th:first-child{padding-left:0}
+#inspector th[scope=row]{font-weight:470;color:var(--muted)}
+#inspector tr:last-child>*{border-bottom:none}
+#inspector th:nth-child(2){color:var(--green)}
+#inspector th:nth-child(3){color:var(--indigo)}
+#inspector .group th{text-align:left;font-size:12px;padding:10px 0 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+#inspector .different td{color:var(--indigo)}
+#inspector .different td:nth-child(2){color:var(--green)}
+#inspector td{white-space:normal}
+#inspector table{margin:8px 0}
+#inspector table th:first-child{width:40%}
+#inspector table th:not(:first-child){width:30%}
+#inspector tbody th{white-space:normal}
+#jumps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+#jumps button{display:grid;padding:7px 4px;font-size:12px;align-content:space-between}
+#jumps span{font-size:14px;margin-top:2px;white-space:nowrap}
+#jumps button[aria-current=true]{background:var(--tint);border-color:var(--green);color:var(--green)}
+#explanation{margin:10px 0 8px;background:#eaf3f3;border-radius:7px;padding:10px 12px;font-size:13px;color:var(--ink)}
+.note{font-size:12px}
+#outcome{margin-top:9px;justify-content:space-evenly}
+details{margin-top:8px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+details p{margin:5px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;margin:12px 0}
+td,th{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+thead th{color:var(--muted);font-size:12px;background:var(--soft);vertical-align:bottom}
+th:first-child{text-align:left}
+.scroll{overflow:auto}
+tbody th,td{white-space:nowrap}
+tbody tr.selected>*{background:var(--tint)}
+td .badge{display:inline-block}
+#comparison .row{gap:12px}
+#slices th:not(:first-child), #slices td{text-align:center}
+#selection h3{margin-bottom:4px}
+.rules{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rules article{background:var(--soft);border-radius:9px;padding:14px}
+.rules article+article{background:var(--tint)}
+.timer{display:inline-block;padding:4px 9px;border-radius:6px;color:var(--green);font-weight:680;background:white;border:1px solid var(--line)}
+.rules dl{margin:10px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rules dt{font-size:12px}
+.rules dd{font-size:17px;font-weight:670}
+@media(min-width:821px){
+  #headingChart{height:clamp(140px,calc(535px - 34vw),245px)}
+}
+@media(max-width:960px){
+  section{padding:14px}
+  .columns{grid-template-columns:1.13fr 1fr;gap:14px}
+  .views{gap:8px}
+  nav{gap:12px}
+  td,th{padding:6px 5px}
+  #jumps{grid-template-columns:1fr 1fr}
+  #jumps button{display:flex;align-items:center;justify-content:space-between;padding:5px 9px}
+  #jumps span{margin:0}
+}
+@media(max-width:820px){
+  .columns{grid-template-columns:1fr}
+  #jumps{grid-template-columns:repeat(4,1fr)}
+  #jumps button{display:grid;justify-content:center}
+  #results{min-width:840px}
+  #slices{min-width:550px}
+  .scroll tr>th:first-child{position:sticky;left:0;background:white;border-right:1px solid var(--line)}
+  .scroll thead th:first-child{background:var(--soft)}
+  .scroll .selected th:first-child{background:var(--tint)}
+  #calibration table{min-width:480px}
+}
+@media(max-width:590px){
+  .heading{margin:15px 0}
+  .heading p{font-size:13px}
+  #selectors{display:grid;grid-template-columns:1.2fr 1fr;width:100%}
+  #selectors label{display:grid;gap:3px}
+  select{padding:7px 4px}
+  #headingChart{height:112px}
+  #player{gap:5px}
+  #player input{margin:0 2px}
+  section,aside{padding:12px}
+  .rules{grid-template-columns:1fr}
+  figcaption{font-size:13px}
+  figcaption.row{gap:4px}
+  .badge{font-size:11px;padding:3px 7px}
+  .legend{gap:6px 10px}
+  #jumps{grid-template-columns:1fr 1fr}
+  #jumps button{display:grid;justify-content:center;padding:5px 6px}
+  #inspector table{font-size:12px}
+}
+@media(max-width:375px){
+  figcaption.row{display:grid}
+  .badge{justify-self:start}
+  #selectors{grid-template-columns:1.12fr 1fr}
+  #inspector table th:first-child{width:38%}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<nav aria-label="Report sections"><a href="#replay">Replay</a><a href="#comparison">Ablations</a><a href="#conditions">Conditions</a><a href="#selection">Selection</a></nav>
+</div></header>
+<main>
+<div class="heading">
+<div class="eyebrow">Active perception · v3.4</div>
+<h1>Which way should the robot turn?</h1>
+<p>The robot loses sight of a person behind a screen. Compare its predictions and turns when the person returns and when the person leaves.</p>
+</div>
+<section id="replay" aria-label="Synchronized replay">
+<div class="row">
+<div id="selectors" class="inline">
+<label>Starting side<select id="scene"></select></label>
+<label>Policy<select id="policy"></select></label>
+</div>
+<output id="clock" aria-live="off"></output>
+</div>
+<p id="context"></p>
+<div class="columns">
+<div>
+<div class="views">
+<figure>
+<figcaption class="row"><span><i class="key"></i>Return</span><span class="badge" id="trackA"></span></figcaption>
+<img id="viewA" width="48" height="48" alt="Camera view delivered to the robot in the return scene">
+</figure>
+<figure>
+<figcaption class="row"><span><i class="key indigo"></i>Departure</span><span class="badge" id="trackB"></span></figcaption>
+<img id="viewB" width="48" height="48" alt="Camera view delivered to the robot in the departure scene">
+</figure>
+</div>
+<div id="player" class="inline">
+<button id="play">Play</button>
+<button id="previous" aria-label="Previous frame">‹</button>
+<input id="scrub" aria-label="Replay frame" type="range" min="0" step="1">
+<button id="next" aria-label="Next frame">›</button>
+</div>
+<div class="row">
+<h3>Heading change in radians</h3>
+<div class="legend">
+<span><i></i>Return</span><span><i class="dash"></i>Departure</span><span><i class="shade"></i>Screen</span>
+</div>
+</div>
+<svg id="headingChart" role="img" aria-label="Measured heading change from screen onset in the return and departure scenes"></svg>
+<p class="note">Heading changes start when the screen closes at 2 s. Positive angles point left and negative angles point right. Select a time to inspect the views. Playback ends with the shorter episode.</p>
+</div>
+<aside id="inspector" aria-label="Forecast and command inspector">
+<div class="row"><h2>Policy memory</h2><span class="badge" id="call"></span></div>
+<table aria-label="Latest policy call and current execution in each scene">
+<thead><tr><th scope="col">Measurement</th><th scope="col">Return</th><th scope="col">Departure</th></tr></thead>
+<tbody id="values"></tbody>
+</table>
+<p id="explanation"></p>
+<p class="note" id="status"></p>
+<div id="jumps" role="group" aria-label="Jump to an event"></div>
+<div id="outcome" class="inline" aria-label="Outcomes at the end of the two episodes"></div>
+</aside>
+</div>
+</section>
+<section id="comparison">
+<div class="row">
+<h2>What changes when the robot uses memory?</h2>
+<label>Panel<select id="panel"></select></label>
+</div>
+<p id="sample"></p>
+<p>A clean arrival reaches the returning person without approaching the other person. After a departure, a timely search turns at least 0.05 radians within four seconds. Eligibility requires preserving the timely searches of the History policy and passing checks on false stops, wrong-person exposure and deadlines.</p>
+<details>
+<summary>How the policies differ</summary>
+<p>History uses recent observations. Wait once skips its first search after losing the track. Hold waits until tracking resumes. Legacy timer and Selected timer apply two schedules chosen on the development panel.</p>
+<p>Active estimates motion from recent sightings to decide when to search and which way to turn. Timing only and Direction only enable one choice at a time. Masked keeps the time since the last sighting and removes spatial information during a loss. The gated recurrent unit (GRU) replaces the lateral velocity estimate with a learned prediction.</p>
+</details>
+<div class="scroll" role="region" aria-label="Policy outcomes" tabindex="0">
+<table id="results" aria-label="Matched policy comparison"></table>
+</div>
+<p class="note" id="criteria"></p>
+<p class="note" id="timing"></p>
+</section>
+<section id="conditions">
+<div class="row">
+<h2>Where does performance change?</h2>
+<label>Measure<select id="metric">
+<option value="clean">Clean arrivals</option>
+<option value="timely">Timely searches</option>
+<option value="informed">Different inputs at a policy call</option>
+<option value="early">Search before evidence</option>
+</select></label>
+</div>
+<p>Read the main comparison by the time the screen clears or by the person’s starting side. Each cell gives the count and the number of pairs. Darker cells indicate a higher fraction.</p>
+<p id="sliceNote" class="note" hidden></p>
+<div class="scroll" role="region" aria-label="Results grouped by condition" tabindex="0">
+<table id="slices" aria-label="Screen timing and starting side"></table>
+</div>
+</section>
+<section id="calibration">
+<div class="row">
+<h2>How accurate are the forecasts?</h2>
+<label>Forecast<select id="forecaster"></select></label>
+</div>
+<p>Each forecast during the first tracking gap contributes one prediction. Compare the mean return probability with the fraction of calls from return scenes in the same range. An exact match at an internal boundary enters the higher range.</p>
+<div class="scroll" role="region" aria-label="Probability groups" tabindex="0">
+<table id="bins" aria-label="Calibration of return forecasts"></table>
+</div>
+<p class="note" id="brier"></p>
+<p id="directionReport"></p>
+</section>
+<section id="selection">
+<h2>Which timer advances when arrivals tie?</h2>
+<p>Both rules compare eligible timers by clean arrival rate, time spent approaching the wrong person and search latency. The revised rule next favors timers that let the policy distinguish more pairs. The final comparison favors fewer changes in activity.</p>
+<div class="rules" id="rules"></div>
+<p class="note">Timer values count the initial wait, scan length and pause between scans in policy calls. Each card uses the same development panel.</p>
+</section>
+<footer>RoboDataKit · Offline report · Times refer to the simulation clock unless otherwise indicated.</footer>
+</main>
+<script>
+"use strict";
+const data=___ACTIVE_JSON___;
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls){
+  const child=document.createElement(tag);
+  if(text!=null)child.textContent=text;
+  if(cls)child.className=cls;
+  parent.append(child);
+  return child;
+}
+const seconds=t=>t.toFixed(2)+" s";
+const sec=i=>i==null?"—":seconds(i/data.fps);
+const direction=s=>s>0?"Left":"Right";
+const signed=n=>(n>0?"+":"")+n.toFixed(3);
+const pct=x=>(100*x).toFixed(1)+"%";
+const fraction=(s,key)=>s[key]+" / "+s.pairs;
+const missing="—";
+const clip=()=>data.clips[Number($("scene").value)];
+const arm=()=>$("policy").value;
+const pair=()=>clip().policies[arm()];
+const frames=()=>[pair().return,pair().departure];
+const end=()=>Math.min(...frames().map(f=>f.length))-1;
+const closed=2*data.fps;
+let index=0,playing=null;
+for(const [i,c] of data.clips.entries())$("scene").add(new Option(direction(c.side)+" · "+c.session,i));
+for(const name of data.arms)$("policy").add(new Option(name,name));
+$("policy").value="Active";
+const scrub=$("scrub");
+function command(d){
+  if(!d)return missing;
+  if(d.action==="wander")return d.turn?"Scan "+direction(d.turn).toLowerCase():"Scan · default";
+  return d.action==="approach"?"Approach":"Wait";
+}
+function lastCall(fs){
+  for(let i=index;i>=0;i--)if(fs[i].decision)return {i,d:fs[i].decision};
+  return {i:null,d:null};
+}
+const change=(fs,i)=>fs[i].heading-fs[closed].heading;
+function inspect(){
+  const both=frames(),calls=both.map(lastCall);
+  const body=$("values");
+  body.replaceChildren();
+  function row(title,values){
+    const tr=add(body,"tr");
+    add(tr,"th",title).scope="row";
+    for(const v of values)add(tr,"td",v);
+    if(values[0]!==values[1])tr.className="different";
+  }
+  function group(title){
+    const th=add(add(body,"tr",null,"group"),"th",title);
+    th.colSpan=3;
+  }
+  $("call").textContent=calls[0].i==null?"Before first call":"Last call · "+sec(calls[0].i);
+  const forecasts=calls.map(c=>c.d?.memory);
+  function forecast(key,title,format){
+    row(title,forecasts.map(m=>m?.[key]==null?missing:format(m[key])));
+  }
+  forecast("age_s","Sighting age",seconds);
+  forecast("velocity_m_s","World lateral velocity",v=>signed(v)+" m/s");
+  forecast("bearing_rad","Predicted bearing",v=>signed(v)+" rad");
+  forecast("sigma_rad","Uncertainty",v=>v.toFixed(3)+" rad");
+  forecast("return_probability","Return probability",pct);
+  group("Request and execution");
+  row("Last proposal",calls.map(c=>command(c.d)));
+  row("Active command",both.map(fs=>command(fs[index])));
+  row("Heading change",both.map(fs=>index<closed?missing:signed(change(fs,index))+" rad"));
+  const reasons=calls.map(c=>c.d?.reason);
+  const why=reasons[0]===reasons[1]?reasons[0]:null;
+  const message=$("explanation");
+  message.replaceChildren();
+  if(why){
+    add(message,"strong",why+". ");
+  }else if(reasons.every(Boolean)){
+    add(message,"strong","Return · ");
+    message.append(reasons[0]+". ");
+    add(message,"strong","Departure · ");
+    message.append(reasons[1]+". ");
+  }
+  const {public_frame,decision_frame}=pair();
+  if(public_frame==null||index<public_frame){
+    message.append("Both scenes still have identical observation histories.");
+  }else if(decision_frame==null||index<decision_frame){
+    message.append("The observations have diverged. The last policy call still used matching inputs.");
+  }else{
+    message.append("The policy has now seen different observations.");
+  }
+  const info=[];
+  if(!forecasts.some(Boolean))info.push("No forecast is available at this call.");
+  if(arm()==="Masked")info.push("Masked removes spatial information during a loss.");
+  info.push("The controller sets the default scan direction. The first sweep marks a 0.05 rad search turn after departure.");
+  $("status").textContent=info.join(" ");
+}
+function draw(){
+  const chart=$("headingChart");
+  const w=chart.clientWidth,h=chart.clientHeight;
+  const pad=40,span=w-pad-15,top=14,bottom=h-23;
+  const x=i=>pad+span*i/end();
+  const paths=frames().map(fs=>fs.slice(closed,end()+1).map((_,i)=>change(fs,i+closed)));
+  const limit=Math.max(.10,Math.ceil(10*Math.max(...paths.flat().map(Math.abs)))/10);
+  const y=n=>top+(bottom-top)*(1-n/limit)/2;
+  chart.setAttribute("viewBox","0 0 "+w+" "+h);
+  chart.replaceChildren();
+  function shape(tag,attrs,text){
+    const child=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))child.setAttribute(k,v);
+    if(text!=null)child.textContent=text;
+    chart.append(child);
+    return child;
+  }
+  shape("rect",{x:x(closed),y:top,width:x(Math.min(end(),clip().clear_frame))-x(closed),height:bottom-top,fill:"#eaf0f3"});
+  for(const n of [limit,0,-limit]){
+    shape("line",{x1:pad,y1:y(n),x2:x(end()),y2:y(n),stroke:n===0?"#9cabb6":"#d7e2e6"});
+    shape("text",{x:pad-6,y:y(n)+4,"text-anchor":"end"},(n>0?"+":"")+n.toFixed(1));
+  }
+  for(let t=0;t*data.fps<=end();t+=w<390?4:2){
+    shape("text",{x:x(t*data.fps),y:h-6,"text-anchor":"middle"},t+" s");
+  }
+  const colors=["#007461","#4659af"];
+  paths.forEach((path,j)=>{
+    shape("polyline",{points:path.map((v,i)=>x(i+closed)+","+y(v)).join(" "),stroke:colors[j],
+      "stroke-width":j?2:3,"stroke-linejoin":"round","stroke-dasharray":j?"6 4":"none",fill:"none"});
+  });
+  shape("line",{id:"position",x1:x(index),x2:x(index),y1:top-6,y2:bottom+2,stroke:"#123343","stroke-width":1.4});
+  const dots=colors.map((color,j)=>shape("circle",{r:j?3:5.5,fill:color,stroke:"white","stroke-width":"1.2"}));
+  chart.onclick=e=>{
+    pause();
+    seek(Math.round((e.clientX-chart.getBoundingClientRect().left-pad)*end()/span));
+  };
+  moveCursor=()=>{
+    for(const key of ["x1","x2"])$("position").setAttribute(key,x(index));
+    dots.forEach((circle,j)=>{
+      circle.setAttribute("visibility",index>=closed?"visible":"hidden");
+      if(index>=closed){
+        circle.setAttribute("cx",x(index));
+        circle.setAttribute("cy",y(paths[j][index-closed]));
+      }
+    });
+  };
+  moveCursor();
+}
+let moveCursor=()=>{};
+function pause(){
+  clearInterval(playing);
+  playing=null;
+  $("play").textContent="Play";
+}
+function seek(i){
+  index=Math.min(end(),Math.max(0,i));
+  scrub.value=index;
+  scrub.setAttribute("aria-valuetext",sec(index)+" · Frame "+index);
+  $("clock").textContent=sec(index)+" · Frame "+index;
+  $("previous").disabled=index===0;
+  $("next").disabled=index===end();
+  for(const [j,fs] of frames().entries()){
+    const f=fs[index],key=j?"B":"A";
+    const url=data.views[f.image],image=$("view"+key);
+    if(image.getAttribute("src")!==url)image.src=url;
+    const track=$("track"+key);
+    track.textContent=f.tracked?"Tracked":"Untracked";
+    track.className=f.tracked?"badge pass":"badge fail";
+  }
+  for(const event of $("jumps").children)event.setAttribute("aria-current",event.value===String(index));
+  inspect();
+  moveCursor();
+}
+function choose(at){
+  pause();
+  const c=clip(),r=pair(),last=end();
+  const loss=r.departure.findIndex((f,i)=>i>=closed&&!f.tracked&&r.departure[i-1]?.tracked);
+  const context=["Fixed steering","Training seed "+c.seed,"Sensor delay "+c.delay_ms+" ms","Screen clears at "+sec(c.clear_frame)];
+  if(c.shirt)context.unshift("Target in "+c.shirt);
+  if(c.turn)context.push("Default turn to the "+direction(c.turn).toLowerCase());
+  $("context").textContent=context.join(" · ");
+  const outcome=$("outcome");
+  outcome.replaceChildren();
+  add(outcome,"span",r.clean?"Clean arrival":"No clean arrival","badge "+(r.clean?"pass":"fail"));
+  add(outcome,"span",r.timely?"Timely search":"No timely search","badge "+(r.timely?"pass":"fail"));
+  $("jumps").replaceChildren();
+  for(const [title,frame] of [["Track loss",loss<0?null:loss],["First sweep",r.swept_frame],["New evidence",r.public_frame],["Informed call",r.decision_frame]]){
+    const button=add($("jumps"),"button",title);
+    add(button,"span",sec(frame));
+    button.disabled=frame==null||frame>last;
+    button.value=frame??"";
+    button.onclick=()=>{pause();seek(frame)};
+  }
+  index=Math.min(at??r.decision_frame??r.public_frame??r.swept_frame??c.clear_frame,last);
+  scrub.max=last;
+  draw();
+  seek(index);
+  compare();
+  slices();
+  if(data.scores[arm()].calibration?.length){
+    $("forecaster").value=arm();
+    calibration();
+  }
+}
+$("policy").onchange=()=>choose(index);
+$("scene").onchange=()=>choose();
+$("play").onclick=()=>{
+  if(playing!==null)return pause();
+  if(index>=end())seek(0);
+  $("play").textContent="Pause";
+  playing=setInterval(()=>{
+    seek(index+1);
+    if(index===end())pause();
+  },1000/data.fps);
+};
+$("previous").onclick=()=>{pause();seek(index-1)};
+$("next").onclick=()=>{pause();seek(index+1)};
+scrub.oninput=()=>{pause();seek(Number(scrub.value))};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+function table(id,head){
+  const target=$(id);
+  target.replaceChildren();
+  const top=add(add(target,"thead"),"tr");
+  for(const name of head)add(top,"th",name).scope="col";
+  return add(target,"tbody");
+}
+function policyRow(body,name){
+  const tr=add(body,"tr",null,name===arm()?"selected":null);
+  add(tr,"th",name).scope="row";
+  return tr;
+}
+const panel=$("panel");
+panel.add(new Option("Main comparison · Fixed steering",""));
+const delayName={zero:"Zero delay",profile:"Measured delay",stress:"80 ms delay"};
+for(const [i,c] of data.conditions.entries()){
+  const control=c.controller==="fixed"?"Fixed steering":"Pursuit";
+  panel.add(new Option(control+" · "+delayName[c.delay],i));
+}
+function compare(){
+  const setting=panel.value===""?null:data.conditions[Number(panel.value)];
+  const scores=setting?setting.scores:data.scores;
+  const n=scores[data.arms[0]].pairs;
+  $("sample").textContent=(setting?"Diagnostic panel":"Main comparison")+" · "+n+" pairs per policy. "+
+    (setting?"Each pair uses the longest screen interval and training seed 29.":"Each pair tests a return and a departure with matching observations before the screen clears.");
+  const head=["Policy","Clean arrivals","Timely searches","Informed pairs","Search before evidence","Search delay","Rotation","Eligibility"];
+  if(setting)head.splice(1,0,"Inference");
+  const body=table("results",head);
+  const reasons=new Set();
+  for(const name of data.arms){
+    const s=scores[name],row=policyRow(body,name);
+    if(setting)add(row,"td",({zero:0,profile:data.profile[name],stress:80}[setting.delay])+" ms");
+    for(const key of ["clean","timely","informed","early"])add(row,"td",fraction(s,key));
+    add(row,"td",seconds(s.latency_s));
+    add(row,"td",s.rotation_rad.toFixed(3)+" rad");
+    add(add(row,"td"),"span",s.eligible?"Eligible":"Rejected","badge "+(s.eligible?"pass":"fail"));
+    if(!s.eligible)reasons.add(name+" ("+s.reasons.join(", ")+")");
+  }
+  $("criteria").textContent="A pair is informed when a policy call receives different inputs in the two scenes. Search before evidence counts returns with an untracked scan before the first distinguishing observation, including returns with no such observation. Mean search delay uses the episode deadline for missing sweeps. Rotation averages absolute search motion per episode.";
+  const note=setting?.delay==="profile"?"The simulation uses the 95th percentile of each policy’s inference time on development observations from History, rounded up to at least one millisecond. ":"";
+  $("timing").textContent=note+(reasons.size?"Rejected policies include "+[...reasons].join(", ")+".":"All policies passed the eligibility checks.");
+}
+panel.onchange=compare;
+if(data.by_clear[0].scores.Active.avoidable!=null){
+  $("metric").add(new Option("Early scan with clean Hold arrival","avoidable"));
+}
+function slices(){
+  const key=$("metric").value;
+  $("sliceNote").hidden=key!=="avoidable";
+  $("sliceNote").textContent="This measure counts early searches on returns where Hold reached the person cleanly in the same case and training seed.";
+  const body=table("slices",["Policy",...data.by_clear.map(c=>sec(c.frame)),...data.by_side.map(c=>direction(c.side)+" start")]);
+  for(const name of data.arms){
+    const row=policyRow(body,name);
+    for(const item of [...data.by_clear,...data.by_side]){
+      const s=item.scores[name];
+      const cell=add(row,"td",fraction(s,key));
+      cell.style.backgroundColor="rgba(0,116,97,"+(s.pairs ? .24*s[key]/s.pairs : 0)+")";
+    }
+  }
+}
+$("metric").onchange=slices;
+function calibration(){
+  const s=data.scores[$("forecaster").value];
+  const body=table("bins",["Predicted range","Calls","Mean prediction","Observed returns"]);
+  for(const r of s.calibration){
+    const row=add(body,"tr");
+    add(row,"th",pct(r.low)+" – "+pct(r.high)).scope="row";
+    add(row,"td",r.count);
+    add(row,"td",pct(r.probability));
+    add(row,"td",pct(r.observed));
+  }
+  $("brier").textContent="Mean squared probability error (Brier score) · "+s.brier.toFixed(4)+". Calls within an episode are related. These frequencies describe the selected policy’s observations.";
+  const summary=$("directionReport");
+  summary.hidden=!s.direction_predictions;
+  if(!summary.hidden){
+    summary.textContent="The predicted lateral direction matched the next second of motion in "+s.direction_hits+" of "+s.direction_predictions+
+      " return episodes. Each episode contributes its first nonzero prediction with a sighting at least one second old and measurable subsequent motion.";
+    if(s.bearing_mae_rad!=null)summary.textContent+=" The mean absolute bearing error was "+s.bearing_mae_rad.toFixed(3)+" rad.";
+  }
+}
+for(const name of data.arms)if(data.scores[name].calibration?.length)$("forecaster").add(new Option(name,name));
+$("forecaster").onchange=calibration;
+if($("forecaster").options.length)calibration();else $("calibration").hidden=true;
+for(const key of ["legacy","revised"]){
+  const {timer,score}=data.selection[key];
+  const card=add($("rules"),"article");
+  const heading=add(card,"div",null,"row");
+  add(heading,"h3",key==="legacy"?"Earlier rule":"Revised rule");
+  add(heading,"span",timer.join(" / "),"timer");
+  const stats=add(card,"dl");
+  for(const [label,value] of [["Clean arrivals",fraction(score,"clean")],["Informed pairs",fraction(score,"informed")],["Activity changes",score.transitions]]){
+    const cell=add(stats,"div");
+    add(cell,"dt",label);
+    add(cell,"dd",value);
+  }
+}
+choose();
+new ResizeObserver(draw).observe($("headingChart"));
+</script>
+</body>
+</html>
