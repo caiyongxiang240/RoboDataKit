@@ -1,0 +1,390 @@
+{
+  "format": "robodatakit.benchmark.profile/1",
+  "plan": "39d9f40f4bc36dffb844b4b0557ee158c77e1deffb6143ee08315f31d2a840b1",
+  "environment": {
+    "platform": "Darwin",
+    "architecture": "arm64",
+    "processor": "Apple M5",
+    "logical_cpus": 10,
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "thread_limits": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "warmup": 1,
+  "repeats": 5,
+  "clock": "perf_counter_ns",
+  "recovery_s": 3.0,
+  "profiles": {
+    "crossing": {
+      "case": "screen-1",
+      "job": "36939f2e2e2e45161016441982464653bdba7c3bb06099395ec4b24df29e408a",
+      "seed": 29,
+      "policy": "history",
+      "world": "crossing",
+      "gait_sha256": null,
+      "motion_id": null,
+      "color_size": [
+        160,
+        120
+      ],
+      "depth_size": [
+        160,
+        120
+      ],
+      "policy_size": [
+        48,
+        48
+      ],
+      "simulated_s": 14.933333333333334,
+      "score": {
+        "outcome": "timeout",
+        "departure": false,
+        "frames": 225,
+        "wrong_commands": 0,
+        "failed": true,
+        "losses": 2,
+        "recovered": 1,
+        "first_loss": 30,
+        "first_search": 60,
+        "switches": 0,
+        "expired": 0,
+        "busy": 0
+      },
+      "final_gap_m": 3.0368850549615503,
+      "bytes": 238276,
+      "timings": {
+        "capture": {
+          "wall_s": [
+            0.023767792,
+            0.023516625,
+            0.023898833,
+            0.023349792,
+            0.023071334
+          ],
+          "median_s": 0.023516625,
+          "realtime_factor": 635.011755867746
+        },
+        "track": {
+          "wall_s": [
+            0.006204875,
+            0.00621725,
+            0.00620525,
+            0.0061475,
+            0.0061195
+          ],
+          "median_s": 0.006204875,
+          "realtime_factor": 2406.709777929988
+        },
+        "render_policy_view": {
+          "wall_s": [
+            0.01490275,
+            0.014869667,
+            0.014932125,
+            0.0149955,
+            0.014908208
+          ],
+          "median_s": 0.014908208,
+          "realtime_factor": 1001.6853355771085
+        },
+        "encode": {
+          "wall_s": [
+            0.007026,
+            0.006979875,
+            0.007335417,
+            0.007832666,
+            0.007537666
+          ],
+          "median_s": 0.007335417,
+          "realtime_factor": 2035.785195760968
+        },
+        "execute": {
+          "wall_s": [
+            0.084092083,
+            0.08426075,
+            0.083769416,
+            0.083434709,
+            0.083304709
+          ],
+          "median_s": 0.083769416,
+          "realtime_factor": 178.26712953726852
+        },
+        "simulate": {
+          "wall_s": [
+            0.091520208,
+            0.091189458,
+            0.091405583,
+            0.091945792,
+            0.091963166
+          ],
+          "median_s": 0.091520208,
+          "realtime_factor": 163.16979232972605
+        }
+      },
+      "inference": {
+        "calls": 75,
+        "p50_us": 32.709,
+        "p95_us": 37.0213
+      }
+    },
+    "single": {
+      "case": "side-step",
+      "job": "b22ae90a26e239da8880692288f45da02c80b72d245eebf93d059c56595db937",
+      "seed": 29,
+      "policy": "history",
+      "world": "single",
+      "gait_sha256": null,
+      "motion_id": null,
+      "color_size": [
+        640,
+        480
+      ],
+      "depth_size": [
+        40,
+        30
+      ],
+      "policy_size": [
+        48,
+        48
+      ],
+      "simulated_s": 7.266666666666667,
+      "score": {
+        "outcome": "false_stop",
+        "departure": false,
+        "frames": 110,
+        "wrong_commands": 0,
+        "failed": true,
+        "losses": 0,
+        "recovered": 0,
+        "first_loss": null,
+        "first_search": null,
+        "switches": 0,
+        "expired": 0,
+        "busy": 0
+      },
+      "final_gap_m": 1.3909723217950805,
+      "bytes": 111776,
+      "timings": {
+        "capture": {
+          "wall_s": [
+            0.012022917,
+            0.00832325,
+            0.00783725,
+            0.007978125,
+            0.008122792
+          ],
+          "median_s": 0.008122792,
+          "realtime_factor": 894.6020859165994
+        },
+        "track": {
+          "wall_s": [
+            3.95e-05,
+            4.0417e-05,
+            3.9292e-05,
+            3.9042e-05,
+            3.925e-05
+          ],
+          "median_s": 3.9292e-05,
+          "realtime_factor": 184940.10655264853
+        },
+        "render_policy_view": {
+          "wall_s": [
+            0.0843855,
+            0.084585416,
+            0.084651916,
+            0.083901666,
+            0.084409417
+          ],
+          "median_s": 0.084409417,
+          "realtime_factor": 86.08834090948248
+        },
+        "encode": {
+          "wall_s": [
+            0.00363525,
+            0.003599417,
+            0.003599458,
+            0.003579959,
+            0.003571583
+          ],
+          "median_s": 0.003599417,
+          "realtime_factor": 2018.845459324848
+        },
+        "execute": {
+          "wall_s": [
+            0.012369125,
+            0.012103041,
+            0.0120215,
+            0.01218575,
+            0.012125667
+          ],
+          "median_s": 0.012125667,
+          "realtime_factor": 599.2797482123389
+        },
+        "simulate": {
+          "wall_s": [
+            0.015791167,
+            0.015697292,
+            0.016169791,
+            0.015602833,
+            0.015656625
+          ],
+          "median_s": 0.015697292,
+          "realtime_factor": 462.9248577822637
+        },
+        "simulate_cold_images": {
+          "wall_s": [
+            0.101945792,
+            0.10228175,
+            0.101824667,
+            0.102602584,
+            0.103131666
+          ],
+          "median_s": 0.10228175,
+          "realtime_factor": 71.04558405254765
+        }
+      },
+      "inference": {
+        "calls": 40,
+        "p50_us": 31.2085,
+        "p95_us": 35.63509999999998
+      }
+    },
+    "recording": {
+      "case": "side-step",
+      "job": "87dabe9a7e5f88a80bed880b3c40709ad7adb0e70c0615340eab423ae530fc0f",
+      "seed": 29,
+      "policy": "history",
+      "world": "single",
+      "gait_sha256": "8c91258d0316477fabffa48b041ea9cfb980e89a5096ba9d235e2d4156dfb8a2",
+      "motion_id": "3640d7be3a325b441f40022209afbf898291f49fe8f172db3220cdac1be61d41",
+      "color_size": [
+        640,
+        480
+      ],
+      "depth_size": [
+        40,
+        30
+      ],
+      "policy_size": [
+        48,
+        48
+      ],
+      "simulated_s": 6.866666666666666,
+      "score": {
+        "outcome": "false_stop",
+        "departure": false,
+        "frames": 104,
+        "wrong_commands": 0,
+        "failed": true,
+        "losses": 0,
+        "recovered": 0,
+        "first_loss": null,
+        "first_search": null,
+        "switches": 0,
+        "expired": 0,
+        "busy": 0
+      },
+      "final_gap_m": 1.4363268824838165,
+      "bytes": 197158,
+      "timings": {
+        "capture": {
+          "wall_s": [
+            0.007823584,
+            0.007598125,
+            0.0074965,
+            0.007650584,
+            0.007581041
+          ],
+          "median_s": 0.007598125,
+          "realtime_factor": 903.7317320610896
+        },
+        "track": {
+          "wall_s": [
+            3.625e-05,
+            3.6e-05,
+            3.6167e-05,
+            3.425e-05,
+            3.4875e-05
+          ],
+          "median_s": 3.6e-05,
+          "realtime_factor": 190740.74074074073
+        },
+        "render_policy_view": {
+          "wall_s": [
+            0.080028583,
+            0.083835792,
+            0.079649625,
+            0.086539667,
+            0.082199666
+          ],
+          "median_s": 0.082199666,
+          "realtime_factor": 83.536430265625
+        },
+        "encode": {
+          "wall_s": [
+            0.005219042,
+            0.005201333,
+            0.00526225,
+            0.005135291,
+            0.005287583
+          ],
+          "median_s": 0.005219042,
+          "realtime_factor": 1315.6948471897076
+        },
+        "execute": {
+          "wall_s": [
+            0.016147334,
+            0.015627625,
+            0.015633708,
+            0.015549667,
+            0.015711834
+          ],
+          "median_s": 0.015633708,
+          "realtime_factor": 439.2218830405855
+        },
+        "simulate": {
+          "wall_s": [
+            0.02120725,
+            0.021303584,
+            0.021179833,
+            0.021349166,
+            0.021596917
+          ],
+          "median_s": 0.021303584,
+          "realtime_factor": 322.324481489437
+        },
+        "simulate_cold_images": {
+          "wall_s": [
+            0.102892333,
+            0.102987083,
+            0.10300725,
+            0.103055459,
+            0.103512
+          ],
+          "median_s": 0.10300725,
+          "realtime_factor": 66.66197444031043
+        }
+      },
+      "inference": {
+        "calls": 35,
+        "p50_us": 32.041,
+        "p95_us": 37.5586
+      }
+    }
+  },
+  "gait_comparison": {
+    "common_frames": 104,
+    "first_difference": {
+      "view_sha256": 0,
+      "state": 0,
+      "proposal": null,
+      "action": null,
+      "control": 0,
+      "pose": 1
+    }
+  }
+}
