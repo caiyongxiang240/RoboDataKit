@@ -39,6 +39,12 @@ jobs:
           python -m zipfile -e reference/memory-activities.zip lab31-data
           robodatakit benchmark-audit lab30-full --corpus lab31-data --probes --output lab31
           robodatakit benchmark-audit-verify lab31 --reference reference/integrity.json
+      - name: Replay paired scenarios and verify the observability reference
+        run: |
+          robodatakit pair-plan examples/paired.json --output lab32-plan
+          robodatakit pair-run lab32-plan --benchmark examples/benchmark.json --depth --audit lab31 --output lab32
+          robodatakit pair-verify lab32 --replay --reference reference/observability.json
+          test -s lab32/report.html
       - name: Measure CPU performance over three repetitions
         run: |
           python examples/bench_profile.py examples/benchmark.json --output lab30-profile --repeats 3
@@ -51,4 +57,5 @@ jobs:
             lab30-full/
             lab30-profile/
             lab31/
+            lab32/
           if-no-files-found: error
