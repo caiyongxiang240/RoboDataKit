@@ -204,6 +204,7 @@ def main(argv=None):
         vision_cli,
         vla_cli,
         perception_cli,
+        identity_cli,
         scenario_cli,
     )
 
@@ -220,8 +221,11 @@ def main(argv=None):
     vla_cli.register(commands)
     scenario_cli.register(commands)
     perception_cli.register(commands)
+    identity_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in identity_cli.COMMANDS:
+            return identity_cli.dispatch(args)
         if args.command in perception_cli.COMMANDS:
             return perception_cli.dispatch(args)
         if args.command in scenario_cli.COMMANDS:

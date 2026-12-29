@@ -30,9 +30,11 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Visual perception](PERCEPTION.md) measures missed detections in annotated street footage and distance errors on the held-out simulated path. Suppressing one detection changes the first command at startup. The same intervention a second later leaves every command intact.
 
+[Target identity](IDENTITY.md) follows a designated person among distractors. In a controlled interruption the nearest-person rule issues 12 incorrect approach commands before returning to the right person. The final distance alone hides that error.
+
 ## Toward v3.0
 
-What happens when two people cross and the detector finds both of them? A robot could keep a track throughout the crossing and still approach the wrong person. The next experiment can vary the separation between people, hold their paths fixed and measure whether the robot returns to the intended person after an occlusion.
+How much of a successful recovery comes from the policy’s memory, and how much comes from steering? A paired comparison can give each policy the same observation history, hold the controller and decision clock fixed, then repeat the comparison with each model’s measured latency.
 
 ## Next research question
 

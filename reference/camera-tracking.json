@@ -1,0 +1,112 @@
+{
+  "format": "robodatakit.camera-tracking/1",
+  "detection_reference": "camera-detection.json",
+  "reference_sha256": "8a496171b761ac866707833e03a38da14b25b016c5e4d4994e8cb2c675e6ce09",
+  "weights_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+  "hz": 25,
+  "horizon_s": 3.0,
+  "score_threshold": 0.2,
+  "iou_threshold": 0.5,
+  "calibration": {
+    "sequence": "TUD-Campus",
+    "methods": {
+      "motion": {
+        "frames": 71,
+        "tp": 300,
+        "fp": 48,
+        "fn": 59,
+        "precision": 0.8620689655172413,
+        "recall": 0.8356545961002786,
+        "identities": 8,
+        "tracks": 14,
+        "transitions": 292,
+        "switches": 16,
+        "adjacent_switches": 8,
+        "gap_switches": 8,
+        "fragmentations": 15,
+        "eligible_returns": 15,
+        "changed_returns": 8,
+        "borrowed_returns": 3,
+        "correct_returns": 4,
+        "return_rate": 0.26666666666666666
+      },
+      "appearance": {
+        "frames": 71,
+        "tp": 300,
+        "fp": 48,
+        "fn": 59,
+        "precision": 0.8620689655172413,
+        "recall": 0.8356545961002786,
+        "identities": 8,
+        "tracks": 13,
+        "transitions": 292,
+        "switches": 14,
+        "adjacent_switches": 7,
+        "gap_switches": 7,
+        "fragmentations": 15,
+        "eligible_returns": 15,
+        "changed_returns": 7,
+        "borrowed_returns": 4,
+        "correct_returns": 4,
+        "return_rate": 0.26666666666666666
+      }
+    },
+    "paired_returns": {
+      "both": 2,
+      "motion_only": 2,
+      "appearance_only": 2,
+      "neither": 9
+    }
+  },
+  "evaluation": {
+    "sequence": "TUD-Stadtmitte",
+    "methods": {
+      "motion": {
+        "frames": 179,
+        "tp": 918,
+        "fp": 75,
+        "fn": 238,
+        "precision": 0.9244712990936556,
+        "recall": 0.7941176470588235,
+        "identities": 10,
+        "tracks": 20,
+        "transitions": 908,
+        "switches": 30,
+        "adjacent_switches": 20,
+        "gap_switches": 10,
+        "fragmentations": 15,
+        "eligible_returns": 15,
+        "changed_returns": 10,
+        "borrowed_returns": 1,
+        "correct_returns": 4,
+        "return_rate": 0.26666666666666666
+      },
+      "appearance": {
+        "frames": 179,
+        "tp": 918,
+        "fp": 75,
+        "fn": 238,
+        "precision": 0.9244712990936556,
+        "recall": 0.7941176470588235,
+        "identities": 10,
+        "tracks": 24,
+        "transitions": 908,
+        "switches": 31,
+        "adjacent_switches": 22,
+        "gap_switches": 9,
+        "fragmentations": 15,
+        "eligible_returns": 15,
+        "changed_returns": 9,
+        "borrowed_returns": 1,
+        "correct_returns": 5,
+        "return_rate": 0.3333333333333333
+      }
+    },
+    "paired_returns": {
+      "both": 4,
+      "motion_only": 0,
+      "appearance_only": 1,
+      "neither": 10
+    }
+  }
+}

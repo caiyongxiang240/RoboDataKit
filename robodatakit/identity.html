@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Following the intended person · RoboDataKit</title>
+<style>
+:root{--ink:#102e3c;--muted:#506876;--line:#d6e1e5;--sea:#007469;--hit:#269987;--miss:#db6432;--idle:#acbdc9}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1160px,94%);margin:auto}
+.row,.group,.brand,button,.toggle{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div{padding:10px 0}
+.brand{font-size:19px;letter-spacing:-.6px;font-weight:730}
+.brand svg,.kicker{color:var(--sea)}
+.kicker{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px}
+h1,h2,h3,p{margin:0}
+h1{margin:19px 0 4px;font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:15px;letter-spacing:-.25px}
+p,label,footer{color:var(--muted);font-size:13px}
+main>p{font-size:15px}
+section{margin:15px 0 0;padding:16px 18px;background:#fff;border-radius:12px;border:1px solid var(--line)}
+select,button,input{font:inherit;color:var(--ink);max-width:100%;cursor:pointer;accent-color:var(--sea)}
+button,select{background:white;border-radius:7px;border:1px solid #c8d6db;font-size:13px;min-height:34px;padding:6px 10px;font-weight:550}
+button{justify-content:center;gap:6px}
+button:hover:enabled,select:hover{background:#f0f9f7;border-color:#80b5af}
+button:disabled{color:#728493;border-color:#e0e7ed;cursor:default}
+select{min-width:0;text-overflow:ellipsis}
+:focus-visible{outline:3px solid #f5a74b;outline-offset:2px}
+#reference{width:48px;height:54px;background:#e5eef1;border:1px solid var(--line);border-radius:7px;image-rendering:pixelated;overflow:hidden}
+#reference svg{display:block;margin:auto}
+.scenario{display:flex;align-items:center;gap:9px;min-width:0}
+#scenario{max-width:min(54vw,500px)}
+.toggle{cursor:pointer;gap:5px;flex-wrap:nowrap}
+.toggle input{margin:0}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:13px 0}
+.viewhead{padding-bottom:7px}
+.tag{padding:3px 8px;border-radius:5px;font-size:12px;font-weight:650;background:#edf2f5;color:var(--muted)}
+.hit{background:#def6ef;color:#006356}
+.miss{background:#fff0e5;color:#a23c11}
+.camera{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:#172e40}
+.camera img,.camera svg{position:absolute;inset:0;width:100%;height:100%}
+.camera img{image-rendering:pixelated}
+.camera svg{filter:drop-shadow(0 1px 1px #0c2136a8)}
+.frozen{position:absolute;bottom:8px;right:8px;border-radius:4px;padding:2px 7px;background:#102738e8;color:white;font-size:12px}
+.readout{display:grid;grid-template-columns:auto auto auto;gap:6px;justify-content:space-between;margin-top:8px}
+.readout span,.legend{color:var(--muted);font-size:12px}
+.readout b{display:block;font-size:14px;font-weight:650}
+.readout div:last-child{text-align:right}
+.transport{border-top:1px solid var(--line);padding-top:13px}
+#play{background:var(--sea);color:white;border-color:transparent;min-width:80px}
+#play:hover{background:#035d55}
+#play svg{fill:currentColor}
+#prev,#next{padding:6px 8px}
+#clock{font-weight:700;min-width:58px;text-align:center}
+.controls{gap:6px}
+.legend{gap:13px}
+.legend i{display:inline-block;background:var(--c);border-radius:2px;width:10px;height:10px;margin-right:5px;vertical-align:baseline}
+.traces{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:6px 10px;font-size:12px;margin:13px 0 4px}
+.track{height:14px;position:relative;display:flex;border-radius:3px;cursor:pointer;background:#f0f4f6}
+.track span:first-child{border-radius:3px 0 0 3px}
+.track span:last-child{border-radius:0 3px 3px 0}
+.track:after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--position);width:2px;transform:translateX(-1px);background:#102e3c;box-shadow:0 0 0 1px #ffffffcc}
+#scrub{width:100%;min-width:0;margin:0;height:18px}
+#interval{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:5px 0 8px;font-size:13px}
+td,th{padding:7px 4px;text-align:right;border-bottom:1px solid #e3ebee}
+th{font-size:12px;font-weight:550;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:650}
+.rate{display:inline-block;width:80px;height:7px;background:#e9f0f2;border-radius:3px;margin-right:10px;overflow:hidden}
+.rate i{display:block;height:100%;background:var(--hit)}
+td:nth-child(2) b{display:inline-block;min-width:49px}
+footer{padding:14px 0 20px;font-size:12px}
+@media(max-width:950px){
+.panels{gap:10px}
+.viewhead h3{font-size:14px}
+.tag{font-size:11px;padding:3px 6px}
+.readout{grid-template-columns:1fr auto}
+.readout div:last-child{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.readout div:nth-child(2){text-align:right}
+.rate{display:none}
+}
+@media(max-width:760px){
+section{padding:13px}
+#scenario{max-width:100%;flex:1}
+.scenario{width:100%;order:3}
+.panels{grid-template-columns:1fr}
+article{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(105px,1fr);gap:0 14px;border-top:1px solid var(--line);padding-top:10px}
+.viewhead{grid-column:1/-1}
+.readout{display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
+.readout div:nth-child(2),.readout div:last-child{display:block;text-align:left}
+header .kicker{letter-spacing:.6px;font-size:10px}
+table,tbody{display:block}
+thead{position:absolute;clip-path:inset(50%)}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px 0;border-bottom:1px solid var(--line)}
+td{display:block;border:0;text-align:left;padding:0}
+td:first-child{grid-column:1/-1}
+td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+}
+@media(max-width:500px){
+header .kicker{display:none}
+.traces{grid-template-columns:88px 1fr;gap:5px}
+button,select{padding:6px}
+#play{min-width:65px}
+#speed{padding:6px 2px}
+.readout{gap:2px}
+.readout b{font-size:13px}
+.legend{gap:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<span class="kicker">Multi-person tracking · Closed-loop simulation</span></div></header>
+<main>
+<h1>Following the intended person</h1>
+<p>Two people cross paths. Can the robot find the intended person again after losing sight of them?</p>
+<section aria-label="Synchronized approaches">
+<div class="row">
+<div class="group"><div id="reference"></div><div><strong>Intended person</strong><p>Initial shirt crop</p></div></div>
+<label class="scenario">Scenario<select id="scenario"></select></label>
+<label class="toggle"><input id="boxes" type="checkbox" checked> Track boxes</label>
+</div>
+<div id="views" class="panels"></div>
+<template id="view">
+<article>
+<div class="viewhead row"><h3></h3><span class="tag"></span></div>
+<div class="camera">
+<img alt="">
+<svg viewBox="0 0 160 120" aria-hidden="true"></svg>
+<span class="frozen" hidden></span>
+</div>
+<div class="readout">
+<div><span>State</span><b></b></div>
+<div><span>Target gap</span><b></b></div>
+<div><span>Final outcome</span><b></b></div>
+</div>
+</article>
+</template>
+<div class="row transport">
+<div class="group controls">
+<button type="button" id="play"><svg width="12" height="12" aria-hidden="true" viewBox="0 0 12 12"><path d="M1 0L11 6 1 12Z"/></svg><span>Play</span></button>
+<button type="button" id="prev" aria-label="Previous frame" title="Previous frame"><svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M2 1H4V13H2ZM12 1L5 7 12 13Z"/></svg></button>
+<button type="button" id="next" aria-label="Next frame" title="Next frame"><svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M10 1H12V13H10ZM2 1L9 7 2 13Z"/></svg></button>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<output id="clock" for="scrub"></output>
+</div>
+<div class="group controls">
+<button type="button" id="occlusion">Occlusion</button>
+<button type="button" id="wrong">First wrong approach</button>
+</div>
+<div class="group legend">
+<span><i style="--c:var(--hit)"></i>Target</span><span><i style="--c:var(--miss)"></i>Distractor</span><span><i style="--c:var(--idle)"></i>No selection</span>
+</div>
+</div>
+<div id="tracks" class="traces">
+<span>Elapsed time</span><input id="scrub" type="range" step="1" min="0" value="0" aria-label="Synchronized frame">
+</div>
+<div class="row"><p id="interval"></p><p>Each strip shows whom the robot selected. A finished run holds its last image.</p></div>
+</section>
+<section>
+<div class="row"><h2>Results across all scenarios</h2><span class="kicker" id="total"></span></div>
+<table>
+<thead><tr><th>Method</th><th>Verified arrivals</th><th>Stops at distractor</th><th>False approaches</th><th>Switches</th><th>Recovered within 3 s</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<p>False approaches count runs with at least one approach to the distractor. Switches count changes of person. Recovery uses the number of losses as its denominator.</p>
+</section>
+<footer>Track numbers belong to a single run. Solid boxes mark the selected track. The target gap measures the true distance to the intended person, even when the robot selects someone else.</footer>
+</main>
+<script type="application/json" id="data">___IDENTITY_JSON___</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId("data").textContent);
+const scenario=byId("scenario"),scrub=byId("scrub"),tracks=byId("tracks");
+const methods={nearest:"Nearest person",motion:"Motion",appearance:"Appearance"};
+const outcomes={verified:"Verified",wrong_person:"Wrong person",false_stop:"False stop",timeout:"Timeout"};
+const states={start:"Starting",follow:"Following",lost:"Lost",search:"Searching",stop:"Stopped",timeout:"Timed out"};
+const source=frame=>"data:image/png;base64,"+frame.image;
+const seconds=t=>t.toFixed(2)+" s";
+const statusOf=f=>f.correct===true?"hit":f.actor===2?"miss":"idle";
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
+function add(parent,name,value=""){
+  const node=document.createElement(name);
+  node.textContent=value;
+  parent.append(node);
+  return node;
+}
+function svg(parent,name,attrs){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  parent.append(node);
+  return node;
+}
+function reference(scene){
+  const holder=byId("reference");
+  holder.replaceChildren();
+  const [x,y,right,bottom]=scene.reference_box;
+  holder.style.width=2+Math.min(58,52*(right-x)/(bottom-y))+"px";
+  const crop=svg(holder,"svg",{width:"100%",height:"100%",viewBox:[x,y,right-x,bottom-y].join(" "),
+    preserveAspectRatio:"xMidYMid slice",
+    role:"img","aria-label":"Target crop at the start of the approach"});
+  svg(crop,"image",{href:source(scene.runs[0].frames[0]),width:160,height:120});
+}
+function annotate(overlay,frame){
+  overlay.replaceChildren();
+  if(!byId("boxes").checked)return;
+  // Draw the selected track last so its outline remains visible during a crossing.
+  const ordered=frame.boxes.slice().sort((a,b)=>Number(a.track===frame.selected)-Number(b.track===frame.selected));
+  for(const detection of ordered){
+    const selected=detection.track===frame.selected;
+    const color=selected?(frame.correct?"#65ffcc":"#ffab68"):"#f3f7fa";
+    const [x,y,right,bottom]=detection.box;
+    svg(overlay,"rect",{x,y,width:right-x,height:bottom-y,fill:"none",stroke:color,
+      "stroke-width":selected?1.2:.8,"stroke-dasharray":selected?"none":"3 2"});
+    const label="T"+detection.track,w=5+label.length*3.65;
+    const left=clamp(selected?x-w+3:right-3,0,160-w);
+    const top=clamp(selected?y-10:bottom+1,0,111);
+    svg(overlay,"rect",{x:left,y:top,width:w,height:9,fill:color,rx:1.3});
+    svg(overlay,"text",{x:left+w/2,y:top+6.6,"text-anchor":"middle",fill:"#102738",
+      "font-size":6,"font-weight":750}).textContent=label;
+  }
+}
+function panel(run){
+  const block=byId("view").content.firstElementChild.cloneNode(true);
+  byId("views").append(block);
+  block.querySelector("h3").textContent=methods[run.method];
+  const [state,gap,outcome]=block.querySelectorAll("b");
+  outcome.textContent=outcomes[run.outcome];
+  const img=block.querySelector("img"),overlay=block.querySelector("svg");
+  const tag=block.querySelector(".tag"),frozen=block.querySelector(".frozen");
+  return i=>{
+    const frame=run.frames[Math.min(i,run.frames.length-1)];
+    frozen.hidden=i<run.frames.length;
+    frozen.textContent="End · "+seconds(frame.t);
+    img.src=source(frame);
+    const who=frame.correct===null?"No selection":(frame.correct?"Target":frame.actor===2?"Distractor":"Unverified")+" · T"+frame.selected;
+    tag.textContent=who;
+    tag.className="tag "+statusOf(frame);
+    state.textContent=states[frame.state];
+    gap.textContent=Number.isFinite(frame.gap_m)?frame.gap_m.toFixed(2)+" m":"—";
+    img.alt=methods[run.method]+" at "+seconds(frame.t)+". "+who+". Target "+(frame.visible?"visible.":"out of view.");
+    annotate(overlay,frame);
+  };
+}
+let renderers=[],end=0,playing=false,animation,anchor,first;
+function draw(){
+  const index=Number(scrub.value);
+  tracks.style.setProperty("--position",100*(index+.5)/(end+1)+"%");
+  byId("clock").textContent=seconds(index/data.hz);
+  scrub.setAttribute("aria-valuetext",seconds(index/data.hz));
+  byId("prev").disabled=index===0;
+  byId("next").disabled=index===end;
+  renderers.forEach(render=>render(index));
+}
+function playback(on){
+  playing=on;
+  cancelAnimationFrame(animation);
+  byId("play").querySelector("span").textContent=on?"Pause":"Play";
+  byId("play").querySelector("path").setAttribute("d",on?"M1 0H5V12H1Z M7 0H11V12H7Z":"M1 0L11 6 1 12Z");
+  if(!on)return;
+  if(Number(scrub.value)===end){scrub.value=0;draw();}
+  first=Number(scrub.value);
+  anchor=performance.now();
+  animation=requestAnimationFrame(tick);
+}
+function tick(now){
+  const index=clamp(first+Math.floor((now-anchor)*data.hz*Number(byId("speed").value)/1000),first,end);
+  if(Number(scrub.value)!==index){scrub.value=index;draw();}
+  if(index===end)playback(false);
+  else animation=requestAnimationFrame(tick);
+}
+function seek(i){
+  playback(false);
+  scrub.value=clamp(i,0,end);
+  draw();
+}
+function strip(run){
+  const label=add(tracks,"span",methods[run.method]);
+  const row=add(tracks,"div");
+  label.className="method";
+  row.className="track";
+  let start=0;
+  while(start<run.frames.length){
+    const status=statusOf(run.frames[start]);
+    let stop=start+1;
+    while(stop<run.frames.length&&statusOf(run.frames[stop])===status)stop++;
+    const segment=add(row,"span");
+    segment.style.width=100*(stop-start)/(end+1)+"%";
+    segment.style.background="var(--"+status+")";
+    start=stop;
+  }
+  row.onclick=e=>{
+    const rect=row.getBoundingClientRect();
+    seek(Math.floor((e.clientX-rect.left)*(end+1)/rect.width));
+  };
+}
+function choose(){
+  const scene=data.cases[Number(scenario.value)];
+  reference(scene);
+  end=Math.max(...scene.runs.map(run=>run.frames.length))-1;
+  scrub.max=end;
+  byId("views").replaceChildren();
+  renderers=scene.runs.map(panel);
+  tracks.querySelectorAll(".track,.method").forEach(node=>node.remove());
+  scene.runs.forEach(strip);
+  const hidden=scene.hide_s===null?null:Math.ceil(scene.hide_s*data.hz-1e-7);
+  const shown=scene.return_s===null?null:Math.ceil(scene.return_s*data.hz-1e-7);
+  const wrong=scene.runs.map(run=>run.frames.findIndex(f=>f.actor===2&&f.action==="approach")).filter(i=>i>=0);
+  byId("wrong").disabled=!wrong.length;
+  byId("wrong").onclick=()=>seek(Math.min(...wrong));
+  byId("occlusion").disabled=hidden===null||hidden>end;
+  byId("occlusion").onclick=()=>seek(hidden);
+  const interval=hidden===null?"No screen":shown===null?"Target leaves at "+seconds(scene.hide_s):
+    "Screen active from "+seconds(scene.hide_s)+" to "+seconds(scene.return_s);
+  byId("interval").textContent=interval+" · "+scene.delay_ms+" ms delay";
+  // Open one second after the screen clears or at departure to compare the resulting choices.
+  seek(shown!==null?shown+data.hz:hidden??0);
+}
+byId("play").onclick=()=>playback(!playing);
+byId("prev").onclick=()=>seek(Number(scrub.value)-1);
+byId("next").onclick=()=>seek(Number(scrub.value)+1);
+byId("speed").onchange=()=>{if(playing)playback(true);};
+byId("boxes").onchange=draw;
+scrub.oninput=()=>seek(Number(scrub.value));
+data.cases.forEach((scene,i)=>scenario.add(new Option(scene.name+" · "+scene.delay_ms+" ms",String(i))));
+scenario.onchange=choose;
+choose();
+
+const labels=Array.from(document.querySelectorAll("thead th"),h=>h.textContent);
+byId("total").textContent=data.summary.reduce((n,r)=>n+r.trials,0)+" simulated approaches";
+for(const r of data.summary){
+  const row=add(byId("results"),"tr");
+  add(row,"td",methods[r.method]);
+  const arrival=add(row,"td");
+  const meter=add(arrival,"span");
+  meter.className="rate";
+  add(meter,"i").style.width=(r.trials?100*r.verified/r.trials:0)+"%";
+  add(arrival,"b",r.verified+" / "+r.trials);
+  for(const count of [r.wrong_person,r.false_approaches,r.switches])add(row,"td",count);
+  add(row,"td",r.losses?r.recovered+" / "+r.losses:"—");
+  Array.from(row.cells).forEach((cell,i)=>{if(i)cell.dataset.label=labels[i];});
+}
+</script>
+</body>
+</html>

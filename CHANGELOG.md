@@ -1,5 +1,11 @@
 # Release history
 
+## 2.7.0
+
+- [Multi-person tracking](IDENTITY.md) assigns detections to tracks using motion and optional appearance cues. `identity-track` accepts local video and detector weights. `identity-score` locates switches, interruptions and returns in annotated tracks.
+- `identity-study` compares three target selectors over 144 simulated approaches and writes a synchronized offline viewer. `identity-verify` reconstructs an individual run from its starting conditions.
+- The [camera study](examples/identity_lab.py) reuses the two recordings and frozen detection threshold from v2.6. Existing commands, camera reports and the three policy activities retain their interfaces.
+
 ## 2.6.0
 
 - [Visual perception](PERCEPTION.md) connects annotated camera footage to controlled experiments on the v2.5 validation path. `perception-camera` uses a local TorchVision checkpoint with the `vision` extra. `perception-score` matches saved detections and measures bearing and range errors.

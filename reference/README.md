@@ -35,6 +35,8 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [Training windows](trajectory-lab.json) and [decision timeline](decision-window.svg) | The [four-route experiment](../TRAJECTORIES.md) compares capture and delivery at 10,810 decisions. The [data card](../docs/trajectory-data-card.md) gives the route split and class frequencies. |
 | [Camera detections](camera-detection.json) | The [camera experiment](../examples/camera_lab.py) records the threshold sweep, transition counts, input digests and CPU timings for two annotated videos. |
 | [Visual perception](perception-study.json) | The [paired study](../PERCEPTION.md) scores 2,444 simulated views and traces 216 approaches and five interventions to their outcomes. |
+| [Camera tracking](camera-tracking.json) | [Reuse the detections](../examples/identity_lab.py) from the camera experiment to compare identity switches and correct returns for the same gaps. |
+| [Target selection](identity-study.json) | [Compare three selectors](../IDENTITY.md) in 48 paired conditions. Departure trials measure whether a robot refrains from approaching a distractor. |
 
 ## Processing and deployment
 
