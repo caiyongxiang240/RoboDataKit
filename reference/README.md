@@ -33,6 +33,8 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [Outage trials](outage-results.csv) and [paired outcomes](failure-study.json) | The [study](../FAILURES.md) reproduces 252 simulated approaches from the original timing experiment. The summary adds three interventions per fixed burst and counts the pairs that differ at each stage. |
 | [Timing study](latency-study.json) | Each of 15 [profiles](../LATENCY.md#compare-the-same-252-approaches) runs on all 252 approaches. The synchronous baseline reproduces the [original rows](outage-results.csv). Each summary pools applied commands within one controller and profile. |
 | [Training windows](trajectory-lab.json) and [decision timeline](decision-window.svg) | The [four-route experiment](../TRAJECTORIES.md) compares capture and delivery at 10,810 decisions. The [data card](../docs/trajectory-data-card.md) gives the route split and class frequencies. |
+| [Camera detections](camera-detection.json) | The [camera experiment](../examples/camera_lab.py) records the threshold sweep, transition counts, input digests and CPU timings for two annotated videos. |
+| [Visual perception](perception-study.json) | The [paired study](../PERCEPTION.md) scores 2,444 simulated views and traces 216 approaches and five interventions to their outcomes. |
 
 ## Processing and deployment
 

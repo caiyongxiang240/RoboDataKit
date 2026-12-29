@@ -1,0 +1,178 @@
+{
+  "format": "robodatakit.camera/1",
+  "source": "https://motchallenge.net/data/MOT15/",
+  "credits": [
+    "TUD-Campus, Andriluka et al., CVPR 2008",
+    "TUD-Stadtmitte, Andriluka et al., CVPR 2010"
+  ],
+  "data_terms": "CC BY-NC-SA 3.0. Original source conditions may also apply.",
+  "inputs": {
+    "MOT15Labels.zip": {
+      "url": "https://motchallenge.net/data/MOT15Labels.zip",
+      "sha256": "b48ee31a720a3dae558df4303b82924bd862067138bc5376e1c86aadb82f782a"
+    },
+    "TUD-Campus-raw.mp4": {
+      "url": "https://motchallenge.net/sequenceVideos/TUD-Campus-raw.mp4",
+      "sha256": "95590324a7fcd27c6a5babf7e69f763be5709f788ac1a32c986a4431aee14eae"
+    },
+    "TUD-Stadtmitte-raw.mp4": {
+      "url": "https://motchallenge.net/sequenceVideos/TUD-Stadtmitte-raw.mp4",
+      "sha256": "057efff329eb73f3434649f9b21b37d0d3ca7de8f194524140161e2d13a6ae33"
+    }
+  },
+  "detector": {
+    "name": "SSDLite320 MobileNetV3 Large COCO_V1",
+    "url": "https://download.pytorch.org/models/ssdlite320_mobilenet_v3_large_coco-a79551df.pth",
+    "sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2"
+  },
+  "runtime": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.16",
+    "torch": "2.13.0",
+    "torchvision": "0.28.0",
+    "av": "15.1.0",
+    "cpu_threads": 1
+  },
+  "iou_threshold": 0.5,
+  "score_threshold": 0.2,
+  "calibration": {
+    "sequence": "TUD-Campus",
+    "hz": 25,
+    "frames": 71,
+    "grid": [
+      {
+        "threshold": 0.1,
+        "tp": 324,
+        "fp": 367,
+        "fn": 35,
+        "f1": 0.6171428571428571
+      },
+      {
+        "threshold": 0.2,
+        "tp": 300,
+        "fp": 48,
+        "fn": 59,
+        "f1": 0.8486562942008486
+      },
+      {
+        "threshold": 0.3,
+        "tp": 279,
+        "fp": 26,
+        "fn": 80,
+        "f1": 0.8403614457831325
+      },
+      {
+        "threshold": 0.4,
+        "tp": 265,
+        "fp": 18,
+        "fn": 94,
+        "f1": 0.8255451713395638
+      },
+      {
+        "threshold": 0.5,
+        "tp": 251,
+        "fp": 10,
+        "fn": 108,
+        "f1": 0.8096774193548387
+      },
+      {
+        "threshold": 0.6,
+        "tp": 247,
+        "fp": 6,
+        "fn": 112,
+        "f1": 0.8071895424836601
+      },
+      {
+        "threshold": 0.7,
+        "tp": 233,
+        "fp": 2,
+        "fn": 126,
+        "f1": 0.7845117845117845
+      },
+      {
+        "threshold": 0.8,
+        "tp": 212,
+        "fp": 1,
+        "fn": 147,
+        "f1": 0.7412587412587412
+      },
+      {
+        "threshold": 0.9,
+        "tp": 176,
+        "fp": 0,
+        "fn": 183,
+        "f1": 0.6579439252336449
+      }
+    ],
+    "timing": {
+      "warmup": 5,
+      "samples": 71,
+      "p50_ms": 29.619625,
+      "p95_ms": 31.978834
+    },
+    "transitions": {
+      "hit_hit": 277,
+      "hit_miss": 16,
+      "miss_hit": 17,
+      "miss_miss": 41
+    },
+    "summary": {
+      "frames": 71,
+      "tp": 300,
+      "fp": 48,
+      "fn": 59,
+      "precision": 0.8620689655172413,
+      "recall": 0.8356545961002786,
+      "bearing_deg": {
+        "count": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "p95_abs": null
+      },
+      "range_m": {
+        "count": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "p95_abs": null
+      },
+      "longest_miss": 10,
+      "miss_runs": 18
+    }
+  },
+  "evaluation": {
+    "sequence": "TUD-Stadtmitte",
+    "summary": {
+      "frames": 179,
+      "tp": 918,
+      "fp": 75,
+      "fn": 238,
+      "precision": 0.9244712990936556,
+      "recall": 0.7941176470588235,
+      "bearing_deg": {
+        "count": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "p95_abs": null
+      },
+      "range_m": {
+        "count": 0,
+        "mae": null,
+        "bias": null,
+        "rmse": null,
+        "p95_abs": null
+      },
+      "longest_miss": 45,
+      "miss_runs": 23
+    },
+    "timing": {
+      "warmup": 5,
+      "samples": 179,
+      "p50_ms": 29.805792,
+      "p95_ms": 32.524125
+    }
+  }
+}
