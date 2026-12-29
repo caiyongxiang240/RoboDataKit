@@ -110,6 +110,10 @@ A longer wait gives the camera another chance to see the returning person. It al
 
 A person disappears on the left and continues walking to the right behind the screen. By the time the robot turns toward the last sighting, the person may have crossed to the other side. [v3.4 · Active perception and policy memory](ACTIVE.md) estimates motion from recent sightings. Change the timing of the search and the direction of the turn separately to see which choice affects recovery.
 
+## Is this the same person?
+
+The next image may show someone else in the predicted position. [v3.5 · Identity uncertainty and target re-identification](REID.md) compares each person’s appearance, motion and depth with the robot’s earlier observations. Follow a case where turning brings the intended person back into view, then try a crossing where the camera cannot distinguish two possible identities.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -175,5 +179,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Paired scenes and observability](OBSERVABILITY.md) | 72 conditions in each of two new development sessions | Locate the first different observation in 136 pairs. Inspect the eight pairs whose observations match through the last shared frame. |
 | [Policy search](SEARCH.md) | One grid, three random searches and three adaptive searches with 12 proposals each | [Replay the proposals](examples/README.md#choose-a-recovery-timer), compare the number of simulations each search reuses and check the validation decision. |
 | [Active perception and policy memory](ACTIVE.md) | Ten policies on 72 validation pairs across four sessions | [Replay a turn](examples/README.md#choose-when-and-where-to-turn), compare it with the predicted direction and check when the robot first receives evidence of a return. |
+| [Identity uncertainty and target re-identification](REID.md) | Two policies and 13 selection rules on 80 primary episodes and 72 depth challenges | [Replay an uncertain match](examples/README.md#decide-whom-to-follow-after-an-interruption) and compare the cost of following the wrong person with the cost of declining a correct match. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

@@ -282,4 +282,6 @@ To regenerate every live trajectory and compare its contents with the saved trac
 robodatakit active-verify lab34 --reference reference/active.json --workers 3 --replay
 ```
 
+A turn can reveal a person in the predicted position. If someone else crosses that path in a similar shirt, how can the robot tell whom it has found? [Identity uncertainty and target re-identification](REID.md) follows that decision from the first candidate match to the next camera view.
+
 [Guide](GUIDE.md) · [Policy search](SEARCH.md) · [Command reference](docs/README.md)
