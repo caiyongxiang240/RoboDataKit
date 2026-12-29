@@ -116,6 +116,8 @@ When could the robot tell a return from a departure? The [paired scenes](OBSERVA
 
 How long should the robot wait for that evidence? [Compare three ways to choose a recovery timer](examples/README.md#choose-a-recovery-timer). Each run allows 12 attempts to reach more returning people while preserving timely turns after a departure.
 
+Once the timer expires, which way should the robot turn? [Replay the same crossing from both sides](examples/README.md#choose-when-and-where-to-turn) and watch how the person’s last few steps change the robot’s search.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?
@@ -159,6 +161,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Closed-loop policy evaluation](BENCHMARK.md) | Across seven reserved sessions with changes in visibility, identity and delay, verified arrivals rose from 15/36 to 21/36. Excluding the session with a repeated input gives 15/30 and 18/30. Both policies spent 222 control ticks approaching the wrong person. |
 | [Paired scenes and observability](OBSERVABILITY.md) | The robot received different observations in 136 of 144 development pairs. When the screen cleared at four seconds, a 60 ms sensor delay moved the first policy call with different inputs from four to five seconds. |
 | [Policy search under a fixed budget](SEARCH.md) | On 24 validation pairs, a timer found by random search reached the returning person without approaching a distractor in 18 cases. The original policy and each finalist proposed by the language model did so in 12. Each met the search deadline on all 24 departures. |
+| [Active perception and policy memory](ACTIVE.md) | With fixed steering and no inference delay, the selected timer produced 60 clean arrivals in 72 trials. Choosing the turn direction from recent sightings raised the count to 66. All six gains came from one of four validation sessions. Adaptive timing reduced the mean time to turn after departure from 3.10 to 1.975 seconds. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

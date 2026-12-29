@@ -280,6 +280,6 @@ We reserved two arc sessions before collecting the proposals and exercised the f
 
 The selected timer reached six more people than History and preserved every timely search in this rehearsal. Both the session count and the access boundary matter. The two arc sessions establish how the protocol behaves locally. An independently administered study requires a separate evaluator and a fresh reservation. The released policy checkpoints remain unchanged.
 
-The next question concerns the selection rule. When two timers reach the same number of people, should the robot prefer fewer activity changes or more opportunities to observe the person? The paired trajectories let a future study register that comparison before collecting new evidence.
+Two timers can reach the same number of people and still give the robot different opportunities to see a return. [Active perception and policy memory](ACTIVE.md) revisits the choice between those timers. It then tests whether the person’s motion before the interruption can guide the next turn.
 
 [Guide](GUIDE.md) · [Command reference](docs/README.md) · [Research brief](examples/program.md) · [Regression tests](tests/test_search_runs.py)
