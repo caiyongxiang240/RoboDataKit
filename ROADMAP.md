@@ -48,8 +48,10 @@ The [v3.3 search study](SEARCH.md) asks how long the robot should wait for that 
 
 The [v3.4 active perception study](ACTIVE.md) breaks ties between timers by counting how often the policy receives evidence that distinguishes a return from a departure. That evidence reaches the policy in 12 of 12 development pairs, up from 9 of 12. The selected timer produces 60 clean arrivals in 72 validation pairs. Choosing which way to turn from recent sightings adds six arrivals, all in one of four sessions. Changing the timing alone shortens the wait after departure and leaves the arrival count unchanged.
 
+The [v3.5 identity study](REID.md) places a second person on the path the robot expects the target to follow. The robot can wait or turn for a second view when the evidence is uncertain. At the primary confidence threshold of 0.70, turning adds 12 clean arrivals in 44 returns. All 12 gains occur when the target returns near the edge of the image. When two people exchange places behind a screen and the camera views remain identical, the robot leaves the identity unresolved.
+
 ## Next research question
 
-When two people come into view after an interruption, how much evidence should the robot require before following one of them? Vary the similarity of their appearances and let the robot wait when the match is uncertain. Measure how often it recovers the intended person, how long it approaches someone else and where it stops.
+How much do those gains depend on the camera model? Render the same recorded paths with measured camera motion, then compare the resulting detection gaps and range errors with annotated video. Replay the policy with each sensor model to test whether the same decisions still improve recovery.
 
 [Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

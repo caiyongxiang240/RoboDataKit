@@ -118,6 +118,8 @@ How long should the robot wait for that evidence? [Compare three ways to choose 
 
 Once the timer expires, which way should the robot turn? [Replay the same crossing from both sides](examples/README.md#choose-when-and-where-to-turn) and watch how the person’s last few steps change the robot’s search.
 
+What if two people wearing the same shirt come into view? [Compare waiting with turning for another look](examples/README.md#decide-whom-to-follow-after-an-interruption). The replay shows which observations let the robot identify the person it was following.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?
@@ -162,6 +164,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Paired scenes and observability](OBSERVABILITY.md) | The robot received different observations in 136 of 144 development pairs. When the screen cleared at four seconds, a 60 ms sensor delay moved the first policy call with different inputs from four to five seconds. |
 | [Policy search under a fixed budget](SEARCH.md) | On 24 validation pairs, a timer found by random search reached the returning person without approaching a distractor in 18 cases. The original policy and each finalist proposed by the language model did so in 12. Each met the search deadline on all 24 departures. |
 | [Active perception and policy memory](ACTIVE.md) | With fixed steering and no inference delay, the selected timer produced 60 clean arrivals in 72 trials. Choosing the turn direction from recent sightings raised the count to 66. All six gains came from one of four validation sessions. Adaptive timing reduced the mean time to turn after departure from 3.10 to 1.975 seconds. |
+| [Identity uncertainty and target re-identification](REID.md) | At a confidence threshold of 0.70, turning for another view raised clean arrivals from 12 to 24 in 44 simulated returns. All 12 gains came from people near the edge of the camera view. Across all 80 primary episodes, the robot accepted matches in 19.5% of frames with detections from screen closure onward, below the 20% coverage requirement. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

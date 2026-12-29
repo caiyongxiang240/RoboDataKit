@@ -1,0 +1,16 @@
+{
+  "format": "robodatakit.reid/1",
+  "active": "active.json",
+  "seed": 35,
+  "checkpoint": 29,
+  "threshold": 0.70,
+  "thresholds": [0.40, 0.55, 0.70, 0.80, 0.90],
+  "confirmations": 3,
+  "coverage_floor": 0.20,
+  "sessions": [
+    {"session": "foyer-a", "distance": 3.23, "turn": -1},
+    {"session": "foyer-b", "distance": 3.39, "turn": 1},
+    {"session": "foyer-c", "distance": 3.57, "turn": 1},
+    {"session": "foyer-d", "distance": 3.73, "turn": -1}
+  ]
+}

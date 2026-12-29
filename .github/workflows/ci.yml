@@ -610,3 +610,34 @@ jobs:
             lab34/*.json
             lab34/report.html
           if-no-files-found: error
+
+  reid:
+    name: Target re-identification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install '.[benchmark]'
+      - name: Replay identity decisions and verify the published study
+        run: |
+          robodatakit reid-study examples/reid.json --output lab35 --workers 3
+          robodatakit reid-verify lab35 --reference reference/reid.json --workers 3
+          test -s lab35/report.html
+      - name: Publish the identity uncertainty report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: identity-uncertainty
+          path: |
+            lab35/*.json
+            lab35/report.html
+          if-no-files-found: error

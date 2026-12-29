@@ -1,5 +1,11 @@
 # Release history
 
+## 3.5.0
+
+- [Identity uncertainty and target re-identification](REID.md) adds `reid-study`. The robot can leave a person unmatched and turn to gather evidence. The offline viewer shows how each detection contributes to the identity decision and the next command.
+- `reid-verify` reruns every recorded episode and checks the trajectories, paired comparisons and reports. The [reference study](reference/reid.json) measures how often each rule accepts a match and how long the robot approaches the wrong person.
+- The [camera experiment](examples/identity_lab.py) accepts `--hota` to compute Higher Order Tracking Accuracy on two annotated videos. The [measurements](reference/reid-camera.json) separate detection accuracy from the consistency of track assignments.
+
 ## 3.4.0
 
 - [Active perception and policy memory](ACTIVE.md) adds `active-study`. Compare a fixed timer with policies that use recent sightings to choose when and where to turn. The offline replay follows each prediction through the search request to the measured turn.
