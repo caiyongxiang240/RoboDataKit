@@ -90,6 +90,8 @@ A second person enters the scene. The robot stops 1.09 m from that person while 
 
 The tracker recovers the right person, yet the robot turns away. [v2.8 · Policy memory](MEMORY.md) follows the first decision that separates two classifiers trained on the same demonstrations. Replay the failed sequence under a different controller, then let the policy respond to the new camera views.
 
+What should the policy learn from that turn? [v2.9 · Failure mining](MINING.md) traces six timeouts to two decisions. Review the camera history, test a single change, and compare the retrained policy with its starting checkpoint on reserved paths. A separate departure test reveals the cost of waiting.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -149,5 +151,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Visual perception](PERCEPTION.md) | Two annotated videos and 216 simulated approaches | Score detections on a separate recording. Compare missed observations, tracking losses and incorrect stops under three inference delays. |
 | [Target identity](IDENTITY.md) | Two annotated recordings and 144 simulated approaches | Follow the original person across a gap. Separate a change in track number from an approach to the wrong person. |
 | [Policy memory](MEMORY.md) | Three training seeds, two controllers and four timing conditions | Separate the effect of prior observations from the effect of steering. Replay recorded SmolVLA decisions on a CPU. |
+| [Failure mining](MINING.md) | 456 simulated episodes across development, validation and test paths | Separate label correction from repeated sampling. Resume interrupted simulations with Ray and shared object storage. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

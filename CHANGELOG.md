@@ -1,5 +1,12 @@
 # Release history
 
+## 2.9.0
+
+- [Failure mining](MINING.md) traces failed approaches to individual activity proposals. `mining-collect` builds a development queue with camera replay, provenance and one-action interventions.
+- `mining-train` accepts a human review or explicit simulated corrections. It compares four matched updates, records the validation decision before testing and reports repeated observation windows alongside searches after departure. `mining-verify` checks the saved comparison and its evidence.
+- [Ray workers](robodatakit/mining_store.py) publish reusable simulation traces and scores to Amazon S3. The [local benchmark](examples/mining_cluster.py) interrupts a worker, checks recovery and measures the cost of changing a scoring deadline.
+- Mirrored crossings now enroll the designated person from the corresponding side of the first camera view.
+
 ## 2.8.0
 
 - [Policy memory](MEMORY.md) compares the recovery rule, two classifiers trained on matched examples and an optional SmolVLA adapter. Six scenes expose the interaction between memory, steering and inference delay.

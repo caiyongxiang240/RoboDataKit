@@ -36,7 +36,7 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Policy memory](MEMORY.md) separates a decision from its execution. After a long occlusion, replaying a failed sequence under pursuit still times out. Allowing the policy to use the new observations changes its request at five seconds and leads to a verified arrival.
 
-Can a reviewed failure improve the next policy? A controlled retraining study can compare reviewed development failures with a random sample of the same size. Both arms would use the same update budget and controller. Independent test sessions would remain reserved until model selection ends.
+[Failure mining](MINING.md) closes the loop between evaluation and training. Changing two labels restores arrivals on two reserved paths. The revised policy also searches less often when the person leaves. One of the two paths repeats an observation window from development, which motivates a stricter test of transfer.
 
 ## Next research question
 
