@@ -545,3 +545,37 @@ jobs:
           robodatakit convert lab12/from-rlds --to rosbag2 --output lab12/rlds-bag
           robodatakit convert lab12/rlds-bag --to rlds --output lab12/rebuilt
           robodatakit verify-conversion lab12/records/capture/1.0.0 lab12/rebuilt --mapping lab12/records/mapping.json
+
+  search:
+    name: Budgeted policy search
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install '.[benchmark]'
+      - name: Resume the search and verify every proposal against the published study
+        run: |
+          robodatakit search-plan examples/search.json --benchmark examples/benchmark.json --output lab33-plan
+          robodatakit search-run lab33-plan --recording reference/search-agent.json --output lab33 --max-slots 2
+          test ! -e lab33/finalists.json
+          robodatakit search-run lab33-plan --recording reference/search-agent.json --output lab33
+          robodatakit search-validate lab33
+          robodatakit search-verify lab33 --reference reference/search.json
+          test -s lab33/report.html
+      - name: Publish the search report and evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budgeted-search
+          path: lab33/
+          if-no-files-found: error
+          compression-level: 0
