@@ -7,10 +7,27 @@ from .batch_store import SHA, digest
 from .mining_runs import publish, write
 from .pair_analysis import overlap
 from .pair_plan import open_reservation, separate
-from .pair_runs import _write_results, inspect, study
+from .pair_runs import _write_results, historical, inspect, study
 
-# Ordered decision and example keys, pilot reanalysis and portable source scorecard from v3.1.
-HISTORY = "dc62f91035493ab0d540a76d842bf24d6405176ac7fc344b7a3291ed95a722de"
+# Pin the portable v3.1 audit and compare raw windows to the evaluator's own verified archive.
+HISTORY = "61888b0d8623604eb234e1da4d9a9c0e0a4671ea1bf6acbac3ea73b4e6ac37be"
+
+
+def _trusted_windows(model, history, validation, audit):
+    if "corpus" in model and (not history or model["corpus"] != history["corpus"]):
+        raise ValueError(
+            "learned policies require the v3.1 decision and training history on development"
+        )
+    if not audit:
+        if history or validation:
+            raise ValueError("supply the evaluator's original v3.1 audit for confirmation")
+        return []
+    trusted = historical(audit)
+    if trusted["source"] != HISTORY or any(
+        h is not None and digest(h) != digest(trusted) for h in (history, validation)
+    ):
+        raise ValueError("historical evidence differs from the evaluator's audit")
+    return trusted["windows"]
 
 
 def _release(score, matches):
@@ -21,12 +38,14 @@ def _release(score, matches):
     return dict(eligible=True, **{k: score[k] for k in keys})
 
 
-def confirm(vault, commitment, development, validation):
+def confirm(vault, commitment, development, validation, *, audit=None):
     """Only the evaluator runs this operation. Keep all detailed results inside the vault."""
     vault = Path(vault)
     for directory in (development, validation):
         separate(directory, vault)
     separate(development, validation)
+    if audit:
+        separate(audit, vault)
     lock = vault / "selection.json"
     if not SHA.fullmatch(commitment) or vault.is_symlink():
         raise ValueError("expected a pinned digest and local reservation directory")
@@ -45,22 +64,14 @@ def confirm(vault, commitment, development, validation):
     ):
         raise ValueError("both partitions must cover the same committed design and selected policy")
     model = dev["selection"]["policy"]
-    if any(h and digest(h) != HISTORY for h in (history, val_history)) or (
-        "corpus" in model and (not history or model["corpus"] != history["corpus"])
-    ):
-        raise ValueError(
-            "learned policies require the v3.1 decision and training history on development"
-        )
+    trusted = _trusted_windows(model, history, val_history, audit)
     cases = open_reservation(vault, dev["design"], commitment)
     config = dict(dev, split="test", depth=False)
     # Exclusive creation prevents two concurrent evaluators from scoring the same reservation.
     write(lock, config)
     with publish(vault / "result") as root:
         outputs, calls = study(root, config, cases, None, "record")
-        sources = dev_calls + val_calls
-        if history or val_history:
-            sources.extend((history or val_history)["windows"])
-        matches = overlap(calls, sources)
+        matches = overlap(calls, dev_calls + val_calls + trusted)
         result = _release(outputs["summary"], matches)
         _write_results(root, dict(config=config, overlap=matches, release=result, **outputs))
     return result

@@ -111,7 +111,10 @@ def study(root, config, cases, history, mode, viewer=None):
         coverage={k: v for k, v in support.items() if k != "cells"},
         coverage_digest=digest(support),
         calls_audited=len(calls),
-        history=digest(history) if history else None,
+        # The file receipt pins the exact historical keys for this renderer. Other runtimes
+        # compare the verified source, population and measured overlap on their own pixels.
+        history=history["source"] if history else None,
+        history_records=len(history["windows"]) if history else 0,
         pilot=history["pilot"] if history else None,
         overlap=overlap(calls, history["windows"]) if history else [],
         depth=depth,
@@ -215,8 +218,19 @@ def inspect(directory, *, replay=False, reference=None, audit=None):
     for name, data in results.items():
         if digest(read(root / (name + ".json"))) != digest(data):
             raise ValueError(f"mismatch with recorded observations in {name}.json")
-    if reference and digest(read(reference)) != digest(results["summary"]):
-        raise ValueError("results differ from the locked observability reference")
+    if reference:
+        expected, actual = read(reference), results["summary"]
+        if not isinstance(expected, dict):
+            raise ValueError("expected an observability scorecard")
+        changed = sorted(
+            key
+            for key in expected.keys() | actual.keys()
+            if key not in expected or key not in actual or digest(expected[key]) != digest(actual[key])
+        )
+        if changed:
+            raise ValueError(
+                "results differ from the locked observability reference in " + ", ".join(changed)
+            )
     return config, calls, history, results["summary"]
 
 

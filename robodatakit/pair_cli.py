@@ -38,6 +38,11 @@ def register(commands):
     )
     confirm.add_argument("--development", type=Path, required=True)
     confirm.add_argument("--validation", type=Path, required=True)
+    confirm.add_argument(
+        "--audit",
+        type=Path,
+        help="Evaluator's v3.1 archive for learned policies or historical comparisons",
+    )
 
 
 def dispatch(args):
@@ -62,6 +67,8 @@ def dispatch(args):
     else:
         from .pair_confirm import confirm
 
-        result = confirm(args.vault, args.commitment, args.development, args.validation)
+        result = confirm(
+            args.vault, args.commitment, args.development, args.validation, audit=args.audit
+        )
     print(json.dumps(result, indent=2, allow_nan=False))
     return 0 if result.get("eligible", True) else 1
