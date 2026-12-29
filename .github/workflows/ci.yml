@@ -176,6 +176,32 @@ jobs:
           if-no-files-found: error
       - name: Run regression suite
         run: python -m unittest discover -s tests
+      - name: Reproduce the failure mining and retraining study
+        if: matrix.python == '3.11'
+        run: |
+          python -m zipfile -e reference/memory-activities.zip lab29-data
+          robodatakit mining-collect lab29-data --output lab29-dev
+          robodatakit mining-train lab29-data lab29-dev --simulate-review --output lab29
+          cmp reference/mining-study.json lab29/summary.json
+          robodatakit mining-verify lab29
+          test -s lab29-dev/review.html
+          test -s lab29/report.html
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          audit = json.loads(Path("lab29/overlap.json").read_text())
+          assert audit["excluded_sessions"] == ["test-03"]
+          assert audit["paired"]["pairs"] == 45 and audit["paired"]["gains"] == 3
+          PY
+      - name: Publish the failure mining study
+        if: matrix.python == '3.11'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mining-study
+          path: |
+            lab29/
+            lab29-dev/
+          if-no-files-found: error
       - name: Rebuild and replay the closed-loop training set
         if: matrix.python == '3.12'
         run: |
@@ -267,6 +293,22 @@ jobs:
           python examples/ray_lab.py lab16 --recordings 4 --frames 6
           robodatakit batch-verify lab16/restored
           cmp lab16/local/CURRENT lab16/restored/CURRENT
+      - name: Recover an interrupted simulation and rescore cached traces
+        if: matrix.python == '3.12'
+        env:
+          RAY_USAGE_STATS_ENABLED: "0"
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          source "$RUNNER_TEMP/ray-env/bin/activate"
+          python -m unittest tests.test_mining_store -v
+          python examples/mining_cluster.py lab29-cluster --workers 2 --hourly-usd 1.0
+      - name: Publish the simulation benchmark
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mining-cluster
+          path: lab29-cluster/benchmark.json
+          if-no-files-found: error
       - name: Stream two cameras from loopback S3 and train on two CPU ranks
         if: matrix.python == '3.12'
         run: python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5

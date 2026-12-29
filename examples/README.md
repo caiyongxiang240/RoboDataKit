@@ -22,6 +22,7 @@ The base package can validate a small recording, recompute the statistics of a c
 | Does a track survive an interruption? | `python examples/identity_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab27-camera.json` | [Compare track assignments](../IDENTITY.md) using the two recordings and weights from the preceding example. |
 | Does the robot still follow the intended person? | `robodatakit identity-study --output lab27` | [Replay paired crossings](../IDENTITY.md) in an offline viewer. Each run supports independent verification. |
 | Does memory improve recovery? | `python -m zipfile -e reference/memory-activities.zip lab28-data` followed by `robodatakit memory-study lab28-data --recording reference/memory-smolvla.json --output lab28` | [Compare two classifiers, a recovery rule and recorded SmolVLA proposals](../MEMORY.md) under matched steering and delay. |
+| Which failed decisions help at the next crossing? | Use the [three study commands](../MINING.md#reproduce-the-comparison). Run `python examples/mining_cluster.py lab29-cluster --workers 2` to exercise recovery separately. | [Review failed proposals](../MINING.md), measure search after departure, and verify that a replacement worker reuses published evidence. |
 
 ## Prepare a training set
 

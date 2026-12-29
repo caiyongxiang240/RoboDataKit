@@ -42,6 +42,7 @@ An offline test compares predicted commands with recorded actions. In a **closed
 - **Visual perception.** [Score person detections](PERCEPTION.md) on annotated camera footage. Use the observed pattern of missed detections to test when a simulated robot loses its target or stops at the wrong distance.
 - **Multi-person tracking.** [Follow a designated person](IDENTITY.md) through a crossing. Compare motion and clothing cues on the same detections, then check which person the robot approaches after an occlusion.
 - **Policy memory.** [Separate activity choice from steering](MEMORY.md). Train paired classifiers, compare them with a recovery rule and a vision-language-action model, and replay each decision under a controlled delay.
+- **Policy iteration.** [Turn failures into training examples](MINING.md). Review one decision per distinct failure, retrain under a fixed budget, and check whether the new behavior helps when the person returns and when they leave.
 
 ### From training runs to releases
 
@@ -135,6 +136,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Person detection](PERCEPTION.md) | On a held-out street video the detector matched 918 of 1,156 annotated person boxes and produced 75 extra boxes. In a separate simulation, a box with 97.7% overlap still led to a 1.02 m range error. |
 | [Target identity](IDENTITY.md) | Matching appearance restored the original track in 5 of 15 gaps on street footage, compared with 4 for motion alone. Across 144 simulated approaches, the nearest-person rule stopped at the wrong person in 32 of its 48 runs. |
 | [Policy memory](MEMORY.md) | Three classifiers with two seconds of history matched all 509 validation labels. With fixed steering, each timed out after a long occlusion. With pursuit, all three reached the intended person. |
+| [Failure mining](MINING.md) | Two corrections from simulated interventions raised verified arrivals from 48/54 to 54/54 on reserved paths. When the person left permanently, searches fell from 18/18 to 6/18. The gains came from two paths, one with a repeated observation window. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

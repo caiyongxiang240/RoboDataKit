@@ -212,4 +212,6 @@ robodatakit memory-verify lab28/runs/history-28-frozen-extended-pursuit-from-ext
 
 The [verifier](robodatakit/memory_trace.py) treats recorded proposals and elapsed compute times as inputs. It rebuilds scheduling, images, observations, motion and scores. Frozen runs also require the explicit source trace. A successful check of the second example returns `verified: true` and `outcome: timeout`. The first value describes reproducibility. The second describes the robot.
 
+The next experiment holds the steering controller fixed. [Failure mining](MINING.md) asks whether changing the training target at four seconds can prevent the turn, and measures what the robot does when the person never returns.
+
 [Target identity](IDENTITY.md) · [Sensor timing](LATENCY.md) · [Guide](GUIDE.md) · [Commands](docs/README.md)
