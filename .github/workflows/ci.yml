@@ -202,6 +202,31 @@ jobs:
             lab29/
             lab29-dev/
           if-no-files-found: error
+      - name: Replay the mobile benchmark and verify its reference scores
+        if: matrix.python == '3.11'
+        run: |
+          robodatakit benchmark-run examples/benchmark.json --output lab30
+          robodatakit benchmark-verify lab30 --replay --reference reference/benchmark.json
+          test -s lab30/report.html
+          test -s lab30/review.html
+      - name: Refit a policy on reviewed decisions and evaluate it on held-out paths
+        if: matrix.python == '3.11'
+        run: |
+          robodatakit benchmark-run examples/benchmark.json --scope development --output lab30-dev
+          robodatakit benchmark-fit lab29-data lab30-dev --simulate-review --output lab30-fit
+          robodatakit benchmark-run lab30-fit/benchmark.json --scope test --output lab30-test
+          robodatakit benchmark-verify lab30-test --gate reference/benchmark.json
+      - name: Publish the mobile benchmark and policy comparison
+        if: matrix.python == '3.11'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-benchmark
+          path: |
+            lab30/
+            lab30-dev/
+            lab30-fit/
+            lab30-test/
+          if-no-files-found: error
       - name: Rebuild and replay the closed-loop training set
         if: matrix.python == '3.12'
         run: |
@@ -309,6 +334,25 @@ jobs:
           name: mining-cluster
           path: lab29-cluster/benchmark.json
           if-no-files-found: error
+      - name: Verify mobile benchmark recovery and serial equivalence on Ray
+        if: matrix.python == '3.12'
+        env:
+          RAY_USAGE_STATS_ENABLED: "0"
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          source "$RUNNER_TEMP/ray-env/bin/activate"
+          python -m unittest tests.test_bench_store -v
+          python examples/bench_cluster.py examples/benchmark.json lab30-cluster --workers 1 --limit 4
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("lab30-cluster/benchmark.json").read_text())
+          assert report["serial_matches"] == report["unique_jobs"] == 4
+          assert report["replacement_nodes"] == 1
+          phases = report["phases"]
+          assert phases["resume"]["score_hits"] == 2
+          assert phases["rescore"]["trace_hits"] == 4 and phases["rescore"]["score_hits"] == 0
+          PY
       - name: Stream two cameras from loopback S3 and train on two CPU ranks
         if: matrix.python == '3.12'
         run: python examples/stream_lab.py lab17 --recordings 4 --frames 6 --shard-size 5
