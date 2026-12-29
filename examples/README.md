@@ -36,6 +36,14 @@ robodatakit benchmark-verify lab30 --replay --reference reference/benchmark.json
 
 Open `lab30/report.html` and select `screen-1`. Under **First differences**, choose **Request**. At 4.00 seconds, the original policy starts searching while the retrained policy waits. Choose **Observation** to see how their views diverge one frame later. [Closed-loop policy evaluation](../BENCHMARK.md) follows that decision through the test results across all three training seeds.
 
+Follow a policy request through delivery and measured motion. The [integrity audit](../INTEGRITY.md) also checks which observation histories appear in the activity corpus. Open `lab31/report.html` to inspect a match.
+
+```bash
+python -m zipfile -e reference/memory-activities.zip lab31-data
+robodatakit benchmark-audit lab30 --corpus lab31-data --output lab31
+robodatakit benchmark-audit-verify lab31
+```
+
 The [SmolVLA example](bench_smol.py) runs a local vision-language-action model on two development cases. See the [adapter setup](../BENCHMARK.md#run-a-vision-language-action-model) for the checkpoint and training data.
 
 The [local profiler](bench_profile.py) measures the time spent at each stage of a trial. The [distributed example](bench_cluster.py) compares serial and parallel results before and after replacing a Ray worker node. Both examples run on a single machine.
