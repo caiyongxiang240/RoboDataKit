@@ -274,7 +274,8 @@
   },
   "coverage_digest": "3aeb4556c7200fcea1e25ee3c0f5312803e1c2343265d7af0e887fa68803d6e3",
   "calls_audited": 4060,
-  "history": "dc62f91035493ab0d540a76d842bf24d6405176ac7fc344b7a3291ed95a722de",
+  "history": "61888b0d8623604eb234e1da4d9a9c0e0a4671ea1bf6acbac3ea73b4e6ac37be",
+  "history_records": 8545,
   "pilot": {
     "episodes": 360,
     "records": "eb079d5b0925439bef55627bf891ec7544512fc6a00352d293f1db6e271d938e",
