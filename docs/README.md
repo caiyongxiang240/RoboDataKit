@@ -46,6 +46,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Audit repeated observations and executed motion | `benchmark-audit`, `benchmark-audit-verify` | [Evaluation integrity](../INTEGRITY.md) · [Decision records](../robodatakit/bench_audit.py) · [Execution](../robodatakit/bench_events.py) · [Group comparisons](../robodatakit/bench_statistics.py) |
 | Find the first observation that distinguishes two scenes | `pair-plan`, `pair-run`, `pair-verify`, `pair-confirm` | [Paired scenes and observability](../OBSERVABILITY.md) · [Session assignment](../robodatakit/pair_plan.py) · [Scene generation](../robodatakit/pair_world.py) · [First differences](../robodatakit/pair_observe.py) · [Coverage](../robodatakit/pair_analysis.py) |
 | Choose a recovery timer under a fixed budget | `search-plan`, `search-run`, `search-validate`, `search-verify`, `search-confirm` | [Policy search](../SEARCH.md) · [Proposals](../robodatakit/search_proposals.py) · [Experiment ledger](../robodatakit/search_ledger.py) · [Selection](../robodatakit/search_runs.py) · [Confirmation](../robodatakit/search_confirm.py) |
+| Use recent sightings to choose when and where to turn | `active-study`, `active-verify` | [Active perception and policy memory](../ACTIVE.md) · [Motion estimates](../robodatakit/active_memory.py) · [Timing and direction](../robodatakit/active_policy.py) · [Execution](../robodatakit/active_engine.py) · [Paired comparisons](../robodatakit/active_analysis.py) |
 
 ## Preserve the experiment across machines and releases
 
