@@ -267,7 +267,9 @@ For each distance, side, seed and policy, compare the ordered public observation
 | Departure, clear at 4.4 s | Active search by 5 s | 24/24 | 24/24 | 8/24 |
 | Departure, clear at 6.4 s | Active search by 5 s | 24/24 | 24/24 | 9/24 |
 
-The five-second endpoint preserves the pilot's original definition. For the longer return, Wait once succeeds in 12 of 12 trials on one side and 0 of 12 on the other. Each cell contains only four starting distances, mirrored and repeated across three seeds. The pilot identifies a useful next experiment. Hold the two futures visually identical and vary the first turn direction within each motion family.
+The five-second endpoint preserves the pilot's original definition. For the longer return, Wait once succeeds in 12 of 12 trials on one side and 0 of 12 on the other. Each cell contains only four starting distances, mirrored and repeated across three seeds.
+
+Does the robot see the returning person as soon as the screen clears? [Paired scenes and observability](OBSERVABILITY.md) revisits these traces. In 15 of the 72 pairs where the screen clears at 6.4 seconds, the observations remain identical through the last shared frame. A new experiment varies the direction of the first search turn independently of the person's starting side to investigate which movements reveal the difference.
 
 ## Inspect and verify the saved evidence
 
@@ -289,4 +291,4 @@ The audit retains `robodatakit.benchmark.score/1` and writes the execution metri
 
 The private simulation helper used by the probes changes the simulator revision. Existing v3.0 directories remain readable with `benchmark-verify` and `benchmark-audit`. An exact `--replay` of an archived run requires its original simulator and dependency versions. A fresh run can compare directly with the unchanged v3.0 scorecard.
 
-[Mobile benchmark](BENCHMARK.md) · [Command reference](docs/README.md) · [Reference experiments](reference/README.md) · [Guide](GUIDE.md)
+[Mobile benchmark](BENCHMARK.md) · [Paired scenes](OBSERVABILITY.md) · [Command reference](docs/README.md) · [Reference experiments](reference/README.md) · [Guide](GUIDE.md)

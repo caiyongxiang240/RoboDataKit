@@ -112,6 +112,8 @@ Open `lab30/report.html` at the first disagreement. Both policies see the same d
 
 Did the robot actually turn? Run `robodatakit benchmark-audit lab30 --output lab31` and open `lab31/report.html`. The [integrity audit](INTEGRITY.md) traces a request through the controller and shows which test decisions repeat an earlier observation.
 
+When could the robot tell a return from a departure? The [paired scenes](OBSERVABILITY.md) keep the policy fixed and change what happens behind a screen. [Replay both views](examples/README.md#compare-two-futures-behind-the-same-screen) to find the first image that reveals the difference and the first decision that can use it.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?
@@ -153,6 +155,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Policy memory](MEMORY.md) | Three classifiers with two seconds of history matched all 509 validation labels. With fixed steering, each timed out after a long occlusion. With pursuit, all three reached the intended person. |
 | [Failure mining](MINING.md) | Two corrections from simulated interventions raised verified arrivals from 48/54 to 54/54 on reserved paths. When the person left permanently, searches fell from 18/18 to 6/18. The gains came from two paths, one with a repeated observation window. |
 | [Closed-loop policy evaluation](BENCHMARK.md) | Across seven reserved sessions with changes in visibility, identity and delay, verified arrivals rose from 15/36 to 21/36. Excluding the session with a repeated input gives 15/30 and 18/30. Both policies spent 222 control ticks approaching the wrong person. |
+| [Paired scenes and observability](OBSERVABILITY.md) | The robot received different observations in 136 of 144 development pairs. When the screen cleared at four seconds, a 60 ms sensor delay moved the first policy call with different inputs from four to five seconds. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

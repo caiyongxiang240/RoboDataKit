@@ -42,8 +42,10 @@ The [v3.0 benchmark](BENCHMARK.md) runs each policy in its own copy of the same 
 
 The [v3.1 audit](INTEGRITY.md) also checks validation histories. Both sessions with gains repeat a previous decision window. An additional 360 development trials show how long two different futures can look identical to the policy. This makes the time of the first observable difference an experimental variable.
 
+The [v3.2 paired scenes](OBSERVABILITY.md) hold the screen schedule fixed as a person either stays in the scene or leaves. The robot receives different observations in 136 of 144 development pairs. When the screen clears at four seconds, a 60 ms delay puts the first distinguishing image just beyond the four-second policy call. The next call comes at five seconds.
+
 ## Next research question
 
-How does a fixed training budget perform across independent recording sessions? A useful comparison would pin each dataset version, reserve complete sessions for evaluation and vary the training pool independently of the policy seed. Reporting variation across sessions alongside variation across seeds would show how well observations from the [fixed-scene study](STUDY.md) transfer to a new collection.
+Can a policy learn when to turn to bring a returning person back into view? A controlled comparison could hold the training budget fixed, vary the training sessions independently of the policy seed and reserve entire motion families for evaluation. Measure how often the two scenes become distinguishable, then check whether the robot reaches a returning person and resumes searching after a departure. Reporting variation across sessions and seeds would extend the [fixed-scene study](STUDY.md) to new routes.
 
 [Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
