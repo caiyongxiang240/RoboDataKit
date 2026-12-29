@@ -17,6 +17,8 @@ The base package can validate a small recording, recompute the statistics of a c
 | Why does the robot stop early? | `robodatakit failure-study examples/failure_smoke.json --output lab23-small` | Open `lab23-small/report.html`. Choose **Heading** to inspect the turn at frame 83, then [reproduce the full study](../FAILURES.md#repeat-the-full-study). |
 | What changes when a command arrives late? | `robodatakit latency-study examples/failure_smoke.json --profiles examples/latency_profiles.json --output lab24-small` | Open `lab24-small/report.html`. Compare **Inference 100 ms** with **Command 100 ms** during the [same crossing](../LATENCY.md). |
 | Which observations can a policy use for training? | `python examples/trajectory_lab.py lab25` | [Build and reopen 10,810 decision windows](../TRAJECTORIES.md), then reproduce the [timing figure](plot_window.py). |
+| When does a missed detection change the path? | `robodatakit perception-study lab25/dataset --calibration reference/camera-detection.json --output lab26` | [Compare 216 approaches](../PERCEPTION.md) after building the training windows above. |
+| How often does a person detector miss someone? | `python examples/camera_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab26-camera/benchmark.json` | [Prepare the two videos and weights](../PERCEPTION.md#repeat-the-camera-measurements), then evaluate the detector at a fixed threshold. |
 
 ## Prepare a training set
 
