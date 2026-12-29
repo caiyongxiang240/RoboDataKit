@@ -242,6 +242,20 @@ jobs:
           name: evaluation-integrity
           path: lab31/
           if-no-files-found: error
+      - name: Measure observability in paired scenarios and verify the reference results
+        if: matrix.python == '3.11'
+        run: |
+          robodatakit pair-plan examples/paired.json --output lab32-plan
+          robodatakit pair-run lab32-plan --benchmark examples/benchmark.json --depth --audit lab31 --output lab32
+          robodatakit pair-verify lab32 --reference reference/observability.json
+          test -s lab32/report.html
+      - name: Publish the observability report and paired traces
+        if: matrix.python == '3.11'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paired-observability
+          path: lab32/
+          if-no-files-found: error
       - name: Rebuild and replay the closed-loop training set
         if: matrix.python == '3.12'
         run: |

@@ -1,0 +1,597 @@
+{
+  "format": "robodatakit.paired.observability/1",
+  "design": "c1b5fb62027259014721ea2aab3e495d481b65241cfc695fe510843eb0ebc1e8",
+  "split": "development",
+  "selection": "53a32e01e85802778ef6e70747a1d525523d81d16b60b601862a0c245fc0107e",
+  "observed": 144,
+  "visible": 136,
+  "calls": 136,
+  "changed": 136,
+  "different_actions": 136,
+  "different_poses": 136,
+  "arrivals": 116,
+  "searches": 144,
+  "censored": 8,
+  "median_lag_frames": 9.0,
+  "timings": [
+    {
+      "clear_frame": 59,
+      "delay_ms": 0,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 16,
+      "searches": 16,
+      "public_frame": {
+        "59": 16
+      },
+      "decision_frame": {
+        "60": 16
+      },
+      "proposal_frame": {
+        "60": 16
+      }
+    },
+    {
+      "clear_frame": 59,
+      "delay_ms": 60,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 16,
+      "searches": 16,
+      "public_frame": {
+        "60": 16
+      },
+      "decision_frame": {
+        "60": 16
+      },
+      "proposal_frame": {
+        "60": 16
+      }
+    },
+    {
+      "clear_frame": 60,
+      "delay_ms": 0,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 16,
+      "searches": 16,
+      "public_frame": {
+        "60": 16
+      },
+      "decision_frame": {
+        "60": 16
+      },
+      "proposal_frame": {
+        "60": 16
+      }
+    },
+    {
+      "clear_frame": 60,
+      "delay_ms": 60,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 16,
+      "searches": 16,
+      "public_frame": {
+        "61": 16
+      },
+      "decision_frame": {
+        "75": 16
+      },
+      "proposal_frame": {
+        "75": 16
+      }
+    },
+    {
+      "clear_frame": 61,
+      "delay_ms": 0,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 12,
+      "searches": 16,
+      "public_frame": {
+        "61": 16
+      },
+      "decision_frame": {
+        "75": 16
+      },
+      "proposal_frame": {
+        "75": 16
+      }
+    },
+    {
+      "clear_frame": 61,
+      "delay_ms": 60,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 16,
+      "searches": 16,
+      "public_frame": {
+        "62": 16
+      },
+      "decision_frame": {
+        "75": 16
+      },
+      "proposal_frame": {
+        "75": 16
+      }
+    },
+    {
+      "clear_frame": 66,
+      "delay_ms": 0,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 12,
+      "searches": 16,
+      "public_frame": {
+        "66": 16
+      },
+      "decision_frame": {
+        "75": 16
+      },
+      "proposal_frame": {
+        "75": 16
+      }
+    },
+    {
+      "clear_frame": 96,
+      "delay_ms": 0,
+      "observed": 16,
+      "visible": 8,
+      "calls": 8,
+      "changed": 8,
+      "different_actions": 8,
+      "different_poses": 8,
+      "arrivals": 8,
+      "searches": 16,
+      "public_frame": {
+        "96": 8,
+        "unseen": 8
+      },
+      "decision_frame": {
+        "105": 8,
+        "unseen": 8
+      },
+      "proposal_frame": {
+        "105": 8,
+        "unseen": 8
+      }
+    },
+    {
+      "clear_frame": 96,
+      "delay_ms": 60,
+      "observed": 16,
+      "visible": 16,
+      "calls": 16,
+      "changed": 16,
+      "different_actions": 16,
+      "different_poses": 16,
+      "arrivals": 4,
+      "searches": 16,
+      "public_frame": {
+        "97": 16
+      },
+      "decision_frame": {
+        "105": 16
+      },
+      "proposal_frame": {
+        "105": 16
+      }
+    }
+  ],
+  "turns": [
+    {
+      "direction": "toward_end",
+      "observed": 72,
+      "visible": 72,
+      "calls": 72,
+      "changed": 72,
+      "different_actions": 72,
+      "different_poses": 72,
+      "arrivals": 68,
+      "searches": 72
+    },
+    {
+      "direction": "toward_start",
+      "observed": 72,
+      "visible": 64,
+      "calls": 64,
+      "changed": 64,
+      "different_actions": 64,
+      "different_poses": 64,
+      "arrivals": 48,
+      "searches": 72
+    }
+  ],
+  "records": "c29302d4e8f0b221eb7ef937f04d36917ad0be954f9f85015e427805599df015",
+  "coverage": {
+    "possible": 160,
+    "planned": 144,
+    "observed": 144,
+    "visible": 136,
+    "calls": 136,
+    "changed": 136,
+    "different_actions": 136,
+    "different_poses": 136,
+    "arrivals": 116,
+    "searches": 144,
+    "sessions": 2,
+    "families": 2,
+    "omitted_cells": 8,
+    "missing": [],
+    "by_session": [
+      {
+        "session": "aisle",
+        "observed": 72,
+        "visible": 68,
+        "calls": 68,
+        "changed": 68,
+        "different_actions": 68,
+        "different_poses": 68,
+        "arrivals": 56,
+        "searches": 72
+      },
+      {
+        "session": "gallery",
+        "observed": 72,
+        "visible": 68,
+        "calls": 68,
+        "changed": 68,
+        "different_actions": 68,
+        "different_poses": 68,
+        "arrivals": 60,
+        "searches": 72
+      }
+    ]
+  },
+  "coverage_digest": "3aeb4556c7200fcea1e25ee3c0f5312803e1c2343265d7af0e887fa68803d6e3",
+  "calls_audited": 4060,
+  "history": "61888b0d8623604eb234e1da4d9a9c0e0a4671ea1bf6acbac3ea73b4e6ac37be",
+  "history_records": 8545,
+  "pilot": {
+    "episodes": 360,
+    "records": "eb079d5b0925439bef55627bf891ec7544512fc6a00352d293f1db6e271d938e",
+    "matched_pairs": 144,
+    "conditions": [
+      {
+        "clear_frame": 66,
+        "pairs": 72,
+        "observable": 72,
+        "censored": 0,
+        "public_frame": 66,
+        "decision_frame": 75
+      },
+      {
+        "clear_frame": 96,
+        "pairs": 72,
+        "observable": 57,
+        "censored": 15,
+        "public_frame": 96,
+        "decision_frame": 105
+      }
+    ],
+    "controls": 72,
+    "rejected": 72,
+    "cue_frame": 42
+  },
+  "overlap": [
+    {
+      "dataset": "corpus",
+      "split": "train",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    },
+    {
+      "dataset": "corpus",
+      "split": "validation",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    },
+    {
+      "dataset": "probe",
+      "split": "development",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    },
+    {
+      "dataset": "reference",
+      "split": "development",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    },
+    {
+      "dataset": "reference",
+      "split": "test",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    },
+    {
+      "dataset": "reference",
+      "split": "validation",
+      "queries": 4060,
+      "exact": 0,
+      "shifted": 0,
+      "informative_full": 0
+    }
+  ],
+  "depth": [
+    {
+      "mask": 0,
+      "bias_m": 0.0,
+      "depth_hz": 15,
+      "rgb_delay_ms": 0,
+      "inference_ms": 0,
+      "outcome": "timeout",
+      "min_gap_m": 0.209616,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": null,
+      "first_proposal_frame": null,
+      "first_action_frame": null,
+      "first_pose_frame": null
+    },
+    {
+      "mask": 1,
+      "bias_m": 0.12,
+      "depth_hz": 15,
+      "rgb_delay_ms": 0,
+      "inference_ms": 0,
+      "outcome": "false_stop",
+      "min_gap_m": 0.45,
+      "frames": 84,
+      "common_frames": 84,
+      "first_public_frame": 82,
+      "first_proposal_frame": null,
+      "first_action_frame": null,
+      "first_pose_frame": null
+    },
+    {
+      "mask": 2,
+      "bias_m": 0.0,
+      "depth_hz": 5,
+      "rgb_delay_ms": 0,
+      "inference_ms": 0,
+      "outcome": "timeout",
+      "min_gap_m": 0.209616,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": null,
+      "first_proposal_frame": null,
+      "first_action_frame": null,
+      "first_pose_frame": null
+    },
+    {
+      "mask": 3,
+      "bias_m": 0.12,
+      "depth_hz": 5,
+      "rgb_delay_ms": 0,
+      "inference_ms": 0,
+      "outcome": "timeout",
+      "min_gap_m": 0.45,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": 84,
+      "first_proposal_frame": 90,
+      "first_action_frame": 90,
+      "first_pose_frame": 121
+    },
+    {
+      "mask": 4,
+      "bias_m": 0.0,
+      "depth_hz": 15,
+      "rgb_delay_ms": 60,
+      "inference_ms": 0,
+      "outcome": "false_stop",
+      "min_gap_m": 0.635277,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 5,
+      "bias_m": 0.12,
+      "depth_hz": 15,
+      "rgb_delay_ms": 60,
+      "inference_ms": 0,
+      "outcome": "false_stop",
+      "min_gap_m": 0.635277,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 6,
+      "bias_m": 0.0,
+      "depth_hz": 5,
+      "rgb_delay_ms": 60,
+      "inference_ms": 0,
+      "outcome": "false_stop",
+      "min_gap_m": 0.635277,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 7,
+      "bias_m": 0.12,
+      "depth_hz": 5,
+      "rgb_delay_ms": 60,
+      "inference_ms": 0,
+      "outcome": "false_stop",
+      "min_gap_m": 0.635277,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 8,
+      "bias_m": 0.0,
+      "depth_hz": 15,
+      "rgb_delay_ms": 0,
+      "inference_ms": 120,
+      "outcome": "timeout",
+      "min_gap_m": 0.227243,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": 1,
+      "first_proposal_frame": null,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 9,
+      "bias_m": 0.12,
+      "depth_hz": 15,
+      "rgb_delay_ms": 0,
+      "inference_ms": 120,
+      "outcome": "false_stop",
+      "min_gap_m": 0.468028,
+      "frames": 85,
+      "common_frames": 85,
+      "first_public_frame": 1,
+      "first_proposal_frame": null,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 10,
+      "bias_m": 0.0,
+      "depth_hz": 5,
+      "rgb_delay_ms": 0,
+      "inference_ms": 120,
+      "outcome": "timeout",
+      "min_gap_m": 0.227243,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": 1,
+      "first_proposal_frame": null,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 11,
+      "bias_m": 0.12,
+      "depth_hz": 5,
+      "rgb_delay_ms": 0,
+      "inference_ms": 120,
+      "outcome": "timeout",
+      "min_gap_m": 0.468028,
+      "frames": 225,
+      "common_frames": 225,
+      "first_public_frame": 1,
+      "first_proposal_frame": 90,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 12,
+      "bias_m": 0.0,
+      "depth_hz": 15,
+      "rgb_delay_ms": 60,
+      "inference_ms": 120,
+      "outcome": "false_stop",
+      "min_gap_m": 0.670808,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 13,
+      "bias_m": 0.12,
+      "depth_hz": 15,
+      "rgb_delay_ms": 60,
+      "inference_ms": 120,
+      "outcome": "false_stop",
+      "min_gap_m": 0.670808,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 14,
+      "bias_m": 0.0,
+      "depth_hz": 5,
+      "rgb_delay_ms": 60,
+      "inference_ms": 120,
+      "outcome": "false_stop",
+      "min_gap_m": 0.670808,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    },
+    {
+      "mask": 15,
+      "bias_m": 0.12,
+      "depth_hz": 5,
+      "rgb_delay_ms": 60,
+      "inference_ms": 120,
+      "outcome": "false_stop",
+      "min_gap_m": 0.670808,
+      "frames": 87,
+      "common_frames": 87,
+      "first_public_frame": 0,
+      "first_proposal_frame": 0,
+      "first_action_frame": 0,
+      "first_pose_frame": 1
+    }
+  ]
+}

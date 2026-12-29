@@ -98,6 +98,10 @@ A person who steps behind a screen and a person who leaves can produce the same 
 
 A search request appears in the log at four seconds. The robot stays still. [v3.1 · Evaluation integrity](INTEGRITY.md) follows that request to its deadline, then examines a second source of ambiguity. Two test sessions repeat the observation history of earlier decisions. How much of the measured gain comes from those sessions?
 
+## When can the robot tell the two scenes apart?
+
+At two seconds, a person walks behind a screen. In one scene the person continues across the room. In the other they leave. [v3.2 · Paired scenes and observability](OBSERVABILITY.md) keeps the screen in place for the same interval in both scenes. Check that every image and tracking state matches while the person is hidden. Then delay the sensor readings by 60 milliseconds and follow the first visible difference to the policy call that receives it.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -160,5 +164,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Failure mining](MINING.md) | 456 simulated episodes across development, validation and test paths | Separate label correction from repeated sampling. Resume interrupted simulations with Ray and shared object storage. |
 | [Closed-loop policy evaluation](BENCHMARK.md) | 25 scenarios, two policies and three training seeds | On the [test paths](reference/benchmark-full.json), verified arrivals rose from 15 of 36 to 21 of 36. Searches after departure fell from 12 of 12 to 4 of 12. |
 | [Evaluation integrity](INTEGRITY.md) | 150 benchmark trials and 360 development probes | Compare 1,173 test calls with earlier observations. Trace each search to measured motion and estimate the change across seven groups. |
+| [Paired scenes and observability](OBSERVABILITY.md) | 72 conditions in each of two new development sessions | Locate the first different observation in 136 pairs. Inspect the eight pairs whose observations match through the last shared frame. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

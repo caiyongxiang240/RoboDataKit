@@ -1,5 +1,11 @@
 # Release history
 
+## 3.2.0
+
+- [Paired scenes and observability](OBSERVABILITY.md) introduces `pair-plan` and `pair-run`. Replay a return beside a departure and inspect the first different image, tracking state, policy input, command and pose.
+- `pair-verify` reconstructs the results from saved traces. The [reference study](reference/observability.json) covers 144 development pairs, revisits the 360 earlier probes and separates 16 depth and timing conditions.
+- `pair-confirm` evaluates a frozen selection on a reserved motion family. The evaluator keeps the test manifest and traces separate from public reports. Existing benchmark plans, scores and archives remain unchanged.
+
 ## 3.1.0
 
 - [Evaluation integrity](INTEGRITY.md) adds `benchmark-audit` and `benchmark-audit-verify`. Compare policy inputs across datasets and follow a request through delivery to measured motion in the offline report.

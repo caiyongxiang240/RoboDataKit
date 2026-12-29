@@ -240,10 +240,11 @@ def _observation(frames, i, source, held, crossing):
     return obs, source
 
 
-def _verify(run, clock):
+def _verify(run, clock, sensor=None):
     """Restore the controller from recorded observations and integrate the validated setpoints."""
     job, frames = run["job"], run["frames"]
-    sensor = Sensor(job["world"], job.get("sensor", {}))
+    if sensor is None:
+        sensor = Sensor(job["world"], job.get("sensor", {}))
     scene = sensor.crossing.schedule if sensor.crossing else sensor.spec.case
     horizon = int(sensor.spec.duration * SENSOR_HZ)
     if (
@@ -295,9 +296,10 @@ def _verify(run, clock):
             raise ValueError(f"trace continues after termination at frame {i}")
 
 
-def analyze(run, recovery_s=3.0, sweep_rad=0.05):
+def analyze(run, recovery_s=3.0, sweep_rad=0.05, *, sensor=None):
     """Validate a live or decoded episode and return metrics and one row per actual policy call.
 
+    A paired scene supplies its isolated rig to replay the correct actor paths and turn rate.
     An event's applied_frame marks delivery of any activity. The episode's applied_frame
     marks the first untracked wander, which can begin while an older command is active.
     search_end indexes the last pose measured under the search command.
@@ -309,7 +311,7 @@ def analyze(run, recovery_s=3.0, sweep_rad=0.05):
         clock = timing_for(run["job"])
         events = _decisions(frames, clock)
         score = evaluate(run, recovery_s)
-        _verify(run, clock)
+        _verify(run, clock, sensor)
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise ValueError("malformed execution evidence") from exc
     scans = searches(run, sweep_rad)

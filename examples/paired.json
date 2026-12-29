@@ -1,0 +1,13 @@
+{
+  "format": "robodatakit.paired.design/1",
+  "seed": 32,
+  "sources": [
+    {"session": "aisle", "family": "linear", "distance": 3.34},
+    {"session": "gallery", "family": "smooth", "distance": 3.62},
+    {"session": "landing", "family": "pause", "distance": 3.47}
+  ],
+  "clear_frames": [59, 60, 61, 66, 96],
+  "delays_ms": [0, 60],
+  "omit": [[66, 60]],
+  "test_groups": 2
+}

@@ -78,6 +78,9 @@ lab30/
 lab30-*/
 lab31/
 lab31-*/
+lab32/
+lab32-*/
+**/reservation.json
 /review.json
 .venv-*/
 **/trajectory.npz
