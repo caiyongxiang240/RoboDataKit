@@ -59,7 +59,7 @@ class Sensor:
     """Keep identification and the low-level observation interface fixed across policies."""
 
     def __init__(self, name):
-        if name not in SCENES:
+        if not isinstance(name, Crossing) and name not in SCENES:
             raise ValueError("unknown memory scene")
         self.scene = None
         if name in ("clear", "outage"):
@@ -68,7 +68,7 @@ class Sensor:
             self.rig = CaptureRig(self.spec, Camera())
             self.tracker = Tracker()
         else:
-            self.scene = Crossing(name)
+            self.scene = name if isinstance(name, Crossing) else Crossing(name)
             self.spec = self.scene.control()
             self.follower = Follower("appearance")
 
@@ -84,7 +84,7 @@ class Sensor:
             return obs, view, 1 if obs.track_id is not None else None, self.spec.person(t)[:2]
         rgb, depth, mask = render(self.scene, drive.pose, t)
         boxes = detect_people(rgb, depth)
-        ref = boxes[0]["box"] if index == 0 else None
+        ref = boxes[0 if self.scene.side == 1 else -1]["box"] if index == 0 else None
         decision, objects = self.follower.step(t, boxes, reference_box=ref)
         obs = decision.observation
         chosen = next((d for d in objects if d["track"] == obs.track_id), None)
@@ -148,11 +148,12 @@ def _measure(frames, result):
     ), events
 
 
-def rollout(scene, controller, policy, *, delay_ms=0, tape=None):
+def rollout(scene, controller, policy, *, delay_ms=0, tape=None, capture=None):
     """Sample one policy each second. A pending decision never changes earlier controls.
 
     A tape replays applied activities only, through the source horizon. Steering,
     images, tracker history and the physical evaluation are always recomputed.
+    An optional callback receives a copy of each policy view before inference.
     """
     if type(delay_ms) is not int or delay_ms < 0:
         raise ValueError("expected a nonnegative integer delay")
@@ -178,6 +179,8 @@ def rollout(scene, controller, policy, *, delay_ms=0, tape=None):
         now = index * (clock.hz // SENSOR_HZ)
         drive.advance(now)
         obs, view, actor, target = sensor.capture(index, drive)
+        if capture is not None:
+            capture(view.copy())
         window.add(obs, view)
         # A completion between control ticks becomes usable at the next tick.
         if pending and pending[0] <= index:
@@ -241,7 +244,7 @@ def rollout(scene, controller, policy, *, delay_ms=0, tape=None):
         result = "censored"
     summary, events = _measure(frames, result)
     return dict(
-        scene=scene,
+        scene=scene.schedule if isinstance(scene, Crossing) else scene,
         controller=controller,
         latency_ms=delay_ms,
         outcome=result,

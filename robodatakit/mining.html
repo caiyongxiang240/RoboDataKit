@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Failure review · RoboDataKit</title>
+<style>
+:root{--ink:#102e3c;--muted:#506876;--line:#d6e1e5;--teal:#007469;--approach:#098372;--wander:#cc6428;--wait:#7162b9;--lost:#fee8d6;--goal:#bceadd}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:10px 0}
+.row,.group,.brand,button,.keys,.keys span{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;letter-spacing:-.6px;font-weight:730}
+.brand svg,.kicker{color:var(--teal)}
+.kicker{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.3px}
+h1,h2,h3,p,figure{margin:0}
+h1{margin:18px 0 5px;font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:16px;letter-spacing:-.2px}
+p,label,footer,.sub{color:var(--muted);font-size:13px}
+main>p{font-size:15px}
+section,aside{padding:16px 18px;background:#fff;border-radius:12px;border:1px solid var(--line);margin-top:14px}
+footer{margin:12px 0 18px}
+select,button,input,textarea{font:inherit;color:var(--ink);max-width:100%;accent-color:var(--teal)}
+button,select,input:not([type=range]),textarea{background:white;border:1px solid #c8d6db;border-radius:7px;font-size:13px;padding:6px 10px;min-height:34px}
+button,select{font-weight:560}
+button,select,input[type=range]{cursor:pointer}
+button{justify-content:center;gap:6px}
+button:hover:enabled,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{color:#748791;border-color:#e0e7ed;cursor:default}
+button.primary:enabled{background:var(--teal);color:white;border-color:transparent}
+button.primary:hover:enabled{background:#035d55}
+select{text-overflow:ellipsis}
+:focus-visible{outline:3px solid #f5a74b;outline-offset:2px}
+.tag{padding:3px 8px;border-radius:5px;font-size:12px;font-weight:650;background:#fff0e5;color:#9c3b10}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,30%,360px);gap:14px}
+.nav{display:flex;gap:6px;align-items:center}
+.nav select{flex:1}
+.meta{margin:13px 0 12px}
+.source{font:12px/1.45 ui-monospace,monospace;color:var(--muted)}
+.view{display:grid;grid-template-columns:clamp(154px,28%,214px) minmax(0,1fr);gap:20px;align-items:center}
+#camera{width:100%;display:block;aspect-ratio:1;image-rendering:pixelated;object-fit:contain;border-radius:7px;background:#e5eef1}
+.chart{padding-bottom:34px}
+.readout{display:grid;grid-template-columns:repeat(3,auto);gap:5px;justify-content:space-between;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.readout b{display:block;color:var(--ink);font-size:15px}
+.readout div:last-child{text-align:right}
+#plot{position:relative;isolation:isolate;height:115px;margin-left:26px;cursor:pointer;background:#f3f7f9}
+#curve{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#curve path{fill:none;stroke:var(--ink);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.edge{position:absolute;right:calc(100% + 4px);font-size:10px;color:var(--muted);transform:translateY(-50%);white-space:nowrap}
+.shade,.band,.activity,.grid,.cursor,#dot{position:absolute}
+.shade,.grid{top:0;bottom:0;background:var(--lost)}
+.band{left:0;right:0;background:var(--goal)}
+.grid{width:1px;background:#aabdc954}
+.grid span{position:absolute;top:calc(100% + 17px);transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.activity{top:calc(100% + 3px);height:10px}
+.cursor{top:0;bottom:-13px;width:2px;transform:translateX(-50%);background:var(--ink);box-shadow:0 0 0 1px #ffffffad;pointer-events:none}
+#eventLine{width:0;border-left:2px dashed #af4824;box-shadow:none}
+#eventLine::before{content:"";position:absolute;left:-6px;top:-6px;border:5px solid transparent;border-top:7px solid #af4824;z-index:2}
+#dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:white;transform:translate(-50%,-50%);pointer-events:none}
+.keys{gap:6px 12px;font-size:12px;color:var(--muted);margin:12px 0}
+.keys span{gap:4px;flex-wrap:nowrap}
+.keys i{background:var(--hue);width:10px;height:10px;border-radius:2px}
+.keys .mark{border-left:2px dashed #af4824;width:2px;border-radius:0}
+#scrub{width:100%;margin:0;display:block}
+.controls{margin-top:9px;gap:7px}
+.controls .group{gap:5px}
+#play{min-width:78px}
+#time{font-weight:680;margin-left:3px}
+.note{font-size:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.progress{height:5px;background:#e3edef;border-radius:4px;overflow:hidden}
+.progress i{display:block;background:var(--teal);height:100%}
+aside{display:grid;align-content:start;gap:10px}
+.field{display:grid;gap:4px}
+.field>span{font-size:12px;font-weight:600}
+textarea{resize:vertical;min-height:65px}
+.callout{padding:10px 12px;background:#f1f6f8;border-radius:7px}
+.callout b{display:block}
+.callout p{margin-top:3px}
+#export{width:100%}
+#message{font-size:12px}
+table{border-collapse:collapse;width:100%;margin:9px 0}
+th,td{overflow-wrap:normal;text-align:right;padding:7px 6px;border-bottom:1px solid #e1e8ec;font-size:13px}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:650}
+.meter{width:72px;display:inline-block;vertical-align:middle;background:#e9f0f2;border-radius:4px;height:7px;overflow:hidden;margin-right:9px}
+.meter i{display:block;height:100%;background:var(--teal)}
+@media(max-width:1040px){
+.view{grid-template-columns:154px minmax(0,1fr);gap:14px}
+#plot{height:94px}
+section,aside{padding:14px}
+.meter{display:none}
+}
+@media(max-width:900px){
+#workspace{grid-template-columns:1fr;gap:0}
+.view{grid-template-columns:clamp(152px,27%,205px) minmax(0,1fr)}
+#editor{grid-template-columns:1fr 1fr}
+#editor .wide{grid-column:1/-1}
+}
+@media(max-width:950px){
+header .kicker{display:none}
+table,tbody{display:block}
+thead{position:absolute;clip-path:inset(50%)}
+tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 4px;padding:9px 0;border-bottom:1px solid var(--line)}
+td{display:block;border:0;text-align:left;padding:0;grid-column:span 2}
+td:nth-child(5),td:nth-child(6),td:nth-child(7),td:nth-child(8){grid-column:span 3}
+td:first-child{grid-column:1/-1}
+td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px}
+}
+@media(max-width:580px){
+.view{display:block}
+#camera{width:min(60%,180px);margin:0 auto 10px}
+#editor{grid-template-columns:1fr}
+.keys{gap:6px 8px;margin-top:6px}
+.meta{margin:10px 0}
+button,select{padding-inline:8px}
+}
+@media(max-width:390px){
+section,aside{padding:11px}
+#play{min-width:65px}
+.readout b{font-size:13px}
+#time{margin:0}
+tr{grid-template-columns:1fr 1fr}
+td:nth-child(n+2){grid-column:span 1}
+td:nth-child(6){grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<span class="kicker">Failure mining · Closed-loop simulation</span></div></header>
+<main>
+<h1 id="title">Which decisions should change?</h1>
+<p id="summary"></p>
+<div id="workspace">
+<section aria-label="Development failure">
+<div class="nav">
+<button id="prevEvent" aria-label="Previous event" title="Previous event">←</button>
+<select id="event" aria-label="Development event"></select>
+<button id="nextEvent" aria-label="Next event" title="Next event">→</button>
+</div>
+<div class="row meta">
+<div class="group"><span class="tag" id="outcome"></span><b id="session"></b></div>
+<span class="source" id="trace"></span>
+</div>
+<div class="view">
+<img id="camera" width="48" height="48" style="height:auto" alt="Robot camera at the selected frame">
+<div class="chart">
+<div class="readout">
+<div>Target gap<b id="gap"></b></div>
+<div>Applied activity<b id="action"></b></div>
+<div>Target match<b id="match"></b></div>
+</div>
+<div id="plot" aria-label="Distance to the intended person and the applied activity over time"></div>
+</div>
+</div>
+<div class="keys" aria-label="Legend">
+<span><i class="mark"></i>Decision</span>
+<span><i style="--hue:var(--lost)"></i>Target lost</span>
+<span><i style="--hue:var(--goal)"></i>1.0–1.2 m</span>
+<span><i style="--hue:var(--approach)"></i>Approach</span>
+<span><i style="--hue:var(--wait)"></i>Wait</span>
+<span><i style="--hue:var(--wander)"></i>Wander</span>
+</div>
+<input type="range" min="0" step="1" value="0" id="scrub" aria-label="Video frame">
+<div class="row controls">
+<div class="group">
+<button class="primary" id="play">Play</button>
+<button id="prev" aria-label="Previous frame" title="Previous frame"><svg width="14" height="14" fill="currentColor" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1H4V13H2ZM12 1L5 7 12 13Z"/></svg></button>
+<button id="next" aria-label="Next frame" title="Next frame"><svg width="14" height="14" fill="currentColor" viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1H12V13H10ZM2 1L9 7 2 13Z"/></svg></button>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<output id="time" for="scrub"></output>
+</div>
+<button id="jump">Return to decision</button>
+</div>
+<p class="note" id="frame"></p>
+</section>
+<aside id="editor" aria-label="Review the selected decision">
+<div class="row wide"><h2 id="heading">Review decision</h2><span id="progress" class="sub" aria-live="polite"></span></div>
+<div class="progress wide"><i id="bar"></i></div>
+<div class="callout wide"><b id="proposal"></b><p id="alternative"></p></div>
+<label class="field"><span>Decision</span><select id="decision">
+<option value="">Choose a decision</option><option value="keep">Keep the proposal</option><option value="replace">Replace the proposal</option><option value="exclude">Exclude from training</option>
+</select></label>
+<label class="field"><span>Training activity</span><select id="label"></select></label>
+<label class="field wide"><span>Reason</span><textarea id="reason" maxlength="500" rows="2" placeholder="What does the sequence show?"></textarea></label>
+<label class="field wide"><span>Reviewer for this batch</span><input id="reviewer" maxlength="80" autocomplete="off" placeholder="Name or reviewer ID"></label>
+<button id="pending">Next incomplete event</button>
+<button id="export" class="primary" disabled>Export review</button>
+<p id="message" class="wide" role="status"></p>
+</aside>
+</div>
+<section id="evaluation" hidden>
+<div class="row">
+<h2 id="resultTitle">Verified arrivals after retraining</h2>
+<div class="group">
+<select id="split" aria-label="Evaluation split"><option value="test">Held-out test</option><option value="validation">Validation</option></select>
+<select id="seed" aria-label="Training seed"></select>
+</div>
+</div>
+<p id="comparison"></p>
+<table aria-labelledby="resultTitle">
+<thead><tr><th>Training condition</th><th>Arrivals</th><th>Recoveries</th><th>Wrong person</th><th>False stops</th><th>Timeouts</th><th>Search after departure</th><th>Stops after departure</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<p id="caption"></p>
+<p id="overlap" hidden></p>
+</section>
+<footer id="foot"></footer>
+</main>
+<script type="application/json" id="data">___MINING_JSON___</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el("data").textContent);
+const names={
+  extended:"Extended occlusion",brief:"Brief occlusion",crossing:"Open crossing",departure:"Target departure",
+  fixed:"Fixed heading",pursuit:"Pursuit",wrong_person:"Wrong person",false_stop:"False stop",
+  verified:"Verified arrival",baseline:"Baseline",random:"Random sample",hard:"Hard examples",
+  corrected:"Corrected labels",resampled:"Resampled examples"
+};
+const title=s=>names[s]??(s.charAt(0).toUpperCase()+s.slice(1).replaceAll("_"," "));
+const sec=n=>n.toFixed(2)+" s";
+const pct=n=>100*n+"%";
+const review=data.review, events=data.events, menu=el("event"), scrub=el("scrub");
+const actions=["approach","wait","wander"];
+const drafts=new Map(review?.decisions.map(row=>[row.id,row])??[]);
+const current=()=>events[menu.selectedIndex];
+const complete=row=>Boolean(row?.decision&&row.reason.trim()&&(row.decision==="exclude"||row.label));
+const editable=!review;
+const plot=el("plot");
+let cursor,dot,y,decision,playing=false,animation,anchor,first,dirty=false;
+function add(parent,kind,cls,text=""){
+  const node=document.createElement(kind);
+  node.className=cls;
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function x(i){return (i+.5)/current().frames.length;}
+function segments(field,cls){
+  const frames=current().frames;
+  for(let i=0,j;i<frames.length;i=j){
+    const value=frames[i][field];
+    j=i+1;
+    while(j<frames.length&&frames[j][field]===value)j++;
+    if(field==="correct"&&value)continue;
+    const block=add(plot,"i",cls);
+    block.style.left=pct(i/frames.length);
+    block.style.width=pct((j-i)/frames.length);
+    if(field==="action"&&actions.includes(value))block.style.background="var(--"+value+")";
+  }
+}
+function timeline(){
+  const frames=current().frames;
+  const limit=Math.max(2,Math.ceil(Math.max(...frames.map(f=>f.gap_m??0))));
+  y=gap=>1-gap/limit;
+  plot.replaceChildren();
+  segments("correct","shade");
+  const band=add(plot,"div","band");
+  band.style.top=pct(y(1.2));
+  band.style.height=pct(.2/limit);
+  for(const gap of [limit,1.1]){
+    const label=add(plot,"span","edge",gap===limit?gap+" m":"1.1");
+    label.style.top=pct(y(gap));
+  }
+  const last=frames.length-1;
+  for(let k=0;k<=4;k++){
+    const i=Math.round(k*last/4);
+    const line=add(plot,"div","grid");
+    line.style.left=pct(x(i));
+    const tick=add(line,"span","",frames[i].t.toFixed(1)+" s");
+    if(k===0||k===4)tick.style.transform=k===0?"none":"translateX(-100%)";
+  }
+  const ns="http://www.w3.org/2000/svg",curve=document.createElementNS(ns,"svg");
+  curve.id="curve";
+  curve.setAttribute("viewBox","0 0 1000 100");
+  curve.setAttribute("preserveAspectRatio","none");
+  let path="",op="M";
+  frames.forEach((f,i)=>{
+    if(!Number.isFinite(f.gap_m)){op="M";return;}
+    path+=op+1000*x(i)+" "+100*y(f.gap_m);
+    op="L";
+  });
+  const track=document.createElementNS(ns,"path");
+  track.setAttribute("d",path);
+  curve.append(track);
+  plot.append(curve);
+  segments("action","activity");
+  const mark=add(plot,"div","cursor");
+  mark.id="eventLine";
+  mark.style.left=pct(x(decision));
+  cursor=add(plot,"div","cursor");
+  dot=add(plot,"i","");
+  dot.id="dot";
+}
+function draw(){
+  const i=Number(scrub.value),f=current().frames[i];
+  const hasGap=Number.isFinite(f.gap_m);
+  el("camera").src=f.image;
+  el("time").textContent=sec(f.t);
+  scrub.setAttribute("aria-valuetext",sec(f.t));
+  el("prev").disabled=i===0;
+  el("next").disabled=i===Number(scrub.max);
+  el("gap").textContent=hasGap?f.gap_m.toFixed(2)+" m":"Absent";
+  el("action").textContent=title(f.action);
+  el("match").textContent=f.correct?"Correct":f.tracked?"Unconfirmed":"Lost";
+  const activity=f.proposal?"Policy request · "+title(f.proposal):"No policy call";
+  el("frame").textContent="Frame "+Math.round(f.t*data.hz)+" · "+activity+" · The review applies to the decision at "+sec(current().frame/data.hz)+".";
+  cursor.style.left=dot.style.left=pct(x(i));
+  dot.hidden=!hasGap;
+  if(hasGap)dot.style.top=pct(y(f.gap_m));
+}
+function play(on){
+  cancelAnimationFrame(animation);
+  playing=on;
+  el("play").textContent=on?"Pause":"Play";
+  if(!on)return;
+  first=Number(scrub.value)===Number(scrub.max)?0:Number(scrub.value);
+  anchor=performance.now();
+  animation=requestAnimationFrame(tick);
+}
+function tick(now){
+  const i=first+Math.floor((now-anchor)*data.hz*Number(el("speed").value)/1000);
+  scrub.value=i;
+  draw();
+  if(i>=Number(scrub.max))play(false);
+  else animation=requestAnimationFrame(tick);
+}
+function seek(i){
+  play(false);
+  scrub.value=i;
+  draw();
+}
+el("play").onclick=()=>play(!playing);
+el("prev").onclick=()=>seek(Number(scrub.value)-1);
+el("next").onclick=()=>seek(Number(scrub.value)+1);
+el("jump").onclick=()=>seek(decision);
+el("speed").onchange=()=>{if(playing)play(true);};
+scrub.oninput=()=>seek(scrub.value);
+plot.onclick=e=>{
+  const box=plot.getBoundingClientRect();
+  seek(Math.floor((e.clientX-box.left)*current().frames.length/box.width));
+};
+function choices(value){
+  const select=el("label"),original=current().proposal;
+  const action=el("decision").value;
+  select.replaceChildren();
+  select.disabled=!editable||action!=="replace";
+  if(action==="replace"){
+    select.add(new Option("Choose a replacement",""));
+    for(const a of actions)if(a!==original)select.add(new Option(title(a),a));
+    select.value=value??"";
+  }else if(action==="keep")select.add(new Option(title(original),original));
+  else select.add(new Option(action==="exclude"?"Excluded":"Pending",""));
+}
+function progress(){
+  let count=0,retained=0;
+  events.forEach((e,i)=>{
+    const done=complete(drafts.get(e.id));
+    if(done){
+      count++;
+      if(drafts.get(e.id).label)retained++;
+    }
+    const text=(done?"✓ ":"")+(i+1)+" / "+events.length+" · "+title(e.scene)+" · "+e.session;
+    if(menu.options[i].textContent!==text)menu.options[i].textContent=text;
+  });
+  el("progress").textContent=count+" / "+events.length+" complete";
+  el("bar").style.width=pct(count/events.length);
+  if(!editable)return;
+  el("pending").disabled=count===events.length;
+  const missingName=!el("reviewer").value.trim();
+  el("export").disabled=count!==events.length||!retained||missingName;
+  el("message").textContent=count!==events.length?"Each decision needs a reason. Export the completed batch before closing this page.":!retained?"Keep or replace at least one proposal to produce a training batch.":missingName?"Enter the reviewer name to export this batch.":"Ready to export all decisions and reasons.";
+}
+function remember(){
+  dirty=true;
+  drafts.set(current().id,{
+    id:current().id,decision:el("decision").value,label:el("label").value||null,reason:el("reason").value
+  });
+  progress();
+}
+function select(index){
+  menu.selectedIndex=index;
+  const e=current(),record=drafts.get(e.id);
+  el("prevEvent").disabled=index===0;
+  el("nextEvent").disabled=index===events.length-1;
+  const copies=e.sources?.length??1;
+  el("session").textContent=title(e.controller)+(copies>1?" · "+copies+" matching runs":e.seed!=null?" · Seed "+e.seed:"");
+  el("outcome").textContent=title(e.outcome);
+  el("trace").textContent="Trace "+e.key.slice(0,12);
+  el("trace").title=e.key;
+  decision=e.frames.findIndex(f=>Math.round(f.t*data.hz)===e.frame);
+  el("proposal").textContent=title(e.proposal)+" proposed at "+sec(e.frame/data.hz);
+  el("alternative").textContent=e.alternative?
+    "Simulated alternative · "+title(e.alternative)+(e.counterfactual?" · "+title(e.counterfactual):""):
+    "No simulated alternative is available for this decision.";
+  el("decision").value=record?.decision??"";
+  choices(record?.label);
+  el("reason").value=record?.reason??"";
+  if(!editable){
+    el("reason").style.height="auto";
+    el("reason").style.height=el("reason").scrollHeight+4+"px";
+  }
+  scrub.max=e.frames.length-1;
+  timeline();
+  seek(decision);
+}
+menu.onchange=()=>select(menu.selectedIndex);
+el("prevEvent").onclick=()=>select(menu.selectedIndex-1);
+el("nextEvent").onclick=()=>select(menu.selectedIndex+1);
+el("pending").onclick=()=>{
+  for(let step=1;step<=events.length;step++){
+    const i=(menu.selectedIndex+step)%events.length;
+    if(!complete(drafts.get(events[i].id))){select(i);el("decision").focus();break;}
+  }
+};
+if(editable){
+  el("decision").onchange=()=>{choices();remember();};
+  el("label").onchange=remember;
+  el("reason").oninput=remember;
+  el("reviewer").oninput=()=>{dirty=true;progress();};
+  window.addEventListener("beforeunload",event=>{
+    if(!dirty)return;
+    event.preventDefault();
+    event.returnValue="";
+  });
+  el("export").onclick=()=>{
+    const reviewer=el("reviewer").value.trim();
+    if(el("export").disabled||!reviewer||!events.length||events.some(e=>!complete(drafts.get(e.id))))return;
+    const decisions=events.map(e=>{
+      const row=drafts.get(e.id);
+      return {...row,reason:row.reason.trim()};
+    });
+    const output={format:"robodatakit.mining.review/1",batch:data.batch,reviewer,origin:"human",decisions};
+    const blob=new Blob([JSON.stringify(output,null,2)+"\n"],{type:"application/json"});
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(blob);
+    link.download="review.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    dirty=false;
+    el("message").textContent="Review exported. Further edits require a new export.";
+  };
+}else{
+  el("heading").textContent="Recorded decision";
+  el("reviewer").value=review.reviewer;
+  el("decision").disabled=true;
+  el("reason").readOnly=el("reviewer").readOnly=true;
+  el("export").hidden=el("pending").hidden=true;
+  el("message").textContent=review.origin==="simulation"?
+    "Simulation supplied these labels. The recorded decisions are read-only.":
+    "A reviewer supplied these labels. The recorded decisions are read-only.";
+}
+el("summary").textContent=data.failures+(data.failures===1?" failure":" failures")+" in "+data.episodes+(data.episodes===1?" development run. ":" development runs. ")+
+  (events.length?editable?"Inspect the camera views, then review the proposal at the marked time.":"Inspect the recorded decisions and compare outcomes on separate scenes.":"No decisions require review.");
+el("foot").textContent="Development batch "+data.batch;
+if(events.length){
+  for(const e of events)menu.add(new Option("",e.id));
+  progress();
+  select(0);
+}else el("workspace").hidden=true;
+
+const ratio=(a,b)=>b?a+" / "+b:"—";
+function results(){
+  const split=el("split").value,seed=el("seed").value;
+  const rows=data.result[split].filter(r=>!seed||String(r.seed)===seed);
+  const keys=["verified","trials","recovered","losses","wrong_person","false_stop","timeouts","departure_searches","departure_stops","departures"];
+  const arms=[...new Set(rows.map(r=>r.arm))];
+  const headings=Array.from(document.querySelectorAll("thead th"),th=>th.textContent);
+  const output=el("results");
+  output.replaceChildren();
+  for(const arm of arms){
+    const group=rows.filter(r=>r.arm===arm);
+    const r=Object.fromEntries(keys.map(k=>[k,group.reduce((sum,row)=>sum+row[k],0)]));
+    const tr=add(output,"tr","");
+    add(tr,"td","",title(arm));
+    const arrivals=add(tr,"td","");
+    add(add(arrivals,"span","meter"),"i","").style.width=pct(r.trials?r.verified/r.trials:0);
+    add(arrivals,"b","",ratio(r.verified,r.trials));
+    for(const count of [ratio(r.recovered,r.losses),r.wrong_person,r.false_stop,r.timeouts,ratio(r.departure_searches,r.departures),ratio(r.departure_stops,r.departures)]){
+      add(tr,"td","",String(count));
+    }
+    Array.from(tr.cells).forEach((cell,i)=>{if(i)cell.dataset.label=headings[i];});
+  }
+  el("comparison").textContent=split==="test"?
+    "The held-out test compares the baseline with the selected training condition.":
+    "Training condition selected for the held-out test · "+title(data.result.selected);
+  const audit=data.result.overlap;
+  const note=el("overlap");
+  note.hidden=split!=="test"||!audit?.excluded_sessions.length;
+  if(!note.hidden){
+    const retained=audit.remaining.filter(r=>!seed||String(r.seed)===seed);
+    const totals=arms.map(arm=>{
+      const trials=retained.filter(r=>r.arm===arm);
+      return ratio(trials.reduce((n,r)=>n+r.verified,0),trials.reduce((n,r)=>n+r.trials,0));
+    });
+    note.textContent="A failed search in "+audit.excluded_sessions.join(", ")+" repeats a reviewed observation window. Excluding every trial on the matching paths gives "+totals.join(" versus ")+" verified arrivals in table order.";
+  }
+  el("caption").textContent="Arrivals exclude permanent departures. Recoveries count returns per track loss. A departure trial counts as a search if the policy requests Wander at least once without a track. Each seed repeats the same scenes.";
+}
+if(data.result){
+  el("evaluation").hidden=false;
+  el("title").textContent="Did retraining improve arrival rates?";
+  const seed=el("seed");
+  seed.add(new Option("All seeds",""));
+  for(const value of new Set(data.result.validation.map(r=>r.seed)))seed.add(new Option("Seed "+value,value));
+  el("split").onchange=seed.onchange=results;
+  results();
+}
+</script>
+</body>
+</html>
