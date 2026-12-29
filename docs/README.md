@@ -38,6 +38,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Replay a timed decision | `latency-run`, `latency-verify` | [Event order](../LATENCY.md#put-the-events-on-one-clock) · [Simulator](../robodatakit/scenario_async.py) |
 | Compare sensor and command delays | `latency-study` | [Matched timing study](../LATENCY.md) · [Study runner](../robodatakit/latency_study.py) |
 | Build and audit training windows | `trajectory-build`, `trajectory-verify` | [Closed-loop datasets](../TRAJECTORIES.md) · [Exporter](../robodatakit/trajectory_dataset.py) · [Window reader](../robodatakit/trajectory_windows.py) |
+| Evaluate visual perception | `perception-score`, `perception-camera`, `perception-study` | [Experiment](../PERCEPTION.md) · [Detector](../robodatakit/perception_camera.py) · [Matching](../robodatakit/perception_metrics.py) · [Closed-loop replay](../robodatakit/perception_replay.py) |
 
 ## Preserve the experiment across machines and releases
 

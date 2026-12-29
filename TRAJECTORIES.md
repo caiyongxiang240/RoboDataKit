@@ -187,4 +187,6 @@ The glove is visible in 2 of 18 resting frames and 15 of 18 waving frames. A rul
 
 These paired clips live in `lab25/gesture`, separate from the 64 training episodes. They provide an image-based control for studying how a future detector changes the observations available to a policy.
 
+The [visual perception experiment](PERCEPTION.md) returns to the 16 held-out episodes. It asks how accurately a robot can estimate distance from an image once we know the image reached the policy in time.
+
 [Data card](docs/trajectory-data-card.md) · [Reference results](reference/trajectory-lab.json) · [Guide](GUIDE.md) · [Command reference](docs/README.md)

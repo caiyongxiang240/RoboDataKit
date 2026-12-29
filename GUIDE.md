@@ -80,6 +80,10 @@ A missing observation and a late observation can look identical at decision time
 
 At decision 78, two newer images have already left the camera. Neither has reached the policy. [v2.5 · Closed-loop training data](TRAJECTORIES.md) follows the last available image into a four-decision history, pairs it with six action targets and holds out every version of one path for validation.
 
+## When does a good detection lead to a poor decision?
+
+A camera can deliver the right image on time and still leave the robot with a poor estimate of distance. [v2.6 · Visual perception](PERCEPTION.md) follows a person at the edge of that held-out path. Compare the visible box with the true distance, then replay the approach with a single detection missing.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -136,5 +140,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Failure analysis](FAILURES.md) | 252 simulated approaches and 162 additional runs | Check the sensor frames, find the first change in motion and test whether it alters the final distance. |
 | [Sensor timing](LATENCY.md) | 252 approaches under 15 timing and sensor configurations | Compare the age of the inputs at actuation, missed opportunities to decide and verified arrivals on matched paths. |
 | [Closed-loop training data](TRAJECTORIES.md) | 64 simulations of four paths | Trace 10,810 training windows to the observations available at each decision. Keep all 16 variants of the validation path together. |
+| [Visual perception](PERCEPTION.md) | Two annotated videos and 216 simulated approaches | Score detections on a separate recording. Compare missed observations, tracking losses and incorrect stops under three inference delays. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

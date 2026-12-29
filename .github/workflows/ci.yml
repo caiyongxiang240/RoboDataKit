@@ -175,6 +175,22 @@ jobs:
             lab25/
             docs/trajectory-data-card.md
           if-no-files-found: error
+      - name: Compare visual estimates and replay 216 closed-loop trials
+        if: matrix.python == '3.12'
+        run: |
+          robodatakit perception-study lab25/dataset --calibration reference/camera-detection.json --output lab26
+          cmp reference/perception-study.json lab26/summary.json
+          test -s lab26/report.html
+          test "$(find lab26/runs -name '*.json.gz' | wc -l)" -eq 221
+      - name: Publish the perception study
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perception-study
+          path: |
+            lab26/
+            reference/camera-detection.json
+          if-no-files-found: error
       - name: Convert a two-camera recording and verify both directions
         run: |
           python examples/make_conversion_demo.py lab11

@@ -39,6 +39,7 @@ An offline test compares predicted commands with recorded actions. In a **closed
 
 - **Visual imitation learning.** [Prepare synchronized views](robodatakit/vision_data.py) and train PyTorch policies from images and joint states. The [MuJoCo grasping task](VISION.md) measures finger contact and sustained lift alongside prediction error.
 - **Language-conditioned control.** [Adapt OpenVLA and SmolVLA](VLA.md) with low-rank updates to a pretrained model. The [mobile simulator](CLOSED_LOOP.md) evaluates how instructions, camera geometry, and body motion affect tracking and recovery.
+- **Visual perception.** [Score person detections](PERCEPTION.md) on annotated camera footage. Use the observed pattern of missed detections to test when a simulated robot loses its target or stops at the wrong distance.
 
 ### From training runs to releases
 
@@ -129,6 +130,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Failure analysis](FAILURES.md) | After three missed observations, the fixed controller refreshed its heading and reached the verified stopping range in 23 of 54 simulations. Keeping the previous heading reduced that count to zero. |
 | [Sensor timing](LATENCY.md) | With fixed steering, a 100 ms inference delay yielded 42 verified arrivals in 126 simulations. A 100 ms command delay yielded 50. Only inference occupied the policy worker. |
 | [Training windows](TRAJECTORIES.md) | Across 10,810 decisions, selecting the latest exposure would use 3,350 color images and 3,350 depth readings still in transit. Replaying packet delivery eliminated all 6,700 premature selections. |
+| [Person detection](PERCEPTION.md) | On a held-out street video the detector matched 918 of 1,156 annotated person boxes and produced 75 extra boxes. In a separate simulation, a box with 97.7% overlap still led to a 1.02 m range error. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

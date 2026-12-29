@@ -1,0 +1,220 @@
+{
+  "fixed": {
+    "frames": 2444,
+    "tp": 2203,
+    "fp": 0,
+    "fn": 232,
+    "precision": 1.0,
+    "recall": 0.904723,
+    "bearing_deg": {
+      "count": 2203,
+      "mae": 0.297751,
+      "bias": 0.059238,
+      "rmse": 0.526945,
+      "p95_abs": 1.081631
+    },
+    "range_m": {
+      "count": 2203,
+      "mae": 0.063816,
+      "bias": 0.050487,
+      "rmse": 0.209977,
+      "p95_abs": 0.140402
+    },
+    "longest_miss": 42,
+    "miss_runs": 152
+  },
+  "conditions": [
+    {
+      "method": "geometry",
+      "inference_ms": 0,
+      "trials": 12,
+      "with_loss": 8,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 1,
+      "regressions_from_pixels": 0,
+      "verified": 11,
+      "false_stop": 1,
+      "losses": 8,
+      "within_one_second": 4,
+      "unresolved": 0,
+      "busy": 0
+    },
+    {
+      "method": "pixels",
+      "inference_ms": 0,
+      "trials": 12,
+      "with_loss": 8,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 0,
+      "regressions_from_pixels": 0,
+      "verified": 10,
+      "false_stop": 2,
+      "losses": 8,
+      "within_one_second": 4,
+      "unresolved": 0,
+      "busy": 0
+    },
+    {
+      "method": "surrogate",
+      "inference_ms": 0,
+      "trials": 48,
+      "with_loss": 33,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 0,
+      "regressions_from_pixels": 5,
+      "verified": 35,
+      "false_stop": 12,
+      "losses": 39,
+      "within_one_second": 19,
+      "unresolved": 1,
+      "busy": 0
+    },
+    {
+      "method": "geometry",
+      "inference_ms": 32,
+      "trials": 12,
+      "with_loss": 8,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 1,
+      "regressions_from_pixels": 0,
+      "verified": 11,
+      "false_stop": 1,
+      "losses": 8,
+      "within_one_second": 4,
+      "unresolved": 0,
+      "busy": 0
+    },
+    {
+      "method": "pixels",
+      "inference_ms": 32,
+      "trials": 12,
+      "with_loss": 8,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 0,
+      "regressions_from_pixels": 0,
+      "verified": 10,
+      "false_stop": 2,
+      "losses": 8,
+      "within_one_second": 4,
+      "unresolved": 0,
+      "busy": 0
+    },
+    {
+      "method": "surrogate",
+      "inference_ms": 32,
+      "trials": 48,
+      "with_loss": 33,
+      "gains": 0,
+      "regressions": 0,
+      "gains_over_pixels": 0,
+      "regressions_from_pixels": 5,
+      "verified": 35,
+      "false_stop": 12,
+      "losses": 40,
+      "within_one_second": 21,
+      "unresolved": 1,
+      "busy": 0
+    },
+    {
+      "method": "geometry",
+      "inference_ms": 100,
+      "trials": 12,
+      "with_loss": 6,
+      "gains": 1,
+      "regressions": 0,
+      "gains_over_pixels": 1,
+      "regressions_from_pixels": 0,
+      "verified": 12,
+      "false_stop": 0,
+      "losses": 6,
+      "within_one_second": 0,
+      "unresolved": 0,
+      "busy": 1152
+    },
+    {
+      "method": "pixels",
+      "inference_ms": 100,
+      "trials": 12,
+      "with_loss": 6,
+      "gains": 2,
+      "regressions": 1,
+      "gains_over_pixels": 0,
+      "regressions_from_pixels": 0,
+      "verified": 11,
+      "false_stop": 1,
+      "losses": 6,
+      "within_one_second": 0,
+      "unresolved": 0,
+      "busy": 1155
+    },
+    {
+      "method": "surrogate",
+      "inference_ms": 100,
+      "trials": 48,
+      "with_loss": 24,
+      "gains": 11,
+      "regressions": 2,
+      "gains_over_pixels": 2,
+      "regressions_from_pixels": 2,
+      "verified": 44,
+      "false_stop": 4,
+      "losses": 24,
+      "within_one_second": 0,
+      "unresolved": 0,
+      "busy": 5040
+    }
+  ],
+  "probes": [
+    {
+      "case": 6,
+      "packet": 0,
+      "baseline": "approach",
+      "intervention": "wander",
+      "first_action_change": 0,
+      "verified": true,
+      "original_verified": true,
+      "path": "runs/probe-0.json.gz"
+    },
+    {
+      "case": 6,
+      "packet": 15,
+      "baseline": "approach",
+      "intervention": "approach",
+      "first_action_change": null,
+      "verified": true,
+      "original_verified": true,
+      "path": "runs/probe-15.json.gz"
+    }
+  ],
+  "bias_checks": [
+    {
+      "case": 6,
+      "intervention": "bearing_plus_5_deg",
+      "verified": true,
+      "false_stop": false,
+      "final_gap_m": 1.0785,
+      "path": "runs/bearing_plus_5_deg.json.gz"
+    },
+    {
+      "case": 6,
+      "intervention": "range_plus_15_cm",
+      "verified": false,
+      "false_stop": true,
+      "final_gap_m": 0.9198,
+      "path": "runs/range_plus_15_cm.json.gz"
+    },
+    {
+      "case": 6,
+      "intervention": "six_false_boxes",
+      "verified": false,
+      "false_stop": true,
+      "final_gap_m": 3.6,
+      "path": "runs/six_false_boxes.json.gz"
+    }
+  ]
+}

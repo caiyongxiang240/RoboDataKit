@@ -28,9 +28,11 @@ An action changes what the robot can observe. The [mobile simulator](SCENARIO.md
 
 [Closed-loop training data](TRAJECTORIES.md) turns those records into LeRobot episodes. A policy can learn from the preceding observations while a reviewer traces each target back to the original decision. A separate pair of rendered clips isolates how visible movement changes an instruction response.
 
+[Visual perception](PERCEPTION.md) measures missed detections in annotated street footage and distance errors on the held-out simulated path. Suppressing one detection changes the first command at startup. The same intervention a second later leaves every command intact.
+
 ## Toward v3.0
 
-A loss in the current experiment can come from geometry or an interruption in the sensor stream. How often would a detector lose the same person with the same camera motion? A recorded camera trajectory provides a common input for comparing detections against projected landmarks. Repeating that comparison in closed loop would show which perception errors change the robot’s path and which disappear after the next observation.
+What happens when two people cross and the detector finds both of them? A robot could keep a track throughout the crossing and still approach the wrong person. The next experiment can vary the separation between people, hold their paths fixed and measure whether the robot returns to the intended person after an occlusion.
 
 ## Next research question
 

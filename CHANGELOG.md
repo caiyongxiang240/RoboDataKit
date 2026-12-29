@@ -1,5 +1,11 @@
 # Release history
 
+## 2.6.0
+
+- [Visual perception](PERCEPTION.md) connects annotated camera footage to controlled experiments on the v2.5 validation path. `perception-camera` uses a local TorchVision checkpoint with the `vision` extra. `perception-score` matches saved detections and measures bearing and range errors.
+- `perception-study` fits a detector on training images, scores delivered validation images and reruns the policy under paired delays. The `convert` extra supports the complete simulation and offline report.
+- [Reference results](reference/README.md) cover two videos, 216 approaches and five interventions. Existing trajectory exports and timing traces retain their formats.
+
 ## 2.5.0
 
 - [Closed-loop training data](TRAJECTORIES.md) converts verified latency traces to LeRobot v3 episodes. `trajectory-build` preserves the original event ticks, partitions related runs together and fits statistics on training episodes.

@@ -140,6 +140,14 @@ class _Episode:
         packet = self.packets[channel][index]
         packet["accepted"] = self.inbox.deliver(channel, index, packet["capture"], now)
 
+    def observe(self, now, selected, color, depth):
+        """Measure a delivered sample. Subclasses can replace the sensing model."""
+        sample = SensorSample(
+            now / self.timing.hz, color.get("pixels", _EMPTY), color.get("pan", 0.0), depth.get("depth")
+        )
+        rgb, distance, bearing = detect(self.camera, sample)
+        return self.tracker.observe(sample.time, sample.pixels, rgb, sample.depth, distance, bearing)
+
     def decide(self, now):
         if now < self.free:
             self.skipped.append(dict(time=now, reason="busy"))
@@ -152,11 +160,8 @@ class _Episode:
         self.used.update(fresh)
         color = {} if selected["rgb"] is None else self.packets["rgb"][selected["rgb"]]
         depth = {} if selected["depth"] is None else self.packets["depth"][selected["depth"]]
-        sample = SensorSample(
-            now / self.timing.hz, color.get("pixels", _EMPTY), color.get("pan", 0.0), depth.get("depth")
-        )
-        rgb, distance, bearing = detect(self.camera, sample)
-        obs = self.tracker.observe(sample.time, sample.pixels, rgb, sample.depth, distance, bearing)
+        obs = self.observe(now, selected, color, depth)
+        rgb = obs.rgb
         if self.policy == "recover":
             action = recover(obs, self.history, hold=self.spec.hold)
         elif self.policy == "survey":
@@ -238,11 +243,6 @@ def run_latency(
     camera = Camera() if camera is None else camera
     episode = _Episode(spec, timing, camera, motion, controller, tuning, policy)
     end = episode.run()
-    drive = episode.drive
-    x, y, _ = drive.pose
-    px, py, _ = spec.person(end / timing.hz)
-    arrived = len(drive.near) == 6
-    verified = arrived and all(abs(d - GOAL) <= TOLERANCE_M + 1e-9 for d in drive.near)
     return dict(
         format=FORMAT,
         hz=timing.hz,
@@ -251,20 +251,30 @@ def run_latency(
         camera=asdict(camera),
         motion_sha256=episode.rig.motion_sha256,
         controller=controller,
-        tuning=asdict(drive.pursuit.config) if drive.pursuit else None,
+        tuning=asdict(episode.drive.pursuit.config) if episode.drive.pursuit else None,
         policy="recorded" if callable(policy) else policy,
         packets=episode.packets,
         decisions=episode.decisions,
         skipped=episode.skipped,
-        summary=dict(
-            end=end,
-            robot=drive.pose,
-            final_gap_m=hypot(x - px, y - py),
-            sensor_arrival=arrived,
-            verified=verified,
-            losses=episode.tracker.losses,
-            recoveries=max(0, episode.tracker.tracks - 1),
-        ),
+        summary=_outcome(episode, end),
+    )
+
+
+def _outcome(episode, end):
+    """Score the physical stop independently of the sensing model."""
+    drive, spec, timing = episode.drive, episode.spec, episode.timing
+    x, y, _ = drive.pose
+    px, py, _ = spec.person(end / timing.hz)
+    arrived = len(drive.near) == 6
+    verified = arrived and all(abs(d - GOAL) <= TOLERANCE_M + 1e-9 for d in drive.near)
+    return dict(
+        end=end,
+        robot=drive.pose,
+        final_gap_m=hypot(x - px, y - py),
+        sensor_arrival=arrived,
+        verified=verified,
+        losses=episode.tracker.losses,
+        recoveries=max(0, episode.tracker.tracks - 1),
     )
 
 
