@@ -257,4 +257,6 @@ The two checks answer different questions. In the historical `side-step` scene, 
 
 `pair-verify` checks the receipt, regenerates the planned cases, validates each assigned job and reconstructs the event times, outcomes and coverage from saved observations. Add `--audit lab31` to recheck the historical snapshot against its source. Add `--replay` in the original runtime to render every frame again and compare the entire execution. The [weekly benchmark](.github/workflows/benchmark.yml) runs this stronger check. The [regression tests](tests/test_pair_runs.py) also exercise rewritten receipts, mixed simulation revisions and repeated use of a reservation.
 
+The robot must often decide whether to turn before the next image arrives. [Policy search under a fixed budget](SEARCH.md) varies the wait before that turn and measures the consequences in both futures.
+
 [Evaluation integrity](INTEGRITY.md) · [Command reference](docs/README.md) · [Examples](examples/README.md) · [Guide](GUIDE.md)

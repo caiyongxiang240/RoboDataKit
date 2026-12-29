@@ -114,6 +114,8 @@ Did the robot actually turn? Run `robodatakit benchmark-audit lab30 --output lab
 
 When could the robot tell a return from a departure? The [paired scenes](OBSERVABILITY.md) keep the policy fixed and change what happens behind a screen. [Replay both views](examples/README.md#compare-two-futures-behind-the-same-screen) to find the first image that reveals the difference and the first decision that can use it.
 
+How long should the robot wait for that evidence? [Compare three ways to choose a recovery timer](examples/README.md#choose-a-recovery-timer). Each run allows 12 attempts to reach more returning people while preserving timely turns after a departure.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?
@@ -156,6 +158,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Failure mining](MINING.md) | Two corrections from simulated interventions raised verified arrivals from 48/54 to 54/54 on reserved paths. When the person left permanently, searches fell from 18/18 to 6/18. The gains came from two paths, one with a repeated observation window. |
 | [Closed-loop policy evaluation](BENCHMARK.md) | Across seven reserved sessions with changes in visibility, identity and delay, verified arrivals rose from 15/36 to 21/36. Excluding the session with a repeated input gives 15/30 and 18/30. Both policies spent 222 control ticks approaching the wrong person. |
 | [Paired scenes and observability](OBSERVABILITY.md) | The robot received different observations in 136 of 144 development pairs. When the screen cleared at four seconds, a 60 ms sensor delay moved the first policy call with different inputs from four to five seconds. |
+| [Policy search under a fixed budget](SEARCH.md) | On 24 validation pairs, a timer found by random search reached the returning person without approaching a distractor in 18 cases. The original policy and each finalist proposed by the language model did so in 12. Each met the search deadline on all 24 departures. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

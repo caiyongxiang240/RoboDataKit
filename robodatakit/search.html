@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Budgeted policy search · RoboDataKit</title>
+<style>
+:root{
+  --ink:#123343;--muted:#506977;--line:#d7e2e6;--indigo:#4659af;--green:#007461;
+  --accent:#a34113;--tint:#e6f5f0;--paper:#f2f6f7;--amber:#fff1e5;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:12px 0}
+.row,nav,.brand,.inline,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--green)}
+nav{gap:20px}
+a{font-size:13px;text-decoration:none;font-weight:600;color:var(--muted)}
+a:hover{color:var(--green);text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(24px,2.9vw,32px);letter-spacing:-.9px;line-height:1.25}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}
+h3{font-size:15px;letter-spacing:-.2px}
+p,footer,dt{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:710;text-transform:uppercase;color:var(--green)}
+.heading{margin:20px 0 15px}
+.heading p{margin-top:6px;font-size:14px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin:12px}
+section>p{margin-top:6px}
+footer{padding:0 0 24px}
+button,select{font:inherit;color:var(--ink);max-width:100%;cursor:pointer;background:white;font-size:13px;font-weight:580;min-height:36px;padding:6px 10px;border:1px solid #bdd0d6;border-radius:7px}
+select{text-overflow:ellipsis}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{cursor:default;color:var(--muted)}
+:focus-visible{outline:3px solid #ed9438;outline-offset:2px}
+label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#summary{font-weight:620;color:var(--ink);margin-top:9px}
+.columns{display:grid;grid-template-columns:1.7fr 1fr;gap:22px;margin-top:16px}
+.legend{font-size:12px;color:var(--muted);gap:7px 16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{background:var(--green);width:9px;height:9px;border-radius:50%}
+.legend .rejected{transform:rotate(45deg);border-radius:1px;background:var(--accent)}
+.legend .best{width:18px;height:3px;border-radius:1px;background:var(--indigo)}
+.legend b{font-size:16px;line-height:1;color:var(--muted)}
+figure{margin-top:10px}
+figcaption{border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
+figcaption strong{font-size:15px;color:var(--ink)}
+figcaption span:last-child{color:var(--indigo);font-weight:680}
+figure svg{display:block;width:100%;height:108px;overflow:visible}
+svg text{fill:var(--muted);font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+svg g{cursor:pointer}
+svg g:hover .ring{stroke:var(--green)}
+#axisLabel{text-align:center;color:var(--ink);font-size:12px;font-weight:600;margin:3px 0 7px}
+.note{font-size:12px}
+aside{align-self:start;background:#f7fafb;border:1px solid var(--line);border-radius:10px;padding:15px;scroll-margin:10px}
+aside label{flex:1}
+aside select{width:100%}
+aside .inline{flex-wrap:nowrap;gap:5px}
+aside button{min-width:36px;font-size:18px;padding:0}
+#details{margin-top:12px}
+.badge{padding:3px 9px;border-radius:20px;font-weight:680;font-size:12px;background:var(--paper);color:var(--muted)}
+.pass{background:var(--tint);color:var(--green)}
+.fail{background:var(--amber);color:var(--accent)}
+#reason{margin-top:7px;color:var(--accent);font-weight:600}
+#selection{background:var(--tint);border-radius:8px;margin-top:12px;padding:10px 12px}
+#selection a{color:var(--green);text-decoration:underline}
+#selection p{color:var(--ink);margin-top:3px}
+#validationTable tr.selected>*{background:var(--tint);color:var(--green);font-weight:650}
+#params{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;text-align:center;border:1px solid var(--line);border-radius:7px;background:white}
+#params div{padding:5px}
+#params div+div{border-left:1px solid var(--line)}
+#params dd{font-size:19px;font-weight:650}
+#params dt,.terms dt{font-size:12px}
+.terms{margin-top:11px;display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.terms dd{font-weight:600;text-align:right;font-size:12px}
+.terms dt:first-of-type,.terms dd:first-of-type{font-weight:700;font-size:14px;color:var(--ink)}
+.terms+dl{padding-top:8px;border-top:1px solid var(--line)}
+#explanation{margin-top:10px}
+#explanation dt{font-weight:660;color:var(--ink);margin-top:6px}
+#explanation dd{color:var(--muted);font-size:13px;white-space:pre-line}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;margin:12px 0}
+td,th{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+thead th{color:var(--muted);font-size:12px;background:#f7fafb}
+th:first-child{text-align:left}
+.scroll{overflow:auto}
+tbody th,td{white-space:nowrap}
+td button{color:var(--indigo);font-size:12px;min-height:30px}
+td .badge{display:inline-block}
+#map{display:grid;grid-template-columns:minmax(38px,1.6fr) repeat(9,1fr);align-items:center;gap:5px;font-size:12px;color:var(--muted);text-align:center;margin:16px 0 12px}
+#map strong{grid-column:span 3;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:4px}
+#map span:nth-child(10n+5){text-align:left}
+#map button{padding:1px;border-color:transparent;font-weight:700}
+#map button:disabled{background:#f5f7f8}
+#map button:enabled:hover{border-color:var(--ink)}
+#map .selected{box-shadow:inset 0 0 0 2px var(--indigo)}
+@media(max-width:960px){
+  .columns{grid-template-columns:1.35fr 1fr;gap:14px}
+  section{padding:16px}
+  .legend{gap:6px 12px}
+  td,th{padding:8px 4px}
+}
+@media(max-width:790px){
+  .columns{grid-template-columns:1fr}
+  nav{gap:12px}
+  #map{gap:3px}
+  .scroll table{min-width:900px}
+  .scroll tr>th:first-child{position:sticky;left:0;background:white;border-right:1px solid var(--line)}
+  .scroll thead th:first-child{background:#f7fafb}
+}
+@media(max-width:480px){
+  section,aside{padding:12px}
+  label{flex-direction:column;align-items:start;gap:3px}
+  .heading{margin:15px 0}
+  .heading .row{gap:0}
+  select{padding:5px}
+  #map{font-size:11px;gap:2px}
+  #map button{font-size:11px}
+}
+@media(max-width:360px){
+  aside .inline{display:grid;grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<nav aria-label="Report sections"><a href="#development">Development</a><a href="#budget">Budget</a><a href="#coverage">Coverage</a><a href="#validation">Validation</a></nav>
+</div></header>
+<main>
+<div class="heading">
+<div class="row"><div class="eyebrow">AutoResearch · v3.3</div><p id="proposer"></p></div>
+<h1>When should the robot start searching?</h1>
+<p>Waiting can help a robot find someone who briefly disappears. Waiting too long can delay a search when that person leaves.</p>
+</div>
+<section id="development">
+<div class="row">
+<h2>Clean arrivals on development pairs</h2>
+<div class="inline">
+<label>Restart seed <select id="seed"></select></label>
+<label>Budget axis <select id="axis">
+<option value="logical">Allocated episodes</option>
+<option value="computed">Computed episodes</option>
+<option value="seconds">Elapsed time</option>
+</select></label>
+</div>
+</div>
+<p>Each pair tests a return and a departure. A clean arrival reaches the returning person without approaching a distractor. Rates average over source groups.</p>
+<p id="summary" aria-live="polite"></p>
+<div class="columns">
+<div>
+<div class="legend">
+<span><i class="best"></i>Best eligible rate</span><span><i></i>Eligible</span><span><i class="rejected"></i>Rejected</span><span><b>×</b>Unscored</span>
+</div>
+<div id="charts"></div>
+<p id="axisLabel"></p>
+<p id="costNote" class="note"></p>
+<div id="selection" hidden>
+<div class="row"><h3 id="chosen"></h3><a href="#validation">Compare finalists</a></div>
+<p id="outcome"></p>
+</div>
+</div>
+<aside id="inspector" aria-label="Trial inspector" tabindex="-1">
+<div class="inline">
+<label><select id="run" aria-label="Search method"></select></label>
+<label><select id="trial" aria-label="Trial number"></select></label>
+<button id="prev" aria-label="Previous trial">‹</button><button id="next" aria-label="Next trial">›</button>
+</div>
+<div id="details" aria-live="polite" aria-atomic="true"></div>
+</aside>
+</div>
+</section>
+<section id="budget">
+<h2>What each search used</h2>
+<p id="controls"></p>
+<p>A timer must preserve timely searches after departure and pass checks on stops, distractor exposure and deadlines.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Shared controls"><table aria-label="Development controls" id="controlTable"></table></div>
+<p id="allocation"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Development runs"><table aria-label="Development trials and resources" id="ledger"></table></div>
+<p class="note">A cache hit reuses a previous simulation. Elapsed time includes trial processing and any recorded proposal time. Missing token counts remain unmetered. Select a finalist to inspect its development trial. Timer values give the initial wait, scan and pause in policy calls.</p>
+</section>
+<section id="coverage">
+<div class="row">
+<h2>Which timers did the searches test?</h2>
+<label>Show <select id="scope"><option value="">All searches</option></select></label>
+</div>
+<p>A timer waits once at the start of recovery, then alternates between scanning and pausing until the person reappears. Each cell counts scored trials for one timer.</p>
+<p id="total" aria-live="polite"></p>
+<div id="map" role="group" aria-label="Scored trials by wait, scan and pause length"></div>
+<div class="legend">
+<span><i></i>Eligible</span><span><i class="rejected"></i>Rejected</span><span>– Untested</span>
+<span>Select a count to inspect the first matching trial.</span>
+</div>
+</section>
+<section id="validation">
+<h2>Validation on separate pairs</h2>
+<p id="decision"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Validation results"><table aria-label="Validation results for controls and frozen finalists" id="validationTable"></table></div>
+<p id="criteria" class="note">Selection compares eligible policies by clean arrival rate, then favors less time approaching the wrong person, earlier searches and fewer state transitions. History wins an exact tie. Validation informs selection. Independent confirmation remains a separate step.</p>
+</section>
+<footer>RoboDataKit · Offline report · Aggregate results only</footer>
+</main>
+<script>
+"use strict";
+const data=___SEARCH_JSON___;
+const $=id=>document.getElementById(id);
+const methods={grid:"Grid",random:"Random",adaptive:"Adaptive"};
+const baseline=data.controls.find(c=>c.name==="History").score;
+const pct=rate=>(100*rate).toFixed(1)+"%";
+const difference=value=>(value>0?"+":"")+(100*value).toFixed(1)+" points";
+const seconds=value=>value>0&&value<0.01?"<0.01 s":value.toFixed(2)+" s";
+const capital=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const label=name=>name.split("/").map(capital).join(" · ");
+const timer=t=>typeof t==="string"?t:[t.wait_calls,t.scan_calls,t.pause_calls].join(" / ");
+const fraction=(s,key)=>s[key]+" / "+s.pairs;
+const sum=(trials,key)=>trials.reduce((n,t)=>n+t[key],0);
+const selectedRuns=()=>data.runs.filter(r=>r.method==="grid"||String(r.seed)===$("seed").value);
+const current=()=>data.runs.find(r=>r.name===$("run").value);
+const selected=()=>current().trials[$("trial").selectedIndex];
+function node(tag,text,cls){
+  const e=document.createElement(tag);
+  if(text!=null)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+}
+function badge(status){
+  return node("span",capital(status),"badge "+(status==="eligible"?"pass":"fail"));
+}
+function inspect(){
+  const t=selected(),s=t.score,box=$("details");
+  $("prev").disabled=$("trial").selectedIndex===0;
+  $("next").disabled=$("trial").selectedIndex===current().trials.length-1;
+  const heading=node("div",null,"row");
+  heading.append(node("h3","Recovery timer"),badge(t.status));
+  box.replaceChildren(heading);
+  if(t.candidate){
+    const params=node("dl");
+    params.id="params";
+    for(const key of ["wait","scan","pause"]){
+      const col=node("div");
+      col.append(node("dt",capital(key)+" calls"),node("dd",t.candidate[key+"_calls"]));
+      params.append(col);
+    }
+    box.append(params);
+  }
+  const reason=s?.reasons?.length?s.reasons.join(", "):t.reason;
+  if(reason){
+    const losses=reason==="lost timely search"&&s&&s.timely<baseline.timely;
+    const explanation=losses
+      ?"Timely searches fall from "+baseline.timely+" to "+s.timely+
+        (s.clean>baseline.clean?" as clean arrivals rise from "+baseline.clean+" to "+s.clean:"")+"."
+      :capital(reason);
+    const p=node("p",explanation);
+    p.id="reason";
+    box.append(p);
+  }
+  const words=node("dl");
+  words.id="explanation";
+  for(const key of ["hypothesis","prediction"]){
+    if(t[key])words.append(node("dt",capital(key)),node("dd",t[key]));
+  }
+  box.append(words);
+  function terms(rows){
+    const dl=node("dl",null,"terms");
+    for(const [name,value] of rows)dl.append(node("dt",name),node("dd",value));
+    box.append(dl);
+  }
+  if(s)terms([
+    ["Clean arrival rate",pct(s.rate)],["Change from History",difference(s.delta)],
+    ["Clean arrivals",fraction(s,"clean")],["Timely searches",fraction(s,"timely")],
+    ["Pairs with distinct observations",fraction(s,"visible")],
+    ["Wrong-person approach time",seconds(s.wrong_seconds)],["Mean search delay",seconds(s.latency_s)],
+    ["Activity changes",s.transitions]
+  ]);
+  terms([
+    ["Trial time",seconds(t.seconds)],["Simulation time",seconds(t.simulation_seconds)],
+    ["Allocated / computed episodes",t.logical+" / "+t.computed],
+    ["Cache hits",t.hits],
+    ["Model tokens",current().method==="adaptive"?(t.tokens??"Unmetered"):"–"]
+  ]);
+}
+function svg(parent,tag,attrs,text){
+  const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);
+  if(text!==undefined)e.textContent=text;
+  parent.append(e);
+  return e;
+}
+function charts(){
+  const runs=selectedRuns(),key=$("axis").value,elapsed=key==="seconds";
+  const cap=Math.max(...runs.map(r=>sum(r.trials,key)));
+  const best=Math.max(baseline.rate,...runs.map(r=>r.trials.at(-1).best_rate));
+  const all=runs.flatMap(r=>r.trials);
+  const rejected=all.filter(t=>t.status==="rejected"&&t.score.rate>baseline.rate).length;
+  $("summary").textContent=(best>baseline.rate
+    ?"The best eligible rate reaches "+pct(best)+" from History’s "+pct(baseline.rate)+"."
+    :"No eligible timer exceeds History’s "+pct(baseline.rate)+" clean arrival rate.")+
+    (rejected?" Of "+all.length+" trials, "+rejected+(rejected===1?" scores higher but fails":" score higher but fail")+" the behavioral checks.":"");
+  const host=$("charts"),left=39,right=host.clientWidth-20;
+  const x=value=>left+(right-left)*(cap?value/cap:0);
+  const y=rate=>8+(1-rate)*70;
+  const ticks=host.clientWidth<400?3:6;
+  host.replaceChildren();
+  for(const run of runs){
+    const figure=node("figure"),caption=node("figcaption",null,"row");
+    const count=run.trials.filter(t=>t.status==="eligible").length;
+    const rate=run.trials.at(-1).best_rate;
+    caption.append(node("strong",methods[run.method]),node("span",count+" of "+run.trials.length+" eligible"),node("span","Best "+pct(rate)));
+    figure.append(caption);
+    host.append(figure);
+    const plot=svg(figure,"svg",{role:"img","aria-label":methods[run.method]+" clean arrival rates. Select a trial in the inspector for details."});
+    for(const level of [0,.5,1]){
+      const lineY=y(level);
+      svg(plot,"line",{x1:left,x2:right,y1:lineY,y2:lineY,stroke:"var(--line)"});
+      svg(plot,"text",{x:left-7,y:lineY+4,"text-anchor":"end"},Math.round(level*100)+"%");
+    }
+    const step=elapsed?cap/ticks:Math.ceil(cap/ticks);
+    for(let i=0;i<=ticks&&i*step<=cap+1e-9;i++){
+      const value=i*step;
+      svg(plot,"text",{x:x(value),y:100,"text-anchor":"middle"},elapsed&&value?Number(value.toPrecision(3)):value);
+      if(!step)break;
+    }
+    let spent=0,path="M "+x(0)+" "+y(baseline.rate);
+    const points=run.trials.map(t=>{
+      spent+=t[key];
+      const px=x(spent);
+      path+=" H "+px+" V "+y(t.best_rate);
+      return {t,px,py:y(t.score?.rate??0),spent};
+    });
+    svg(plot,"path",{d:path,fill:"none",stroke:"var(--indigo)","stroke-width":3});
+    // Draw the selected marker last when cached trials share a position.
+    const markers=[...points].sort((a,b)=>Number(a.t===selected())-Number(b.t===selected()));
+    for(const {t,px,py,spent} of markers){
+      const active=t===selected(),eligible=t.status==="eligible";
+      const g=svg(plot,"g",{transform:"translate("+px+","+py+")"});
+      const details="Trial "+t.slot+" · "+t.status+(t.score?" · "+pct(t.score.rate):"")+" · "+(elapsed?seconds(spent):spent+" episodes");
+      const stacked=points.filter(point=>point.px===px&&point.py===py).map(point=>point.t);
+      svg(g,"title",{},details+(stacked.length>1?" · Select to cycle through "+stacked.length+" trials here.":""));
+      svg(g,"circle",{r:11,fill:"transparent",class:"ring",stroke:active?"var(--ink)":"none","stroke-width":2});
+      if(!t.score){
+        svg(g,"path",{d:"M-5 -5L5 5M5 -5L-5 5",stroke:"var(--muted)","stroke-width":2.5});
+      }else{
+        const style={fill:eligible?"var(--green)":"var(--accent)",stroke:"white","stroke-width":1.5};
+        if(eligible)svg(g,"circle",{r:5.5,...style});
+        else svg(g,"path",{d:"M0 -7L7 0L0 7L-7 0Z",...style});
+      }
+      g.onclick=()=>{
+        const index=stacked.indexOf(selected());
+        const next=index<0?t:stacked[(index+1)%stacked.length];
+        choose(run,next,window.matchMedia("(max-width:790px)").matches);
+      };
+    }
+  }
+  $("axisLabel").textContent=elapsed?"Cumulative elapsed time (seconds)":"Cumulative "+$("axis").selectedOptions[0].text.toLowerCase();
+  const note={
+    logical:"Each trial consumes "+data.episodes_per_slot+" episode opportunities, including failed or cached trials. The grid stays fixed across restarts.",
+    computed:"This axis counts fresh simulations. Select an overlapping marker repeatedly to cycle through cached trials.",
+    seconds:"Elapsed time includes cache access, simulation and any recorded proposal time. It depends on run order and hardware."
+  };
+  $("costNote").textContent="Each line starts at the History policy’s score. "+note[key];
+}
+function table(id,columns,rows){
+  const el=$(id),head=el.createTHead().insertRow(),body=el.createTBody();
+  for(const name of columns){
+    const th=node("th",name);
+    th.scope="col";
+    head.append(th);
+  }
+  for(const values of rows){
+    const row=body.insertRow();
+    values.forEach((value,index)=>{
+      const cell=node(index?"td":"th");
+      if(!index)cell.scope="row";
+      cell.append(value);
+      row.append(cell);
+    });
+  }
+}
+const measures=["Clean rate","Clean arrivals","Timely searches","Observable pairs","Wrong-person time","Mean delay","Changes","Eligibility"];
+function metrics(s){
+  const result=badge(s.eligible?"eligible":"rejected");
+  if(s.reasons.length)result.title=s.reasons.join(", ");
+  return [pct(s.rate),fraction(s,"clean"),fraction(s,"timely"),fraction(s,"visible"),
+          seconds(s.wrong_seconds),seconds(s.latency_s),s.transitions,result];
+}
+function budgets(){
+  $("controls").textContent="The study allocates "+data.controls.length*data.episodes_per_slot+" episodes to the shared controls. Each policy faces "+baseline.pairs+" return and departure pairs across "+baseline.groups+" source groups. A timely search requires a physical scan within four seconds of departure. In an observable pair, the robot receives different observations before either episode ends.";
+  table("controlTable",["Control",...measures],data.controls.map(c=>[c.name,...metrics(c.score)]));
+  $("allocation").textContent="Each run receives "+data.slots+" trials of "+data.episodes_per_slot+" episodes. Each restart resets the proposal history. A run advances its best eligible timer or keeps History if none qualify.";
+  const rows=data.runs.map(run=>{
+    const trials=run.trials,eligible=trials.filter(t=>t.status==="eligible");
+    const target=eligible.find(t=>timer(t.candidate)===timer(run.finalist));
+    let link=timer(run.finalist);
+    if(target){
+      const button=node("button",link);
+      button.setAttribute("aria-label","Inspect "+label(run.name)+" finalist "+link);
+      button.onclick=()=>choose(run,target,true);
+      link=button;
+    }
+    const tokens=run.method!=="adaptive"?"–":trials.some(t=>t.tokens==null)?"Unmetered":sum(trials,"tokens");
+    return [label(run.name),link,eligible.length+" / "+trials.length,eligible[0]?.slot??"–",
+            trials.filter(t=>!t.score).length,sum(trials,"logical"),sum(trials,"computed"),
+            sum(trials,"hits"),seconds(sum(trials,"seconds")),tokens];
+  });
+  table("ledger",["Run","Finalist","Eligible","First eligible trial","Unscored","Allocated","Computed","Hits","Elapsed","Tokens"],rows);
+}
+function coverage(){
+  const map=$("map"),scope=$("scope").value;
+  const runs=data.runs.filter(r=>!scope||r.name===scope);
+  const entries=runs.flatMap(run=>run.trials.filter(t=>t.score).map(t=>({run,t})));
+  const count=new Set(entries.map(e=>timer(e.t.candidate))).size;
+  $("total").textContent=count+" of 45 timers tested ("+pct(count/45)+") across "+entries.length+" scored trials.";
+  map.replaceChildren(node("span","Calls"));
+  for(let i=1;i<=3;i++)map.append(node("strong","Scan "+i));
+  map.append(node("span","Pause"));
+  for(let i=0;i<9;i++)map.append(node("span",i%3+1));
+  for(let wait=0;wait<=4;wait++){
+    map.append(node("span","Wait "+wait));
+    for(let scan=1;scan<=3;scan++){
+      for(let pause=1;pause<=3;pause++){
+        const id=[wait,scan,pause].join(" / ");
+        const trials=entries.filter(e=>timer(e.t.candidate)===id);
+        const button=node("button",trials.length||"–");
+        button.disabled=!trials.length;
+        const name="Wait "+wait+", scan "+scan+", pause "+pause;
+        if(trials.length){
+          const {run,t}=trials[0];
+          button.className=t.score.eligible?"pass":"fail";
+          if(trials.some(e=>e.t===selected()))button.classList.add("selected");
+          button.title=name+" · "+trials.length+" scored · "+t.status;
+          button.onclick=()=>choose(run,t,true);
+        }else button.title=name+" · untested";
+        button.setAttribute("aria-label",button.title);
+        map.append(button);
+      }
+    }
+  }
+}
+function validation(){
+  const panel=data.validation;
+  if(!panel){
+    $("decision").textContent="Validation results are unavailable. The development scores describe the search panel alone.";
+    $("validationTable").hidden=$("criteria").hidden=true;
+    return;
+  }
+  const base=panel.results.find(r=>r.name==="History").score;
+  const winner=panel.results.find(r=>r.name===panel.selected);
+  const s=winner.score,t=winner.candidate;
+  const calls=(n,action)=>["zero","one","two","three","four"][n]+" "+action+(n===1?" call":" calls");
+  const policy=typeof t==="string"?"":(" It starts "+(t.wait_calls?"after "+calls(t.wait_calls,"wait"):"immediately")+
+    " and alternates "+calls(t.scan_calls,"scan")+" with "+calls(t.pause_calls,"pause")+".");
+  $("selection").hidden=false;
+  const [name,seed]=panel.selected.split("/");
+  $("chosen").textContent="Validation choice · "+capital(name)+(seed?" search, seed "+seed:"");
+  $("outcome").textContent="In "+s.pairs+" new pairs, the selected policy records "+s.clean+" clean arrivals and "+s.timely+" timely searches."+policy;
+  const result=panel.selected==="History"?"The selection rules retain History at "+pct(base.rate)+".":
+    "The selected policy achieves "+pct(s.rate)+" clean arrivals compared with "+pct(base.rate)+" for History.";
+  $("decision").textContent="The frozen finalists and controls face "+base.pairs+" new pairs in "+base.groups+" source groups. "+
+    result+" Repeated timers share the same policy.";
+  table("validationTable",["Policy","Timer",...measures],panel.results.map(r=>[label(r.name),r.candidate===r.name?"–":timer(r.candidate),...metrics(r.score)]));
+  $("validationTable").tBodies[0].rows[panel.results.indexOf(winner)].className="selected";
+}
+function update(){
+  inspect();
+  charts();
+  coverage();
+}
+function choose(run,t,focus=false){
+  if(run.seed!=null)$("seed").value=String(run.seed);
+  const methodsList=selectedRuns();
+  $("run").replaceChildren(...methodsList.map(r=>new Option(methods[r.method],r.name)));
+  $("run").value=run.name;
+  $("trial").replaceChildren(...run.trials.map(trial=>new Option("Trial "+trial.slot,trial.slot)));
+  $("trial").value=String(t.slot);
+  update();
+  if(focus){
+    $("inspector").focus({preventScroll:true});
+    $("inspector").scrollIntoView({block:"center"});
+  }
+}
+$("proposer").textContent=data.proposer;
+const seeds=new Set(data.runs.filter(r=>r.seed!=null).map(r=>r.seed));
+for(const seed of seeds)$("seed").add(new Option(seed,seed));
+for(const r of data.runs)$("scope").add(new Option(label(r.name),r.name));
+$("scope").onchange=coverage;
+$("axis").onchange=charts;
+$("seed").onchange=()=>{
+  const run=selectedRuns().find(r=>r.method===current().method);
+  choose(run,run.trials[$("trial").selectedIndex]);
+};
+$("run").onchange=()=>choose(current(),current().trials[$("trial").selectedIndex]);
+$("trial").onchange=update;
+$("prev").onclick=()=>{$("trial").selectedIndex--;update()};
+$("next").onclick=()=>{$("trial").selectedIndex++;update()};
+budgets();
+validation();
+// Show the strongest rejected adaptive trial using development scores alone.
+const adaptive=data.runs.filter(r=>r.method==="adaptive");
+const rejected=adaptive.flatMap(run=>run.trials.filter(t=>t.status==="rejected").map(t=>({run,t})));
+const example=rejected.sort((a,b)=>b.t.score.rate-a.t.score.rate)[0];
+choose(example?.run??adaptive[0],example?.t??adaptive[0].trials[0]);
+new ResizeObserver(charts).observe($("charts"));
+</script>
+</body>
+</html>

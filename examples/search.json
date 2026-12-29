@@ -1,0 +1,21 @@
+{
+  "format": "robodatakit.search/1",
+  "slots": 12,
+  "seeds": [7, 43, 97],
+  "design": {
+    "format": "robodatakit.paired.design/1",
+    "seed": 33,
+    "sources": [
+      {"session": "aisle-east", "family": "linear", "distance": 3.24},
+      {"session": "aisle-west", "family": "linear", "distance": 3.64},
+      {"session": "gallery-east", "family": "smooth", "distance": 3.31},
+      {"session": "gallery-west", "family": "smooth", "distance": 3.71},
+      {"session": "landing-east", "family": "pause", "distance": 3.28},
+      {"session": "landing-west", "family": "pause", "distance": 3.68}
+    ],
+    "clear_frames": [66, 96],
+    "delays_ms": [0, 60],
+    "omit": [],
+    "test_groups": 2
+  }
+}

@@ -82,6 +82,23 @@ Open `lab32/report.html`. Set **Screen clears** to **4.00 s** and **Camera delay
 
 Under **Coverage**, set **Camera delay** to **0 ms**. Compare **Completed pairs** with **Different observations** in the **6.40 s** column. All 16 pairs finish and eight produce different observations. [Paired scenes and observability](../OBSERVABILITY.md) explains the other eight and shows how to reserve separate sessions for confirmation.
 
+## Choose a recovery timer
+
+When the robot loses a track, it can wait, scan for the person and pause between scans. The [search plan](search.json) gives each run 12 opportunities to choose those three durations. The [experiment protocol](program.md) defines what a language model may change. Use the [36 recorded proposals](../reference/search-agent.json) to repeat the adaptive searches offline.
+
+Start with two proposals from the fixed grid. The second `search-run` command resumes the same study, completes the grid and runs three random and three adaptive searches. Validation compares the finalists and controls on separate paths.
+
+```bash
+python -m pip install ".[benchmark]"
+robodatakit search-plan examples/search.json --benchmark examples/benchmark.json --output lab33-plan
+robodatakit search-run lab33-plan --recording reference/search-agent.json --output lab33 --max-slots 2
+robodatakit search-run lab33-plan --recording reference/search-agent.json --output lab33
+robodatakit search-validate lab33
+robodatakit search-verify lab33 --reference reference/search.json
+```
+
+Open `lab33/report.html`. Set **Restart seed** to **7** and select **Adaptive**. Compare trials 1 and 2. The second timer waits one extra policy call before scanning. Timely turns fall from six to zero across 12 departures. Trial 3 removes the initial wait and restores all 12 turns. Under **Budget axis**, switch from **Allocated episodes** to **Computed episodes** to see how much work the runs reuse. [Policy search under a fixed budget](../SEARCH.md) explains the selection rule and the separate confirmation step.
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.

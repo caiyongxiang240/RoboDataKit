@@ -1,5 +1,11 @@
 # Release history
 
+## 3.3.0
+
+- [Policy search under a fixed budget](SEARCH.md) adds `search-plan` and `search-run`. Compare grid, random and adaptive searches on paired returns and departures. Resume an interrupted run from its ledger and saved simulations.
+- `search-validate` compares the frozen finalists and controls on separate sessions. `search-verify` reconstructs the comparison from recorded proposals and traces. The [reference study](reference/search.json) includes seven searches.
+- `search-confirm` evaluates the registered comparison once on a reserved motion family. The evaluator checks for repeated observation histories before releasing aggregate results. Existing benchmark plans and policy checkpoints retain their formats.
+
 ## 3.2.0
 
 - [Paired scenes and observability](OBSERVABILITY.md) introduces `pair-plan` and `pair-run`. Replay a return beside a departure and inspect the first different image, tracking state, policy input, command and pose.

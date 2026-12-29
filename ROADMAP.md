@@ -44,8 +44,10 @@ The [v3.1 audit](INTEGRITY.md) also checks validation histories. Both sessions w
 
 The [v3.2 paired scenes](OBSERVABILITY.md) hold the screen schedule fixed as a person either stays in the scene or leaves. The robot receives different observations in 136 of 144 development pairs. When the screen clears at four seconds, a 60 ms delay puts the first distinguishing image just beyond the four-second policy call. The next call comes at five seconds.
 
+The [v3.3 search study](SEARCH.md) asks how long the robot should wait for that next observation. A fixed grid, a random sampler and a language model each propose 12 recovery timers per run. Across seven runs they test 34 of the 45 possible timers. The language model meets the eligibility criteria in 27 of 36 attempts, compared with 9 of 36 for random search. On separate validation paths, a timer found by random search achieves the highest clean arrival rate among eligible finalists.
+
 ## Next research question
 
-Can a policy learn when to turn to bring a returning person back into view? A controlled comparison could hold the training budget fixed, vary the training sessions independently of the policy seed and reserve entire motion families for evaluation. Measure how often the two scenes become distinguishable, then check whether the robot reaches a returning person and resumes searching after a departure. Reporting variation across sessions and seeds would extend the [fixed-scene study](STUDY.md) to new routes.
+Can the robot use its last sighting to decide when and where to turn? Compare the best fixed timer with a policy that estimates the person’s direction from recent observations. Keep steering and inference delay fixed, then repeat the experiment with the observation history hidden. Measure arrivals after brief interruptions, timely turns after departures and unnecessary turns as the interruption grows longer.
 
 [Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
