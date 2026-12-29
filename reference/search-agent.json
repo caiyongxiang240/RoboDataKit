@@ -1,0 +1,295 @@
+{
+  "format": "robodatakit.search.transcript/1",
+  "model": "OpenAI Codex",
+  "protocol": "140d4e4f4a6844c891f41eb23fd0aa2c539d5a9ccb9248aee510d5981b22b958",
+  "rounds": [
+    {
+      "seed": 7,
+      "slot": 1,
+      "query": "8f426ab334e5f234a268213dbf7c96c15485536c205c6573a1e0b5b7694095b2",
+      "response": "{\"wait_calls\":1,\"scan_calls\":2,\"pause_calls\":1,\"hypothesis\":\"A short wait may filter temporary losses before a two-call scan.\",\"prediction\":\"Some timely searches will be lost despite fewer transitions.\"}\n",
+      "seconds": 19.867,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 2,
+      "query": "fb203709d9663fd4f13f9f62ace168df9c75214c66e76780fa9d1fa3d85edd0f",
+      "response": "{\"wait_calls\":2,\"scan_calls\":2,\"pause_calls\":1,\"hypothesis\":\"A second wait may reduce activity during brief losses.\",\"prediction\":\"Search latency will increase and fewer than twelve searches will remain timely.\"}\n",
+      "seconds": 3.38,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 3,
+      "query": "f80dc358e7d59390eeae20fe21c11c72494c9d0bd9071c7c8410b073158c4236",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":1,\"hypothesis\":\"Immediate scanning may preserve all timely searches at the same cadence.\",\"prediction\":\"All twelve searches will remain timely with six clean arrivals.\"}\n",
+      "seconds": 2.678,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 4,
+      "query": "86ed1f97953be70897103b165c336d9f0386360dd5e5dca762c51e360ace26b6",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":3,\"hypothesis\":\"Longer scans and pauses may reduce transitions while preserving prompt search.\",\"prediction\":\"All twelve searches will remain timely with fewer than 156 transitions.\"}\n",
+      "seconds": 3.462,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 5,
+      "query": "2c0654c839b08711f56d8cfb6de6a52d4a975ece8ccf98a77b2cd65e9d6b726d",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"A single immediate scan followed by a long pause may allow unobstructed reacquisition.\",\"prediction\":\"The timer will retain twelve timely searches and may yield a seventh clean arrival.\"}\n",
+      "seconds": 2.706,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 6,
+      "query": "c61927485dab63c078aae728b38067de93fff864e13d965081e77e2bf7eccc0f",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":3,\"hypothesis\":\"A second scan may lower transition counts while retaining the visibility benefit of a long pause.\",\"prediction\":\"The timer will produce six clean arrivals and fewer than 144 transitions.\"}\n",
+      "seconds": 3.705,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 7,
+      "query": "b3af96e41ba962fe9f644df87a95346f962e704a0492913c661e26b0a6bd8abb",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":2,\"hypothesis\":\"A shorter pause after three scans may accelerate reacquisition without excessive switching.\",\"prediction\":\"Six arrivals will remain clean with slightly more than 111 transitions.\"}\n",
+      "seconds": 4.038,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 8,
+      "query": "437ab62eb7342beafe01d1012993411c8781e3c64d10e40791532014cb8ebb4e",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":1,\"hypothesis\":\"A longer fraction of each cycle spent scanning may recover difficult tracks.\",\"prediction\":\"All searches will remain timely with more than 120 transitions.\"}\n",
+      "seconds": 3.29,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 9,
+      "query": "46d08761b0250dd593e98e4180f000ea7357c421a6858b6b4a0c9865eba0610a",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":2,\"hypothesis\":\"Equal two-second intervals may match longer cycles on clean arrivals.\",\"prediction\":\"All twelve searches will remain timely with six clean arrivals and roughly 135 transitions.\"}\n",
+      "seconds": 3.955,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 10,
+      "query": "039bc61b5f31738580b74a4de1df7199fab4e3fb5d505deb18a1449dd99491ed",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":2,\"hypothesis\":\"A single immediate scan may preserve full visibility even with a shorter pause.\",\"prediction\":\"Visibility will reach twelve with more than 144 transitions.\"}\n",
+      "seconds": 2.751,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 11,
+      "query": "067174edbe5a6d2fa821cfd4def9cdcc6812417aa811d187c522690d962ed025",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":1,\"hypothesis\":\"Alternating every second may sustain visibility despite frequent transitions.\",\"prediction\":\"All searches will remain timely and transitions will exceed 168.\"}\n",
+      "seconds": 3.144,
+      "tokens": null
+    },
+    {
+      "seed": 7,
+      "slot": 12,
+      "query": "1a5b6cd3e3c6b81b0a09d7ed9d0a9fca3bacd7af82dc9803a77f6b74b732b293",
+      "response": "{\"wait_calls\":1,\"scan_calls\":3,\"pause_calls\":3,\"hypothesis\":\"The longest cycle may reduce transitions after a short initial wait but cannot recover the initial delay.\",\"prediction\":\"Only six searches will remain timely despite fewer transitions than immediate scanning at this cadence.\"}\n",
+      "seconds": 3.284,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 1,
+      "query": "121a02d76524d6fbce8eecb1ec72220258ff2e72ee6bf3bf84f8ddeeff80c6b4",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":3,\"hypothesis\":\"Two immediate scans should preserve search timing while a long pause limits unnecessary movement.\",\"prediction\":\"All twelve searches should remain timely with no additional wrong person exposure.\"}\n",
+      "seconds": 24.454,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 2,
+      "query": "43af8dd090d3f30401914e10113a7911f3683cf91d4a0214495587fea9924a8d",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"One immediate scan may reduce movement during brief losses and improve reacquisition.\",\"prediction\":\"I expect seven clean arrivals and all twelve timely searches.\"}\n",
+      "seconds": 3.626,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 3,
+      "query": "c628189ace128f3592138ae3fbb34f5655c6f1b35acb2557993ed6410571cdc2",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":2,\"hypothesis\":\"Shortening the pause may turn improved visibility into cleaner arrivals.\",\"prediction\":\"I expect at least six clean arrivals with all searches timely.\"}\n",
+      "seconds": 3.413,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 4,
+      "query": "a47e28ac311d064e7eda9c9e1a71b83ea9c75c6134314543e775fc2cb9c9a68f",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":3,\"hypothesis\":\"Longer scan and pause intervals may reduce activity changes without delaying the first scan.\",\"prediction\":\"I expect six clean arrivals and fewer than 120 activity changes.\"}\n",
+      "seconds": 2.713,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 5,
+      "query": "d5ecd257d24ce2687a594d80a9cc30bb3af779cf00039e3b5b7ddddbbe13a97b",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":1,\"hypothesis\":\"Brief pauses after three scans may improve coverage during extended losses.\",\"prediction\":\"I expect six clean arrivals and more than 111 activity changes.\"}\n",
+      "seconds": 3.628,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 6,
+      "query": "7d3424442c8e3ab6c9af17c8debfb9adff6c038028accc4646991a70c27837ca",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":2,\"hypothesis\":\"An intermediate pause may preserve coverage with fewer activity changes than a single pause.\",\"prediction\":\"I expect six clean arrivals and between 111 and 126 activity changes.\"}\n",
+      "seconds": 2.674,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 7,
+      "query": "743718259707065f612f1896904e05a42b88bc37f260fe71b5c188c2ed145b13",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":1,\"hypothesis\":\"Alternating individual scans and pauses may maintain visibility during the shortest recovery cycle.\",\"prediction\":\"I expect all twelve searches to remain timely with over 168 activity changes.\"}\n",
+      "seconds": 3.445,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 8,
+      "query": "3f25017003419c81f51951484f45373cde1a9f8ae723a2cd6944191ef3d959ce",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":2,\"hypothesis\":\"Grouping scans in pairs may reduce activity changes at the same scan frequency as alternating calls.\",\"prediction\":\"I expect six clean arrivals and fewer than 150 activity changes.\"}\n",
+      "seconds": 3.801,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 9,
+      "query": "88af278c73df4a6e9aa295aea21cfc291b3603eb897b0bf2139b4a7b10d4da4e",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":1,\"hypothesis\":\"A single pause between paired scans may sustain reacquisition during longer losses.\",\"prediction\":\"I expect all twelve searches to remain timely and six arrivals to remain clean.\"}\n",
+      "seconds": 3.081,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 10,
+      "query": "e45ec54e083bb1320355e75bdc7073b68e97aff233a12aea1445c5c09ec8a6b6",
+      "response": "{\"wait_calls\":1,\"scan_calls\":3,\"pause_calls\":3,\"hypothesis\":\"A brief initial wait may suppress transient searches before the cycle with the fewest activity changes.\",\"prediction\":\"I expect six timely searches and six clean arrivals.\"}\n",
+      "seconds": 3.549,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 11,
+      "query": "b870a0c28c31e3a32c8854fdfb7d47f2094436136edf577dd14b175f99b343d4",
+      "response": "{\"wait_calls\":1,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"Brief scans after one initial wait may improve visibility while leaving the timing penalty unchanged.\",\"prediction\":\"I expect six timely searches and more than nine visible pairs.\"}\n",
+      "seconds": 3.092,
+      "tokens": null
+    },
+    {
+      "seed": 43,
+      "slot": 12,
+      "query": "1c9a66adda94becc0b67b1c8d5b7eb52a8e16ae007f11b02a6fa0a53aca1fbb8",
+      "response": "{\"wait_calls\":1,\"scan_calls\":3,\"pause_calls\":1,\"hypothesis\":\"Frequent scans after the shortest positive wait may recover targets sooner during prolonged losses.\",\"prediction\":\"I expect six timely searches because later scans cannot offset the initial delay.\"}\n",
+      "seconds": 3.596,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 1,
+      "query": "8466dbc680da5e3f2d44d992ec24d785c251835a9b248b4309d3884204aab65e",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":3,\"hypothesis\":\"Two immediate scans may cover departures while a long pause allows reacquisition.\",\"prediction\":\"All twelve searches will remain timely and clean arrivals may increase to seven.\"}\n",
+      "seconds": 16.355,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 2,
+      "query": "c8f9d6a12ef6caa031c5cf7ef20361073758e2760033babd1b4539e75421005c",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"A single initial scan limits motion during brief tracking gaps.\",\"prediction\":\"The longer stationary interval may yield seven clean arrivals with twelve timely searches.\"}\n",
+      "seconds": 4.932,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 3,
+      "query": "3189db1139f4c2e00f16f91495d4ca5f7dce2d1e721968446ada2d87ddd0b669",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":2,\"hypothesis\":\"Resuming after two calls could convert better visibility into clean arrivals.\",\"prediction\":\"All searches should remain timely and one additional arrival may be clean.\"}\n",
+      "seconds": 3.582,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 4,
+      "query": "5e7015426498ab226054804dfec070d2f7c78f15c4c4ed3532011466b4e6d7fc",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":3,\"hypothesis\":\"Longer scan and pause intervals may reduce repeated activity changes.\",\"prediction\":\"I expect six clean arrivals and twelve timely searches with fewer than 120 changes.\"}\n",
+      "seconds": 3.877,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 5,
+      "query": "8dc7fdd70f10ec34299e9eea7ae7b12420a8b0ff831b4996ab0d247439fa7020",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":2,\"hypothesis\":\"A shorter pause after three scans may align the next scan with a returning target.\",\"prediction\":\"I expect twelve timely searches and at least six clean arrivals.\"}\n",
+      "seconds": 2.754,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 6,
+      "query": "5bf4e5b38c662f6eead1a4b3e9c4e78dfa48965a703a78ca0a98a3ed0ac662f9",
+      "response": "{\"wait_calls\":0,\"scan_calls\":1,\"pause_calls\":1,\"hypothesis\":\"Alternating each second tests whether one pause is sufficient for full visibility.\",\"prediction\":\"I expect twelve timely searches and six clean arrivals with more activity changes.\"}\n",
+      "seconds": 3.126,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 7,
+      "query": "b26b6b737ea6e7825a815ad6e19a254908d40a60c0681eeccb669a2fc797ee18",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":2,\"hypothesis\":\"Balanced two-second intervals isolate the effect of scan length at a fixed two-second pause.\",\"prediction\":\"I expect nine visible cases and six clean arrivals with every search timely.\"}\n",
+      "seconds": 2.454,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 8,
+      "query": "1ba5b38551daeeb60e9ee86c8f18e5778df72aaa5695bb14da0133e349714ca0",
+      "response": "{\"wait_calls\":0,\"scan_calls\":3,\"pause_calls\":1,\"hypothesis\":\"A single pause after three scans may approximate continuous search during longer gaps.\",\"prediction\":\"I expect six clean arrivals and twelve timely searches with more changes than in trial four.\"}\n",
+      "seconds": 3.904,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 9,
+      "query": "4d370b2a944c2724ae59b1babda6ca8564b7562c4050705431bc8f3fed8d41dd",
+      "response": "{\"wait_calls\":0,\"scan_calls\":2,\"pause_calls\":1,\"hypothesis\":\"Scanning twice before a brief pause may preserve outcomes while reducing changes relative to strict alternation.\",\"prediction\":\"I expect six clean arrivals, twelve timely searches and fewer than 213 changes.\"}\n",
+      "seconds": 3.665,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 10,
+      "query": "598123f438366c4cf458b3b1c79d3089b8ac70a4045f52b38c3d3ea6a073d053",
+      "response": "{\"wait_calls\":1,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"A short delay before a single scan may improve reacquisition during transient losses.\",\"prediction\":\"I expect six timely searches and at least six clean arrivals.\"}\n",
+      "seconds": 3.239,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 11,
+      "query": "bbd80a92318ce3f48ebd82b173e50390f3e3c4d339da229c85edf6d8e89759a7",
+      "response": "{\"wait_calls\":2,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"Extending the initial delay by one second may reveal when clean arrivals improve.\",\"prediction\":\"I expect at most six timely searches and a possible seventh clean arrival.\"}\n",
+      "seconds": 2.838,
+      "tokens": null
+    },
+    {
+      "seed": 97,
+      "slot": 12,
+      "query": "f14dccd46d54c7d111b4420a0fd1f5b0084c3a32b72bf1cef55946cea127a3f3",
+      "response": "{\"wait_calls\":4,\"scan_calls\":1,\"pause_calls\":3,\"hypothesis\":\"The longest initial delay tests whether passive recovery can increase clean arrivals across the same scan cycle.\",\"prediction\":\"I expect no timely searches and at most seven clean arrivals.\"}\n",
+      "seconds": 2.719,
+      "tokens": null
+    }
+  ]
+}
