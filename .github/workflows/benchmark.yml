@@ -34,6 +34,11 @@ jobs:
         run: |
           robodatakit benchmark-run examples/benchmark.json --all-seeds --output lab30-full
           robodatakit benchmark-verify lab30-full --replay --reference reference/benchmark-full.json
+      - name: Reproduce the development probes and verify executed behavior
+        run: |
+          python -m zipfile -e reference/memory-activities.zip lab31-data
+          robodatakit benchmark-audit lab30-full --corpus lab31-data --probes --output lab31
+          robodatakit benchmark-audit-verify lab31 --reference reference/integrity.json
       - name: Measure CPU performance over three repetitions
         run: |
           python examples/bench_profile.py examples/benchmark.json --output lab30-profile --repeats 3
@@ -45,4 +50,5 @@ jobs:
           path: |
             lab30-full/
             lab30-profile/
+            lab31/
           if-no-files-found: error
