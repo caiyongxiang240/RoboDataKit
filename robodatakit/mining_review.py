@@ -73,8 +73,8 @@ def suggest(run, index):
     return None, None
 
 
-def event(run, index, sources):
-    alternative, outcome = suggest(run, index)
+def event(run, index, sources, *, intervention=suggest):
+    alternative, outcome = intervention(run, index)
     job = run["job"]
     row = dict(
         key=run["key"],

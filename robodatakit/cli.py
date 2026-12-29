@@ -205,6 +205,7 @@ def main(argv=None):
         vla_cli,
         perception_cli,
         identity_cli,
+        bench_cli,
         memory_cli,
         mining_cli,
         scenario_cli,
@@ -224,10 +225,13 @@ def main(argv=None):
     scenario_cli.register(commands)
     perception_cli.register(commands)
     identity_cli.register(commands)
+    bench_cli.register(commands)
     memory_cli.register(commands)
     mining_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in bench_cli.COMMANDS:
+            return bench_cli.dispatch(args)
         if args.command in mining_cli.COMMANDS:
             return mining_cli.dispatch(args)
         if args.command in memory_cli.COMMANDS:
