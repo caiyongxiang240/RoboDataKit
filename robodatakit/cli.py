@@ -207,6 +207,7 @@ def main(argv=None):
         identity_cli,
         bench_cli,
         pair_cli,
+        reid_cli,
         active_cli,
         search_cli,
         memory_cli,
@@ -230,12 +231,15 @@ def main(argv=None):
     identity_cli.register(commands)
     bench_cli.register(commands)
     pair_cli.register(commands)
+    reid_cli.register(commands)
     active_cli.register(commands)
     search_cli.register(commands)
     memory_cli.register(commands)
     mining_cli.register(commands)
     args = cli.parse_args(argv)
     try:
+        if args.command in reid_cli.COMMANDS:
+            return reid_cli.dispatch(args)
         if args.command in active_cli.COMMANDS:
             return active_cli.dispatch(args)
         if args.command in search_cli.COMMANDS:
