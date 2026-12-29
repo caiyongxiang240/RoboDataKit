@@ -222,12 +222,12 @@ robodatakit pair-run lab32-public --benchmark examples/benchmark.json \
   --arm baseline --seed 29 --split validation --output lab32-validation
 ```
 
-The evaluator receives both reports and uses the same software environment. Set `PINNED_COMMITMENT` to the digest recorded before selection. The [confirmation command](robodatakit/pair_confirm.py) replays both reports and checks the exact design, policy weights, training seed, partition roles and commitment. Learned policies require the pinned v3.1 decision history and a matching training corpus.
+The evaluator receives both reports and uses the same software environment. Set `PINNED_COMMITMENT` to the digest recorded before selection. The [confirmation command](robodatakit/pair_confirm.py) replays both reports and checks the exact design, policy weights, training seed, partition roles and commitment. For a learned policy, the evaluator supplies the original v3.1 audit and checks its training corpus. The same archive is required whenever either research report includes historical comparisons. The evaluator verifies every archived decision key against this trusted copy before opening the test reservation.
 
 ```bash
 robodatakit pair-confirm "$HOME/lab32-vault" \
   --commitment "$PINNED_COMMITMENT" \
-  --development lab32-development --validation lab32-validation
+  --development lab32-development --validation lab32-validation --audit lab31
 ```
 
 The evaluator records the selection with exclusive file creation before running the reserved cases. All traces, identifiers and detailed matches remain in the vault. The release check compares reserved calls with both research partitions and the archived history. Any exact or time-shifted repeat of an informative 31-frame window suppresses the performance summary. A window with one unchanging image and no track or measurement throughout contributes to the match count and carries too little information to block release.
@@ -252,6 +252,8 @@ robodatakit pair-verify lab32 --reference reference/observability.json
 | `coverage.json` | Find missing identifiers, per-session counts and all 80 condition cells. |
 | `history.json.gz` | Recheck the historical window keys and pilot results when an audit was supplied. |
 | `summary.json` and `receipt.json` | Compare the portable measures and check the archived file digests. |
+
+The two checks answer different questions. In the historical `side-step` scene, rendering on Linux and macOS changed a single color channel by one level at one pixel of frame 91. That pixel occurs in six calls at frame 105 across the two policies and three seeds. The file receipt binds every historical key to its original archive. The portable scorecard binds the verified [v3.1 results](reference/integrity.json), population size and measured overlaps. Each run still compares its images exactly, including the single-pixel prefix test.
 
 `pair-verify` checks the receipt, regenerates the planned cases, validates each assigned job and reconstructs the event times, outcomes and coverage from saved observations. Add `--audit lab31` to recheck the historical snapshot against its source. Add `--replay` in the original runtime to render every frame again and compare the entire execution. The [weekly benchmark](.github/workflows/benchmark.yml) runs this stronger check. The [regression tests](tests/test_pair_runs.py) also exercise rewritten receipts, mixed simulation revisions and repeated use of a reservation.
 
