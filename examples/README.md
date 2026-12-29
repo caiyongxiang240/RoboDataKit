@@ -113,6 +113,24 @@ Open `lab34/report.html`. Set **Starting side** to **Right · alcove-a** and **P
 
 Add `--replay` to the verification command to repeat the simulations.
 
+## Decide whom to follow after an interruption
+
+A person disappears behind a screen. A second person wearing the same shirt remains visible. The [identity study](../REID.md) lets the robot wait, follow the visible person or turn to look for the one it lost.
+
+```bash
+python -m pip install ".[benchmark]"
+robodatakit reid-study examples/reid.json --output lab35 --workers 3
+robodatakit reid-verify lab35 --reference reference/reid.json --workers 3
+```
+
+Open `lab35/report.html`. Choose **Edge · Identical shirts · Return** and **Observe**. Select **Screen clears**, then **First match**. The robot identifies the person at frame 71 and begins to approach at frame 75. Repeat the crossing with **Abstain** to see why waiting leaves the person outside the image. Switch to **Fused** to see what happens when the robot must select someone from the detections it has.
+
+For a separate measurement on annotated video, [prepare the two recordings and detector weights](../PERCEPTION.md#repeat-the-camera-measurements). The following command computes Higher Order Tracking Accuracy across 19 overlap thresholds. Compare detection accuracy and the consistency of track assignments in the [camera results](../reference/reid-camera.json).
+
+```bash
+python examples/identity_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --hota --output lab35-camera.json
+```
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.
