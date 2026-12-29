@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 if not find_spec("PIL"):
     raise unittest.SkipTest("Install Pillow for the policy experiment")
@@ -130,6 +131,20 @@ class StudyTests(unittest.TestCase):
         ]:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 _reconstruct(dict(recorded, **{field: value}), "rule", None, keys, 0)
+
+    def test_archived_training_inputs_match_the_recorded_model(self):
+        reference = ROOT / "reference"
+        with ZipFile(reference / "memory-activities.zip") as archive:
+            self.assertEqual(set(archive.namelist()), {"dataset.npz", "manifest.json"})
+            for name in archive.namelist():
+                (self.root / name).write_bytes(archive.read(name))
+        corpus = read_corpus(self.root)
+        data = json.loads((reference / "memory-smolvla.json").read_text(encoding="utf-8"))
+        self.assertEqual(corpus.digest, data["profile"]["policy"]["corpus"])
+        self.assertEqual(corpus.meta, self.corpus.meta)
+        for split in ("train", "validation"):
+            for local, saved in zip(getattr(self.corpus, split), getattr(corpus, split)):
+                self.assertEqual(local["u"].tolist(), saved["u"].tolist())
 
     def test_recorded_model_must_match_the_training_corpus(self):
         from types import SimpleNamespace
