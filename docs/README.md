@@ -43,6 +43,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Separate memory from steering | `memory-study`, `memory-verify` | [Experiment](../MEMORY.md) · [Paired training](../robodatakit/memory_cpu.py) · [Decision clock](../robodatakit/memory_replay.py) · [Recorded calls](../robodatakit/memory_recording.py) |
 | Review failures and retrain a policy | `mining-collect`, `mining-train`, `mining-verify` | [Study](../MINING.md) · [Scheduling](../robodatakit/mining_store.py) · [Review](../robodatakit/mining_review.py) · [Training](../robodatakit/mining_train.py) · [Audit](../robodatakit/mining_study.py) |
 | Compare two policies on matched scenarios | `benchmark-run`, `benchmark-verify`, `benchmark-fit` | [Closed-loop policy evaluation](../BENCHMARK.md) · [Scenarios](../robodatakit/bench_plan.py) · [Execution and verification](../robodatakit/bench_runs.py) · [Policy selection](../robodatakit/bench_fit.py) |
+| Audit repeated observations and executed motion | `benchmark-audit`, `benchmark-audit-verify` | [Evaluation integrity](../INTEGRITY.md) · [Decision records](../robodatakit/bench_audit.py) · [Execution](../robodatakit/bench_events.py) · [Group comparisons](../robodatakit/bench_statistics.py) |
 
 ## Preserve the experiment across machines and releases
 
