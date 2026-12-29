@@ -1,5 +1,12 @@
 # Release history
 
+## 3.0.0
+
+- [Closed-loop policy evaluation](BENCHMARK.md) pairs mobile policies on a versioned scenario plan. `benchmark-run` records the observations, decisions and subsequent motion in a synchronized offline replay.
+- `benchmark-fit` reconstructs reviewed decisions from development traces, compares four training variants on validation paths and exports the selected policy. `benchmark-verify` checks evidence, replays interventions and detects regressions on reserved paths.
+- The [distributed example](examples/bench_cluster.py) checks that replacement workers recover completed simulations and reuse their traces when the recovery deadline changes. The [CPU profile](reference/bench-profile.json) measures the effect of recorded body motion on the sensor stream.
+- The `benchmark` installation extra adds Pillow. The existing `benchmark` command retains its joint-state training interface.
+
 ## 2.9.0
 
 - [Failure mining](MINING.md) traces failed approaches to individual activity proposals. `mining-collect` builds a development queue with camera replay, provenance and one-action interventions.

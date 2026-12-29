@@ -92,6 +92,10 @@ The tracker recovers the right person, yet the robot turns away. [v2.8 · Policy
 
 What should the policy learn from that turn? [v2.9 · Failure mining](MINING.md) traces six timeouts to two decisions. Review the camera history, test a single change, and compare the retrained policy with its starting checkpoint on reserved paths. A separate departure test reveals the cost of waiting.
 
+## When does waiting help?
+
+A person who steps behind a screen and a person who leaves can produce the same camera view. [v3.0 · Closed-loop policy evaluation](BENCHMARK.md) pairs the original and retrained policies on the same scenes. Find the first decision where the policies disagree. Follow its effect on the next image, then compare two outcomes. Does the robot reach the intended person when they return? Does it resume searching when they leave?
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -152,5 +156,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Target identity](IDENTITY.md) | Two annotated recordings and 144 simulated approaches | Follow the original person across a gap. Separate a change in track number from an approach to the wrong person. |
 | [Policy memory](MEMORY.md) | Three training seeds, two controllers and four timing conditions | Separate the effect of prior observations from the effect of steering. Replay recorded SmolVLA decisions on a CPU. |
 | [Failure mining](MINING.md) | 456 simulated episodes across development, validation and test paths | Separate label correction from repeated sampling. Resume interrupted simulations with Ray and shared object storage. |
+| [Closed-loop policy evaluation](BENCHMARK.md) | 25 scenarios, two policies and three training seeds | On the [test paths](reference/benchmark-full.json), verified arrivals rose from 15 of 36 to 21 of 36. Searches after departure fell from 12 of 12 to 4 of 12. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
