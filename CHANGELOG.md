@@ -1,5 +1,11 @@
 # Release history
 
+## 2.8.0
+
+- [Policy memory](MEMORY.md) compares the recovery rule, two classifiers trained on matched examples and an optional SmolVLA adapter. Six scenes expose the interaction between memory, steering and inference delay.
+- `memory-study` publishes an offline comparison, matched contrasts and compressed traces. A [recording](reference/memory-smolvla.json) supports replay of the model's decisions without local weights.
+- `memory-verify` reconstructs the decision schedule and physical trajectory from recorded proposals. A frozen replay also checks its source run. Existing datasets and commands retain their formats.
+
 ## 2.7.0
 
 - [Multi-person tracking](IDENTITY.md) assigns detections to tracks using motion and optional appearance cues. `identity-track` accepts local video and detector weights. `identity-score` locates switches, interruptions and returns in annotated tracks.

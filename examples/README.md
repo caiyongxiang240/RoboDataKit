@@ -21,6 +21,7 @@ The base package can validate a small recording, recompute the statistics of a c
 | How often does a person detector miss someone? | `python examples/camera_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab26-camera/benchmark.json` | [Prepare the two videos and weights](../PERCEPTION.md#repeat-the-camera-measurements), then evaluate the detector at a fixed threshold. |
 | Does a track survive an interruption? | `python examples/identity_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab27-camera.json` | [Compare track assignments](../IDENTITY.md) using the two recordings and weights from the preceding example. |
 | Does the robot still follow the intended person? | `robodatakit identity-study --output lab27` | [Replay paired crossings](../IDENTITY.md) in an offline viewer. Each run supports independent verification. |
+| Does memory improve recovery? | `python -m zipfile -e reference/memory-activities.zip lab28-data` followed by `robodatakit memory-study lab28-data --recording reference/memory-smolvla.json --output lab28` | [Compare two classifiers, a recovery rule and recorded SmolVLA proposals](../MEMORY.md) under matched steering and delay. |
 
 ## Prepare a training set
 

@@ -40,6 +40,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Build and audit training windows | `trajectory-build`, `trajectory-verify` | [Closed-loop datasets](../TRAJECTORIES.md) · [Exporter](../robodatakit/trajectory_dataset.py) · [Window reader](../robodatakit/trajectory_windows.py) |
 | Evaluate visual perception | `perception-score`, `perception-camera`, `perception-study` | [Experiment](../PERCEPTION.md) · [Detector](../robodatakit/perception_camera.py) · [Matching](../robodatakit/perception_metrics.py) · [Closed-loop replay](../robodatakit/perception_replay.py) |
 | Follow a designated person | `identity-track`, `identity-score`, `identity-study`, `identity-verify` | [Experiment](../IDENTITY.md) · [Association](../robodatakit/identity_tracker.py) · [Target selection](../robodatakit/identity_policy.py) · [Replay](../robodatakit/identity_replay.py) |
+| Separate memory from steering | `memory-study`, `memory-verify` | [Experiment](../MEMORY.md) · [Paired training](../robodatakit/memory_cpu.py) · [Decision clock](../robodatakit/memory_replay.py) · [Recorded calls](../robodatakit/memory_recording.py) |
 
 ## Preserve the experiment across machines and releases
 

@@ -88,6 +88,8 @@ A camera can deliver the right image on time and still leave the robot with a po
 
 A second person enters the scene. The robot stops 1.09 m from that person while the intended person stands 2.11 m away. [v2.7 · Target identity](IDENTITY.md) traces this error to the first change in selection. Compare the same crossing with a motion estimate and a reference image, then remove the target entirely.
 
+The tracker recovers the right person, yet the robot turns away. [v2.8 · Policy memory](MEMORY.md) follows the first decision that separates two classifiers trained on the same demonstrations. Replay the failed sequence under a different controller, then let the policy respond to the new camera views.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -146,5 +148,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Closed-loop training data](TRAJECTORIES.md) | 64 simulations of four paths | Trace 10,810 training windows to the observations available at each decision. Keep all 16 variants of the validation path together. |
 | [Visual perception](PERCEPTION.md) | Two annotated videos and 216 simulated approaches | Score detections on a separate recording. Compare missed observations, tracking losses and incorrect stops under three inference delays. |
 | [Target identity](IDENTITY.md) | Two annotated recordings and 144 simulated approaches | Follow the original person across a gap. Separate a change in track number from an approach to the wrong person. |
+| [Policy memory](MEMORY.md) | Three training seeds, two controllers and four timing conditions | Separate the effect of prior observations from the effect of steering. Replay recorded SmolVLA decisions on a CPU. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

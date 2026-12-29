@@ -224,4 +224,6 @@ assert run["summary"]["wrong_commands"] == 12
 
 [`identity-verify`](robodatakit/identity_study.py) reconstructs the scene from the recorded settings, runs the selector again and compares every frame. It checks IDs, actions, input digests and event boundaries exactly and allows numerical roundoff in physical measurements. A verified replay establishes reproducibility even if the recorded robot followed the wrong person.
 
+Once the selector has found the intended person, the robot must decide whether to wait or search during the next interruption. The [policy memory study](MEMORY.md) holds the selector fixed and follows that choice through two steering controllers.
+
 [Visual perception](PERCEPTION.md) · [Sensor timing](LATENCY.md) · [Guide](GUIDE.md) · [Commands](docs/README.md)

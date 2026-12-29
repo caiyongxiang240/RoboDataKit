@@ -37,6 +37,9 @@ python examples/plot_alignment.py --output lab14/check/alignment.svg
 | [Visual perception](perception-study.json) | The [paired study](../PERCEPTION.md) scores 2,444 simulated views and traces 216 approaches and five interventions to their outcomes. |
 | [Camera tracking](camera-tracking.json) | [Reuse the detections](../examples/identity_lab.py) from the camera experiment to compare identity switches and correct returns for the same gaps. |
 | [Target selection](identity-study.json) | [Compare three selectors](../IDENTITY.md) in 48 paired conditions. Departure trials measure whether a robot refrains from approaching a distractor. |
+| [Policy memory](memory-study.json) | [Reproduce the classifier comparison](../MEMORY.md) with three paired seeds. The fixture excludes machine timings and measured-delay trials. |
+| [Mobile training snapshot](memory-activities.zip) | [Extract the six synthetic episodes](../MEMORY.md) with the exact arrays used to train the recorded model. The two files are `dataset.npz` and `manifest.json`. |
+| [SmolVLA proposals](memory-smolvla.json) | [Reconstruct 60 runs](../MEMORY.md) from the local adapter's decisions, call times and observation digests. Each replay checks its inputs and outcome. |
 
 ## Processing and deployment
 
