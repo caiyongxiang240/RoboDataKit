@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Policy memory and steering · RoboDataKit</title>
+<style>
+:root{--ink:#102e3c;--soft:#506876;--border:#d6e1e5;--teal:#007469;--approach:#098372;--wander:#cc6428;--wait:#7162b9;--lost:#fee8d6;--goal:#bceadd;--hair:#d9e3e7}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--border)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:10px 0}
+.row,.group,.brand,button,.keys,.keys span{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;letter-spacing:-.6px;font-weight:730}
+.brand svg,.kicker{color:var(--teal)}
+.kicker{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.3px}
+h1,h2,h3,p{margin:0}
+h1{margin:18px 0 5px;font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:16px;letter-spacing:-.2px}
+p,label,footer{color:var(--soft);font-size:13px}
+main>p{font-size:15px}
+section{margin-top:14px;padding:15px 18px;background:#fff;border-radius:12px;border:1px solid var(--border)}
+select,button,input{font:inherit;color:var(--ink);max-width:100%;cursor:pointer;accent-color:var(--teal)}
+button,select{background:#fff;border:1px solid #c8d6db;border-radius:7px;font-size:13px;min-height:34px;padding:6px 10px;font-weight:550}
+button{justify-content:center;gap:6px}
+button:hover:enabled,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{color:#728493;border-color:#e0e7ed;cursor:default}
+select{min-width:0;text-overflow:ellipsis}
+:focus-visible{outline:3px solid #f5a74b;outline-offset:2px}
+.filters{display:grid;grid-template-columns:1.62fr 1fr 1.15fr .82fr;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.filters label{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;font-weight:600}
+.filters select{flex:1}
+.controls{padding:12px 0}
+.controls .group{gap:6px}
+#play{background:var(--teal);color:white;border-color:transparent;min-width:80px}
+#play:hover{background:#035d55}
+#play svg{fill:currentColor}
+#prev,#next{padding:6px 8px}
+#time{font-weight:700;min-width:58px;text-align:center}
+.keys{color:var(--soft);font-size:12px;gap:12px}
+.keys span{gap:5px;flex-wrap:nowrap}
+.keys i{display:inline-block;background:var(--color);border-radius:2px;width:11px;height:10px}
+.keys .line{width:15px;height:2px}
+.chart{display:grid;grid-template-columns:175px minmax(0,1fr) 153px;column-gap:16px;align-items:center}
+.ruler{font-size:12px;color:var(--soft)}
+.ruler>span{font-weight:600}
+#scrub{width:100%;min-width:0;margin:0;height:18px}
+#ticks{position:relative;height:19px}
+#ticks span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%);font-size:11px}
+#ticks span:first-child{transform:none}
+#ticks span:last-child{transform:translateX(-100%)}
+article{border-top:1px solid #e1e9ec;padding:11px 0}
+article:last-child{border-bottom:1px solid #e1e9ec}
+.info{display:grid;grid-template-columns:1fr auto;gap:5px 4px;align-items:center}
+.info h3{grid-column:1/-1}
+.tag{justify-self:start;padding:3px 7px;border-radius:5px;font-size:12px;font-weight:650;background:#edf2f5;color:var(--soft)}
+.verified{background:#def6ef;color:#006356}
+.wrong_person,.false_stop{background:#fff0e5;color:#a23c11}
+.delay{grid-column:1/-1;font-size:12px;color:var(--soft)}
+.plot{position:relative;isolation:isolate;cursor:pointer}
+.range{height:62px;background:#f5f8fa;position:relative}
+.edge{position:absolute;right:calc(100% + 5px);white-space:nowrap;color:var(--soft);font-size:10px;transform:translateY(-50%)}
+.band,.lost,.segment{position:absolute}
+.band{left:0;right:0;background:var(--goal)}
+.lost{top:0;bottom:0;background:var(--lost);border-inline:1px solid #efc19c}
+.grid{position:absolute;top:0;bottom:0;width:1px;background:#aabdc954}
+.range svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.range path{stroke:var(--ink);stroke-width:2.15;fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.proposals,.applied{position:relative;background:#f2f6f8}
+.proposals{height:10px;margin:3px 0}
+.proposals i{width:6px;height:6px;position:absolute;transform:translateX(-50%) rotate(45deg);top:2px}
+.applied{height:11px}
+.segment{top:0;bottom:0}
+.cursor{height:100%;width:1.5px;background:var(--ink);box-shadow:0 0 0 1px #ffffffb3;position:absolute;top:0;left:var(--position);transform:translateX(-50%);pointer-events:none}
+.cursor i{width:9px;height:9px;border-radius:50%;background:white;border:2px solid var(--ink);position:absolute;left:50%;transform:translate(-50%,-50%)}
+.readout{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px}
+.readout span{color:var(--soft)}
+.readout b{text-align:right;font-weight:650}
+.readout b:nth-child(2){font-size:14px}
+.note{margin-top:10px;font-size:12px}
+table{width:100%;border-collapse:collapse;margin:6px 0 9px;font-size:13px}
+td,th{padding:7px 4px;text-align:right;border-bottom:1px solid #e3ebee}
+th{font-size:12px;font-weight:550;color:var(--soft)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:650}
+.rate{display:inline-block;width:80px;height:7px;background:#e9f0f2;border-radius:3px;margin-right:10px;overflow:hidden}
+.rate i{display:block;height:100%;background:var(--approach)}
+td:nth-child(2) b{display:inline-block;min-width:52px}
+footer{font-size:12px;padding:13px 0 19px}
+@media(max-width:1050px){
+.filters{grid-template-columns:1.4fr 1fr 1.25fr .85fr;gap:10px}
+.filters label{display:grid;grid-template-columns:1fr;gap:4px}
+.chart{grid-template-columns:149px minmax(0,1fr) 139px;column-gap:11px}
+.controls{gap:9px}
+}
+@media(max-width:760px){
+section{padding:13px}
+.filters{grid-template-columns:1.4fr 1fr}
+.chart{grid-template-columns:1fr}
+.ruler>span{display:none}
+.info{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.info .delay{margin-left:auto}
+.plot{margin-left:25px}
+.ruler{padding-left:25px}
+.readout{display:grid;grid-template-columns:auto auto auto auto;justify-content:space-between;gap:0 4px;margin-top:7px;font-size:12px}
+.readout span{grid-row:1}
+.readout b{grid-row:2;text-align:left}
+.readout b:nth-child(2){font-size:12px}
+.keys{gap:6px 10px}
+header .kicker{letter-spacing:.6px;font-size:10px}
+.rate{display:none}
+table,tbody{display:block}
+thead{position:absolute;clip-path:inset(50%)}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px 0;border-bottom:1px solid var(--border)}
+td{display:block;border:0;text-align:left;padding:0}
+td:first-child{grid-column:1/-1}
+td[data-label]:before{content:attr(data-label);display:block;color:var(--soft);font-size:12px}
+}
+@media(max-width:500px){
+header .kicker{display:none}
+button,select{padding:6px}
+#play{min-width:68px}
+#speed{padding-inline:3px}
+.readout,.info .delay{font-size:11px}
+.keys{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<span class="kicker">Policy memory · Closed-loop simulation</span></div></header>
+<main>
+<h1>What happens when the target disappears?</h1>
+<p>Compare activity choices under the same steering controller. Change the controller to see how it executes each choice.</p>
+<section aria-label="Matched policy comparison">
+<div class="filters">
+<label>Scene<select id="scene"></select></label>
+<label>Steering<select id="controller"></select></label>
+<label>Inference delay<select id="clock"></select></label>
+<label>Classifier seed<select id="seed"></select></label>
+</div>
+<div class="row controls">
+<div class="group">
+<button type="button" id="play"><svg width="12" height="12" aria-hidden="true" viewBox="0 0 12 12"><path d="M1 0L11 6 1 12Z"/></svg><span>Play</span></button>
+<button type="button" id="prev" aria-label="Previous frame" title="Previous frame"><svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M2 1H4V13H2ZM12 1L5 7 12 13Z"/></svg></button>
+<button type="button" id="next" aria-label="Next frame" title="Next frame"><svg width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M10 1H12V13H10ZM2 1L9 7 2 13Z"/></svg></button>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<output id="time" for="scrub"></output>
+<button type="button" id="loss">First loss</button>
+<button type="button" id="difference">Classifier difference</button>
+</div>
+<div class="keys">
+<span><i class="line" style="--color:var(--ink)"></i>Target gap</span>
+<span><i style="--color:var(--goal)"></i>1.0–1.2 m</span>
+<span><i style="--color:var(--lost)"></i>Target lost</span>
+<span><i style="--color:var(--approach)"></i>Approach</span>
+<span><i style="--color:var(--wait)"></i>Wait</span>
+<span><i style="--color:var(--wander)"></i>Wander</span>
+</div>
+</div>
+<div class="chart ruler"><span>Policy · final outcome</span><div><input type="range" id="scrub" aria-label="Synchronized frame" min="0" step="1" value="0"><div id="ticks"></div></div><span>At the cursor</span></div>
+<div id="plots"></div>
+<template id="view">
+<article class="chart">
+<div class="info"><h3></h3><span class="tag"></span><span class="delay"></span></div>
+<div class="plot">
+<div class="range"></div>
+<div class="proposals"></div>
+<div class="applied"></div>
+<div class="cursor"><i></i></div>
+</div>
+<div class="readout"><span>Target gap</span><b></b><span>Proposal</span><b></b><span>Applied</span><b></b><span>Input age</span><b></b></div>
+</article>
+</template>
+<p class="note">Diamonds mark policy calls. The strip below shows the activity in effect. Input age measures time since the observation behind that activity.</p>
+</section>
+<section>
+<div class="row"><h2>Results with zero inference delay</h2><span class="kicker">Across matched trials</span></div>
+<table>
+<thead><tr><th>Policy</th><th>Verified arrivals</th><th>Runs with an incorrect switch</th><th>Recoveries within 3 s</th><th>95th percentile call time</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<p>Arrival trials exclude permanent departures. The seed selector changes only the two classifiers. Each baseline counts once per condition.<span id="subset"></span> Recovery counts use track losses as the denominator. For each classifier, the table reports the median call percentile across seeds.</p>
+</section>
+<footer>The curves show true distance to the intended person. Shading marks frames without a confirmed match. A curve ends when the person leaves or the run stops. Each policy receives only observations available at the time of its decision.</footer>
+</main>
+<script type="application/json" id="data">___MEMORY_JSON___</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId("data").textContent);
+const labels={
+  scene:{outage:"One person · sensor outage",clear:"One person · clear view",crossing:"Two people · open crossing",brief:"Two people · brief occlusion",extended:"Two people · extended occlusion",departure:"Two people · target departure"},
+  controller:{fixed:"Fixed heading",pursuit:"Pursuit"},
+  clock:{equal:"Zero",delayed:"600 ms",measured:"Measured",stress:"1,250 ms"}
+};
+const methods={rule:"Recovery rule",current:"Current frame",history:"Short history",smolvla:"SmolVLA"};
+const outcomes={verified:"Verified",timeout:"Timeout",wrong_person:"Wrong person",false_stop:"False stop"};
+const actions={approach:"Approach",wait:"Wait",wander:"Wander"};
+const scrub=byId("scrub");
+const sec=n=>n.toFixed(2)+" s";
+const ms=n=>Number.isFinite(n)?n.toFixed(n===0||n>=10?0:n<0.01?3:2)+" ms":"—";
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+function add(parent,name,text=""){
+  const node=document.createElement(name);
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function svg(parent,name,attrs){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  parent.append(node);
+  return node;
+}
+function percent(n){return n*100+"%";}
+function segments(frames,field){
+  const result=[];
+  let first=0;
+  while(first<frames.length){
+    const value=frames[first][field];
+    let last=first+1;
+    while(last<frames.length&&frames[last][field]===value) last++;
+    result.push({first,last,value});
+    first=last;
+  }
+  return result;
+}
+let end=1,bounds=4,renderers=[],playing=false,animation,anchor,first,marks=[];
+const x=i=>i/(end+1);
+const y=gap=>1-gap/bounds;
+function matched(frame){return frame?.correct??frame?.tracked;}
+function panel(run){
+  const block=byId("view").content.firstElementChild.cloneNode(true);
+  byId("plots").append(block);
+  block.querySelector("h3").textContent=methods[run.method]??run.method;
+  const tag=block.querySelector(".tag");
+  tag.textContent=outcomes[run.outcome]??run.outcome;
+  tag.classList.add(run.outcome);
+  block.querySelector(".delay").textContent=ms(run.latency_ms)+" delay";
+  const graph=block.querySelector(".plot"),range=block.querySelector(".range");
+  for(const level of [bounds,1.1]){
+    const edge=add(range,"span",level===bounds?level+" m":"1.1");
+    edge.className="edge";
+    edge.style.top=percent(y(level));
+  }
+  for(const {first,last,value} of segments(run.frames,run.frames[0]?.correct==null?"tracked":"correct")){
+    if(value)continue;
+    const shade=add(range,"div");
+    shade.className="lost";
+    shade.title="Target lost at "+sec(run.frames[first].t)+(run.frames[last]?" · regained at "+sec(run.frames[last].t):" · unresolved");
+    shade.style.left=percent(x(first));
+    shade.style.width=percent(x(last-first));
+  }
+  const band=add(range,"div");
+  band.className="band";
+  band.style.top=percent(y(1.2));
+  band.style.height=percent(0.2/bounds);
+  for(const t of marks){
+    const grid=add(range,"span");
+    grid.className="grid";
+    grid.style.left=percent(x(t*data.hz));
+  }
+  const line=svg(range,"svg",{viewBox:"0 0 1000 62",preserveAspectRatio:"none","aria-hidden":"true"});
+  let path="",draw=false;
+  const prop=block.querySelector(".proposals"),applied=block.querySelector(".applied");
+  run.frames.forEach((f,i)=>{
+    const u=x(i+.5);
+    if(Number.isFinite(f.gap_m)){
+      path+=(draw?"L":"M")+1000*u+" "+62*y(f.gap_m);
+      draw=true;
+    }else draw=false;
+    if(f.proposal){
+      const point=add(prop,"i");
+      point.style.left=percent(u);
+      point.style.background="var(--"+f.proposal+")";
+      point.title=sec(f.t)+" · "+actions[f.proposal];
+    }
+  });
+  svg(line,"path",{d:path});
+  for(const {first,last,value} of segments(run.frames,"action")){
+    if(!value)continue;
+    const bar=add(applied,"div");
+    bar.className="segment";
+    bar.style.left=percent(x(first));
+    bar.style.width=percent(x(last-first));
+    bar.style.background="var(--"+value+")";
+    bar.title=actions[value]+" · "+sec(run.frames[first].t);
+  }
+  graph.onclick=e=>{
+    const rect=graph.getBoundingClientRect();
+    seek(Math.floor((e.clientX-rect.left)*(end+1)/rect.width));
+  };
+  const dot=block.querySelector(".cursor i");
+  const [gap,proposed,action,age]=block.querySelectorAll("b");
+  return i=>{
+    const f=run.frames[i];
+    dot.hidden=!Number.isFinite(f?.gap_m);
+    if(!dot.hidden)dot.style.top=62*y(f.gap_m)+"px";
+    graph.title=!f?"Run ended":matched(f)?"Target matched":f.tracked?"Unconfirmed track":"No track";
+    gap.textContent=!f?"Ended":!Number.isFinite(f.gap_m)?"Absent":f.gap_m.toFixed(2)+" m";
+    proposed.textContent=actions[f?.proposal]??"—";
+    action.textContent=actions[f?.action]??"—";
+    age.textContent=ms(f?.age_ms);
+  };
+}
+function draw(){
+  const i=Number(scrub.value);
+  byId("plots").style.setProperty("--position",percent(x(i+.5)));
+  byId("time").textContent=sec(i/data.hz);
+  scrub.setAttribute("aria-valuetext",sec(i/data.hz));
+  byId("prev").disabled=i===0;
+  byId("next").disabled=i===end;
+  renderers.forEach(render=>render(i));
+}
+function playback(on){
+  playing=on;
+  cancelAnimationFrame(animation);
+  byId("play").querySelector("span").textContent=on?"Pause":"Play";
+  byId("play").querySelector("path").setAttribute("d",on?"M1 0H5V12H1Z M7 0H11V12H7Z":"M1 0L11 6 1 12Z");
+  if(!on)return;
+  if(Number(scrub.value)===end){scrub.value=0;draw();}
+  first=Number(scrub.value);
+  anchor=performance.now();
+  animation=requestAnimationFrame(tick);
+}
+function tick(now){
+  const i=clamp(first+Math.floor((now-anchor)*data.hz*Number(byId("speed").value)/1000),first,end);
+  scrub.value=i;
+  draw();
+  if(i===end)playback(false);
+  else animation=requestAnimationFrame(tick);
+}
+function seek(i){
+  playback(false);
+  scrub.value=clamp(i,0,end);
+  draw();
+}
+function compare(group){
+  end=Math.max(...group.runs.map(r=>r.frames.length))-1;
+  const gaps=group.runs.flatMap(r=>r.frames.map(f=>f.gap_m).filter(Number.isFinite));
+  bounds=Math.max(2,Math.ceil(Math.max(...gaps)));
+  scrub.max=end;
+  byId("plots").replaceChildren();
+  byId("ticks").replaceChildren();
+  marks=[];
+  const duration=end/data.hz;
+  const step=Math.max(1,Math.ceil(duration/6));
+  for(let t=0;t<duration-.3*step;t+=step)marks.push(t);
+  for(const t of [...marks,duration]){
+    const span=add(byId("ticks"),"span",Number(t.toFixed(1))+" s");
+    span.style.left=percent(x(t*data.hz));
+  }
+  renderers=group.runs.map(panel);
+  let loss=-1,diff=-1;
+  for(let i=0;i<=end;i++){
+    const frames=group.runs.map(r=>r.frames[i]).filter(Boolean);
+    if(loss<0&&group.runs.some(r=>matched(r.frames[i-1])&&r.frames[i]&&!matched(r.frames[i])))loss=i;
+    if(diff<0&&new Set(group.runs.filter(r=>["current","history"].includes(r.method)).map(r=>r.frames[i]).filter(Boolean).map(f=>f.proposal).filter(Boolean)).size>1)diff=i;
+  }
+  byId("loss").disabled=loss<0;
+  byId("loss").onclick=()=>seek(loss);
+  byId("difference").disabled=diff<0;
+  byId("difference").title="First simultaneous calls where the two classifiers disagree";
+  byId("difference").onclick=()=>seek(diff);
+  seek(diff>=0?diff:Math.max(0,loss));
+}
+function choose(){
+  let choices=data.cases;
+  for(const key of ["scene","controller","clock","seed"]){
+    const control=byId(key);
+    const values=[...new Set(choices.map(c=>String(c[key])))];
+    const chosen=values.includes(control.value)?control.value:values[0];
+    control.replaceChildren();
+    for(const v of values)control.add(new Option(labels[key]?.[v]??v,v));
+    control.value=chosen;
+    choices=choices.filter(c=>String(c[key])===chosen);
+  }
+  compare(choices[0]);
+}
+for(const id of ["scene","controller","clock","seed"])byId(id).onchange=choose;
+scrub.oninput=()=>seek(Number(scrub.value));
+byId("play").onclick=()=>playback(!playing);
+byId("prev").onclick=()=>seek(Number(scrub.value)-1);
+byId("next").onclick=()=>seek(Number(scrub.value)+1);
+byId("speed").onchange=()=>{if(playing)playback(true);};
+choose();
+
+if(data.recorded){
+  byId("subset").textContent=" SmolVLA uses recorded proposals and timings.";
+}
+const headings=Array.from(document.querySelectorAll("thead th"),t=>t.textContent);
+for(const r of data.summary){
+  const tr=add(byId("results"),"tr");
+  add(tr,"td",methods[r.method]??r.method);
+  const total=add(tr,"td");
+  const meter=add(total,"span");
+  meter.className="rate";
+  add(meter,"i").style.width=percent(r.trials?r.verified/r.trials:0);
+  add(total,"b",r.verified+" / "+r.trials);
+  add(tr,"td",String(r.errors));
+  add(tr,"td",r.losses?r.recovered+" / "+r.losses:"—");
+  add(tr,"td",ms(r.p95_ms));
+  Array.from(tr.cells).forEach((td,i)=>{if(i)td.dataset.label=headings[i];});
+}
+</script>
+</body>
+</html>
