@@ -41,6 +41,7 @@ Use recorded demonstrations to measure prediction error. To see how actions chan
 | Evaluate visual perception | `perception-score`, `perception-camera`, `perception-study` | [Experiment](../PERCEPTION.md) · [Detector](../robodatakit/perception_camera.py) · [Matching](../robodatakit/perception_metrics.py) · [Closed-loop replay](../robodatakit/perception_replay.py) |
 | Follow a designated person | `identity-track`, `identity-score`, `identity-study`, `identity-verify` | [Experiment](../IDENTITY.md) · [Association](../robodatakit/identity_tracker.py) · [Target selection](../robodatakit/identity_policy.py) · [Replay](../robodatakit/identity_replay.py) |
 | Separate memory from steering | `memory-study`, `memory-verify` | [Experiment](../MEMORY.md) · [Paired training](../robodatakit/memory_cpu.py) · [Decision clock](../robodatakit/memory_replay.py) · [Recorded calls](../robodatakit/memory_recording.py) |
+| Review failures and retrain a policy | `mining-collect`, `mining-train`, `mining-verify` | [Study](../MINING.md) · [Scheduling](../robodatakit/mining_store.py) · [Review](../robodatakit/mining_review.py) · [Training](../robodatakit/mining_train.py) · [Audit](../robodatakit/mining_study.py) |
 
 ## Preserve the experiment across machines and releases
 
