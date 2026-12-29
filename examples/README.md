@@ -19,6 +19,8 @@ The base package can validate a small recording, recompute the statistics of a c
 | Which observations can a policy use for training? | `python examples/trajectory_lab.py lab25` | [Build and reopen 10,810 decision windows](../TRAJECTORIES.md), then reproduce the [timing figure](plot_window.py). |
 | When does a missed detection change the path? | `robodatakit perception-study lab25/dataset --calibration reference/camera-detection.json --output lab26` | [Compare 216 approaches](../PERCEPTION.md) after building the training windows above. |
 | How often does a person detector miss someone? | `python examples/camera_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab26-camera/benchmark.json` | [Prepare the two videos and weights](../PERCEPTION.md#repeat-the-camera-measurements), then evaluate the detector at a fixed threshold. |
+| Does a track survive an interruption? | `python examples/identity_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --output lab27-camera.json` | [Compare track assignments](../IDENTITY.md) using the two recordings and weights from the preceding example. |
+| Does the robot still follow the intended person? | `robodatakit identity-study --output lab27` | [Replay paired crossings](../IDENTITY.md) in an offline viewer. Each run supports independent verification. |
 
 ## Prepare a training set
 
