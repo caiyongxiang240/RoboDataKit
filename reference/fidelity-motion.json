@@ -1,0 +1,151 @@
+{
+  "format": "robodatakit.motion-profile/1",
+  "model": {
+    "hz": 50,
+    "coefficients": [
+      [
+        1.3476178622,
+        -0.0008960606
+      ],
+      [
+        -0.1076669777,
+        1.8621759106
+      ],
+      [
+        -0.608152463,
+        -0.0056154962
+      ],
+      [
+        0.3025721155,
+        -1.1711451086
+      ],
+      [
+        0.1735843067,
+        -0.0166645611
+      ],
+      [
+        -0.2928519635,
+        0.4020839277
+      ],
+      [
+        -0.0570572135,
+        0.0195268463
+      ],
+      [
+        0.0518437698,
+        -0.1430462677
+      ],
+      [
+        0.0008763484,
+        0.0122632454
+      ],
+      [
+        0.1684442373,
+        -0.0531956747
+      ],
+      [
+        -0.0420961079,
+        -0.0281657377
+      ],
+      [
+        -0.1178687625,
+        0.0439999357
+      ]
+    ],
+    "innovation": [
+      [
+        0.0061203008,
+        0.0
+      ],
+      [
+        9.6376e-05,
+        0.0039184827
+      ]
+    ]
+  },
+  "calibration": {
+    "recording": "EIL_Box",
+    "sha256": "b2cb8912628ac66ddae72acd7a969b20ac74d5542796000ab94a8597a2a96674",
+    "start_s": 55,
+    "stop_s": 80,
+    "samples": 2490,
+    "ticks": 1226
+  },
+  "evaluation": {
+    "source": {
+      "recording": "EIL_Mix",
+      "sha256": "9d454102d5d9049434b722c15516ffe2644a2766e57c421637129da75d6d96ad",
+      "start_s": 0,
+      "stop_s": 25,
+      "samples": 2478,
+      "ticks": 1226
+    },
+    "ticks": 1226,
+    "replicates": 32,
+    "rows": [
+      {
+        "metric": "Absolute roll \u00b7 mean",
+        "unit": "deg",
+        "observed": 1.136088,
+        "ideal": 0.0,
+        "simulated": 0.727132
+      },
+      {
+        "metric": "Absolute roll \u00b7 p95",
+        "unit": "deg",
+        "observed": 3.76341,
+        "ideal": 0.0,
+        "simulated": 1.794954
+      },
+      {
+        "metric": "Absolute roll \u00b7 Wasserstein distance",
+        "unit": "deg",
+        "observed": 0.0,
+        "ideal": 1.136088,
+        "simulated": 0.412644
+      },
+      {
+        "metric": "Absolute pitch \u00b7 mean",
+        "unit": "deg",
+        "observed": 1.309409,
+        "ideal": 0.0,
+        "simulated": 1.202814
+      },
+      {
+        "metric": "Absolute pitch \u00b7 p95",
+        "unit": "deg",
+        "observed": 3.940851,
+        "ideal": 0.0,
+        "simulated": 2.947809
+      },
+      {
+        "metric": "Absolute pitch \u00b7 Wasserstein distance",
+        "unit": "deg",
+        "observed": 0.0,
+        "ideal": 1.309409,
+        "simulated": 0.277337
+      },
+      {
+        "metric": "Angular step \u00b7 mean",
+        "unit": "deg",
+        "observed": 0.704308,
+        "ideal": 0.0,
+        "simulated": 0.511548
+      },
+      {
+        "metric": "Angular step \u00b7 p95",
+        "unit": "deg",
+        "observed": 1.951336,
+        "ideal": 0.0,
+        "simulated": 0.995018
+      },
+      {
+        "metric": "Angular step \u00b7 Wasserstein distance",
+        "unit": "deg",
+        "observed": 0.0,
+        "ideal": 0.704308,
+        "simulated": 0.203564
+      }
+    ]
+  }
+}
