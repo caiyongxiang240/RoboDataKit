@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Sensor fidelity · RoboDataKit</title>
+<style>
+:root{
+  --ink:#123343;--muted:#506977;--line:#d7e2e6;--indigo:#4659af;--green:#007461;
+  --accent:#a34113;--tint:#e6f5f0;--paper:#f2f6f7;--amber:#fff1e5;--soft:#f7fafb;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1160px,94%);margin:auto}
+header>div{padding:12px 0}
+.row,nav,.brand,.inline,.legend,.legend span,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:740;letter-spacing:-.6px}
+.brand svg{color:var(--green)}
+nav{gap:20px}
+a{font-size:13px;text-decoration:none;font-weight:600;color:var(--muted)}
+a:hover{color:var(--green);text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(24px,2.9vw,32px);letter-spacing:-.9px;line-height:1.25}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.25}
+h3{font-size:15px;letter-spacing:-.2px}
+p,footer,dt,label{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:710;text-transform:uppercase;color:var(--green)}
+.heading{margin:18px 0 15px}
+.heading p{margin-top:6px;font-size:14px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin:12px}
+section>p{margin-top:6px}
+footer{padding:0 0 24px}
+button,select{font:inherit;color:var(--ink);max-width:100%;cursor:pointer;background:white;font-size:13px;font-weight:580;min-height:36px;padding:6px 10px;border:1px solid #bdd0d6;border-radius:7px}
+select{text-overflow:ellipsis}
+button:enabled:hover,select:hover{background:#eff9f7;border-color:#80b5af}
+button:disabled{cursor:default;color:var(--muted);background:var(--soft)}
+:focus-visible{outline:3px solid #ed9438;outline-offset:2px}
+label{gap:6px}
+.note{font-size:12px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-weight:650;font-size:12px;background:#eaf0f3;color:var(--muted)}
+.pass{background:var(--tint);color:var(--green)}
+.fail{background:var(--amber);color:var(--accent)}
+#clock{font-size:16px;font-weight:670;letter-spacing:-.2px}
+input{accent-color:var(--green);cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;margin:0}
+input[type=range]{flex:1;min-height:32px}
+#context{margin:6px 0 12px}
+#truthLabel{cursor:pointer}
+#grid{display:grid;grid-template-columns:1fr 1fr minmax(300px,.86fr);gap:16px}
+.camera{position:relative;background:#dfe9eb;border-radius:7px;overflow:hidden;margin:7px 0}
+.camera img{width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;display:block}
+.camera svg{position:absolute;inset:0;width:100%;height:100%}
+.camera text{font-size:5px;font-weight:680;fill:white}
+figure h3{display:flex;align-items:center;gap:7px}
+figure h3 span{margin-left:auto;font-weight:530;color:var(--muted);font-size:12px;letter-spacing:0}
+[data-color]{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green)}
+[data-color=Rigid]{border-radius:2px;background:var(--indigo)}
+figcaption{font-size:13px;line-height:1.35;color:var(--muted)}
+figcaption strong{font-size:15px;color:var(--ink)}
+aside{align-self:stretch;border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:12px}
+aside h2{font-size:16px;letter-spacing:-.2px}
+aside p{margin-top:7px}
+aside table{font-size:12px;table-layout:fixed;margin:6px 0}
+aside td,aside th{padding:4px 3px}
+aside th:first-child{width:42%}
+aside th[scope=row]{font-weight:510;color:var(--muted)}
+aside thead th:nth-child(2){color:var(--indigo)}
+aside thead th:nth-child(3){color:var(--green)}
+aside td{font-weight:620}
+aside .fail{color:var(--accent)}
+aside tr:last-child>*{border-bottom:0}
+#player{flex-wrap:nowrap;gap:7px;margin:10px 0 6px}
+#play{min-width:68px;background:var(--green);border-color:var(--green);color:white}
+#play:hover{background:#07584d}
+#previous,#next{min-width:36px;font-size:18px;padding:2px}
+#player output{min-width:60px;color:var(--muted);font-size:13px;text-align:right}
+#events{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+#events button{flex:auto}
+#events button{font-size:12px;min-height:32px;padding:5px 9px}
+#events button[aria-current=true]{background:var(--tint);color:var(--green);border-color:var(--green)}
+#timeline{display:block;width:100%;height:170px;overflow:visible;cursor:crosshair;touch-action:pan-y}
+svg text{fill:var(--muted);font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+svg .axis{font-weight:600;fill:var(--ink)}
+#legend{font-size:12px;color:var(--muted);gap:5px 16px}
+#legend i{display:inline-block;width:18px;border-top:3px solid var(--green)}
+#legend span{gap:5px}
+#legend .dashed{border-color:var(--indigo);border-top-style:dashed}
+#legend .pitch{border-color:var(--accent)}
+#legend .roll{border-color:#067ca8}
+#chartPicker{font-weight:600;color:var(--ink)}
+#plot{padding:4px 6px;min-height:31px}
+#scoreHelp{margin-top:5px}
+#baselineLabel{margin-top:6px}
+#legend .shade{width:13px;height:13px;border:1px solid var(--line);background:#eaf0f3}
+#charts{margin-top:14px;gap:5px 16px}
+#frameDetails{margin-top:11px}
+#reasons{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#reasons h3{font-size:14px;margin:8px 0 0;color:var(--ink)}
+#reasons p{margin-top:5px}
+#events .stamp{font-weight:480}
+.details{margin:5px 0 10px}
+details,footer{font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+details p{margin-top:4px}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:10px 0;font-size:13px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{white-space:normal;color:var(--muted);font-size:12px;background:var(--soft);vertical-align:bottom}
+th:first-child{text-align:left}
+th{font-weight:620}
+td{font-weight:480}
+tbody tr.selected>*{background:var(--tint)}
+.scroll{overflow:auto}
+#comparison .inline{margin:10px 0 6px}
+#scores{min-width:900px}
+#scores .fraction{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#scores .meter{flex:auto;min-width:36px;height:6px;background:#dfe8ee;border-radius:3px}
+#scores .meter span{display:block;height:100%;background:var(--green);border-radius:3px}
+#scores .fraction>span:last-child{min-width:65px}
+#paired{margin-top:18px}
+#comparison #paired .inline{margin:0}
+#effects{min-width:500px}
+#paired select{max-width:100%}
+#effects tr:last-child>*{border:0}
+#differences{min-width:760px;table-layout:fixed}
+#differences th:first-child{width:31%;white-space:normal}
+#differences th:last-child{width:16%}
+#differences td:nth-child(4){font-weight:650;color:var(--ink)}
+#differences tbody td:last-child,#differences tbody th{text-align:left}
+#differences thead th:last-child{text-align:left}
+#source{margin:7px 0;color:var(--ink)}
+#caption{margin-top:12px}
+.callout{margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:7px;font-size:13px;color:var(--ink)}
+@media(max-width:1120px){
+  section{padding:14px}
+  #grid{gap:12px;grid-template-columns:1fr 1fr 292px}
+  aside{padding:10px}
+  aside td,aside th{padding:4px 2px}
+  #events button{flex:auto}
+  #events{flex:1}
+}
+@media(max-width:970px){
+  #grid{grid-template-columns:1fr 1fr}
+  aside{grid-column:1/-1;background:white;border:0;padding:0}
+  aside h2{font-size:15px}
+  aside table{table-layout:auto;margin:4px 0}
+  aside td,aside th{padding:4px 7px;font-size:13px}
+  aside tr:last-child>*{border-bottom:1px solid var(--line)}
+  aside th:first-child{width:43%}
+  #jumps{display:block}
+  #events button{min-height:36px}
+  #jumps p{margin-top:6px}
+  .scroll tr>th:first-child{position:sticky;left:0;background:white;border-right:1px solid var(--line)}
+  .scroll thead th:first-child{background:var(--soft)}
+  .scroll .selected th:first-child{background:var(--tint)}
+  #legend{gap:6px 12px}
+}
+@media(max-width:670px){
+  .heading{margin:15px 0}
+  .heading p{font-size:13px}
+  section{padding:12px}
+  nav{gap:13px}
+  #grid{gap:9px}
+  select{padding:7px 4px}
+  #pick,#panelSelect,#sourceSelect{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr)}
+  #clock{font-size:14px}
+  #meta{width:100%;justify-content:space-between}
+  #reasons{grid-template-columns:1fr;gap:5px}
+  #events{display:grid;grid-template-columns:1fr 1fr}
+  #events button{font-size:11px;padding:5px 3px}
+  #legend{font-size:11px}
+  #player{gap:6px}
+  #player output{display:none}
+  #comparison .inline label{flex:1}
+  #comparison .inline select{width:100%}
+  #differences th:first-child{width:20%}
+  #differences th:last-child{width:14%}
+  th,td{padding:6px}
+  figcaption strong{font-size:13px}
+  figcaption .badge{font-size:11px}
+  .camera text{font-size:7px}
+  figcaption{min-height:43px}
+  figcaption.row{gap:3px}
+  figure h3{font-size:13px}
+  figure h3 span{display:none}
+}
+@media(max-width:455px){
+  .brand{font-size:17px}
+  header>div.row{gap:5px}
+  nav{gap:9px}
+  nav a{font-size:11px}
+  section{padding:10px}
+  aside th:first-child{width:40%}
+  aside td,aside th{font-size:12px;padding:4px 2px}
+  aside th{white-space:normal}
+  #events .stamp{display:block}
+  #truthLabel{font-size:11px}
+  #clock{font-size:13px}
+  #legend{display:flex;gap:4px 10px}
+  #legend i{width:13px}
+  .camera text{font-size:8px}
+  #context{font-size:12px}
+  #comparison .inline{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #comparison #paired .inline{grid-template-columns:1fr;width:100%}
+  #comparison .inline label{gap:3px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17a13 13 0 0 1 23.4-7.8L30 13m0-8v8h-8M30 17a13 13 0 0 1-23.4 7.8L4 21m0 8v-8h8"/></g>
+<circle cx="17" cy="17" r="4" fill="currentColor"/></svg>RoboDataKit</div>
+<nav aria-label="Report sections"><a href="#replay">Replay</a><a href="#comparison">Policies</a><a href="#calibration">Calibration</a></nav>
+</div></header>
+<main>
+<div class="heading">
+<div class="eyebrow">Sensor fidelity · v3.6</div>
+<h1>How well do identity decisions transfer?</h1>
+<p>Both robots start in the same scene. Compare their decisions as body motion, missed detections and range errors change what each robot sees.</p>
+</div>
+<section id="replay" aria-label="Paired replay">
+<div class="row">
+<label id="pick">Scene<select id="scene"></select></label>
+<div class="inline" id="meta">
+<label id="truthLabel"><input type="checkbox" id="truth" checked>Show scoring labels</label>
+<output id="clock" aria-live="off"></output>
+</div>
+</div>
+<p id="context"></p>
+<div id="grid">
+<figure>
+<h3><i data-color="Rigid"></i>Rigid camera<span id="rigidIndex"></span></h3>
+<div class="camera">
+<img id="rigid" width="160" height="120" alt="Rigid camera view">
+<svg id="rigidBoxes" role="img" aria-label="Detections in the rigid view" viewBox="0 0 160 120"></svg>
+</div>
+<figcaption class="row"><strong id="rigidAction"></strong><span id="rigidStatus" class="badge"></span></figcaption>
+</figure>
+<figure>
+<h3><i data-color="Combined"></i>Combined model<span id="combinedIndex"></span></h3>
+<div class="camera">
+<img id="combined" width="160" height="120" alt="Combined sensor view">
+<svg id="combinedBoxes" role="img" aria-label="Detections in the combined view" viewBox="0 0 160 120"></svg>
+</div>
+<figcaption class="row"><strong id="combinedAction"></strong><span id="combinedStatus" class="badge"></span></figcaption>
+</figure>
+<aside aria-label="Evidence at the selected frame">
+<div class="row"><h2>Frame evidence</h2><span class="badge" id="call"></span></div>
+<table id="evidence" aria-label="Measurements and diagnostics"></table>
+<p id="evidenceNote" class="note"></p>
+</aside>
+</div>
+<div class="inline" id="player">
+<button id="play">Play</button>
+<button id="previous" aria-label="Previous frame">‹</button>
+<input id="scrub" aria-label="Replay frame" type="range" min="0" step="1">
+<button id="next" aria-label="Next frame">›</button>
+<output id="endTime"></output>
+</div>
+<div id="jumps" class="row">
+<div id="events" role="group" aria-label="Jump to an event"></div>
+</div>
+<div id="charts" class="row">
+<label id="chartPicker">Top score and<select id="plot"><option value="motion">Body tilt</option><option value="range">Range error</option><option value="boxes">Detection errors</option></select></label>
+<div class="legend" id="legend">
+<span><i class="dashed"></i>Rigid</span>
+<span><i></i>Combined</span>
+<span><i class="roll"></i><span id="firstLine"></span></span>
+<span id="secondKey"><i class="pitch"></i><span id="secondLine"></span></span>
+<span><i class="shade"></i>Screen closed</span>
+</div>
+</div>
+<svg id="timeline" role="img" aria-label="Leading identity scores and sensor measurements over time"></svg>
+<p class="note">Select a time or use the arrow keys. Score gaps indicate no candidate or an ended run. The lower chart shows the combined sensor. Solid boxes mark accepted matches.</p>
+<details id="frameDetails">
+<summary>Inspect the decisions and outcomes</summary>
+<p>Track numbers link nearby boxes. The selector can accept one match or leave the target unmatched. The first different action marks a change of activity or turn direction between runs. The evaluator alone uses the scoring labels. Drops and extras count simulated changes to the detected boxes. Invalid inputs count unusable boxes and missing ranges.</p>
+<div id="reasons"></div>
+</details>
+</section>
+<section id="comparison">
+<div class="row"><h2>Which decisions survive the change in sensors?</h2>
+<label id="panelSelect">Paths<select id="panel"></select></label></div>
+<p id="experiment"></p>
+<div class="inline">
+<label>Compare<select id="axis"><option value="sensors">Sensor models</option><option value="arms">Identity rules</option></select></label>
+<label><span id="factor"></span><select id="level"></select></label>
+</div>
+<div class="scroll" role="region" aria-label="Closed-loop results" tabindex="0"><table id="scores"></table></div>
+<p class="note">Clean arrivals count returns where the robot reaches the target without approaching the other person. Stops use all episodes as the denominator. Exposure measures the mean time per episode spent approaching the wrong person.</p>
+<details class="details">
+<summary>Read the sensor and identity comparisons</summary>
+<p>Rigid uses a fixed mount. Gait adds body motion. Depth and Detection each add only the corresponding measurement errors. Combined applies all three. Independent keeps the combined model but samples missed detections and box errors independently over time.</p>
+<p>Abstain waits during uncertainty. Observe can turn for another view. No motion removes the motion cue from the identity score. Motion decay reduces its influence with time since the last match.</p>
+<p>From screen closure onward, coverage counts accepted matches among frames with detections. Precision counts correct matches among accepted matches. It is undefined when no match is accepted. Reacquisition counts returns with a correct match after clearance. Mean delay covers the time from clearance to each first correct match. A dash marks an undefined result. Switches count changes between matched identities across all episodes with each setting.</p>
+</details>
+<div class="row" id="paired"><h3 id="question"></h3>
+<div class="inline">
+<label id="referenceLabel">Comparison<select id="contrast"><option value="observation">Observe against Abstain</option><option value="sensor">Sensor against Rigid</option></select></label>
+<label id="pairedRuleLabel">Rule<select id="pairedRule"></select></label>
+<label>Sensor<select id="pairedSensor"></select></label>
+</div>
+</div>
+<p id="description"></p>
+<div class="scroll" role="region" aria-label="Gains and losses by session" tabindex="0"><table id="effects"></table></div>
+<div class="callout" id="pairedEffect" aria-live="polite"></div>
+</section>
+<section id="calibration">
+<div class="row"><h2>How closely does the simulation match held-out recordings?</h2>
+<label id="sourceSelect">Signal<select id="signal"></select></label></div>
+<p id="source"></p>
+<label id="baselineLabel">Compare with<select id="baseline"><option value="ideal">Ideal sensor</option><option value="independent">Independent errors</option></select></label>
+<div class="scroll" role="region" aria-label="Held-out sensor measurements" tabindex="0"><table id="differences"></table></div>
+<p class="note">Each gap is the absolute difference from the held-out measurement. A smaller gap means closer agreement for that statistic. For percentages the gaps are in percentage points.</p>
+<div id="caption" class="callout" aria-live="polite"></div>
+</section>
+<footer>RoboDataKit · <span id="size"></span> simulated episodes · Recorded measurements support the sensor comparison. The closed-loop decisions take place in simulation.</footer>
+</main>
+<script>
+"use strict";
+const data=___FIDELITY_JSON___;
+const $=id=>document.getElementById(id);
+const palette={green:"#007461",ink:"#123343",indigo:"#4659af",accent:"#a34113",line:"#d7e2e6"};
+function add(parent,tag,text,cls){
+  const child=document.createElement(tag);
+  if(text!=null)child.textContent=text;
+  if(cls)child.className=cls;
+  parent.append(child);
+  return child;
+}
+function shape(svg,tag,attrs,text){
+  const child=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs))child.setAttribute(key,value);
+  if(text!=null)child.textContent=text;
+  svg.append(child);
+  return child;
+}
+function table(id,labels){
+  const target=$(id);
+  target.replaceChildren();
+  const row=add(add(target,"thead"),"tr");
+  for(const label of labels)add(row,"th",label).scope="col";
+  return add(target,"tbody");
+}
+
+const modes=["Rigid","Combined"];
+$("size").textContent=data.episodes.toLocaleString("en-US");
+const clip=()=>data.clips[$("scene").selectedIndex];
+const run=k=>clip().runs[k];
+const at=(k,i)=>run(k).frames[i];
+const last=()=>Math.max(...modes.map(k=>run(k).frames.length))-1;
+const capitalize=s=>s[0].toUpperCase()+s.slice(1);
+const pct=v=>v==null?"—":(100*v).toFixed(1)+"%";
+const degrees=r=>r*180/Math.PI;
+const angle=r=>degrees(r).toFixed(2)+"°";
+const time=i=>(i/data.fps).toFixed(2)+" s";
+const sign=n=>n>0?"left":"right";
+const matched=f=>f.chosen==null?null:f.candidates[f.chosen];
+const topScore=f=>f?.candidates.length?Math.max(...f.candidates.map(c=>c.confidence)):null;
+const labels=()=> $("truth").checked;
+const outcome={verified:"Verified arrival",timeout:"Time limit",wrong_person:"Wrong person",false_stop:"False stop"};
+const scrub=$("scrub");
+const narrow=matchMedia("(max-width:670px)");
+let index=0,timer=null,cursor=()=>{};
+function options(id,pairs){
+  $(id).replaceChildren(...pairs.map(([label,value])=>new Option(label,value)));
+}
+function command(f){
+  return f.action==="wander"?(f.turn?"Turn "+sign(f.turn):"Search"):capitalize(f.action);
+}
+function boxes(svg,f){
+  svg.replaceChildren();
+  const tags=[];
+  for(const [i,c] of (f?.candidates??[]).entries()){
+    const [x0,y0,x1,y1]=c.box;
+    const selected=i===f.chosen;
+    const color=selected?palette.green:palette.ink;
+    const rect={x:x0,y:y0,width:x1-x0,height:y1-y0,fill:"none",rx:1};
+    shape(svg,"rect",{...rect,stroke:"white","stroke-width":1.3,opacity:.85});
+    shape(svg,"rect",{...rect,stroke:color,"stroke-width":selected?1:.7,"stroke-dasharray":selected?"none":"2 1"});
+    const track="T"+c.track;
+    const role=["Unclear","Target","Other"][c.actor]||"Unclear";
+    const text=labels()?(narrow.matches?role:track+" · "+role):track;
+    const w=5+text.length*(narrow.matches?5:3),h=narrow.matches?13:9;
+    const center=(x0+x1-w)/2,preferred=y0-(y1-y0)*.55-h-3;
+    const x=Math.max(1,Math.min(159-w,center));
+    const left=[x,...Array.from({length:13},(_,i)=>Math.min(159-w,1+i*12))];
+    const top=[Math.max(1,preferred),Math.max(1,y0-h-1),y1+1,...Array.from({length:11},(_,i)=>1+i*(h+1))];
+    const gap=top.flatMap(y=>left.map(x=>({x,y}))).find(p=>p.y+h<=119&&
+      !tags.some(t=>p.x<t.x+t.w+1&&p.x+w+1>t.x&&p.y<t.y+t.h+1&&p.y+h+1>t.y));
+    if(gap)tags.push({...gap,w,h,color,text});
+  }
+  for(const t of tags){
+    shape(svg,"rect",{x:t.x,y:t.y,width:t.w,height:t.h,rx:1.4,fill:t.color});
+    shape(svg,"text",{x:t.x+t.w/2,y:t.y+t.h*.7,"text-anchor":"middle"},t.text);
+  }
+  svg.setAttribute("aria-label",tags.length?tags.map(t=>t.text).join(", "):f?"No detections":"Episode ended");
+}
+function camera(mode,f){
+  const id=mode.toLowerCase(),img=$(id),action=$(id+"Action"),status=$(id+"Status");
+  const frame=f??run(mode).frames.at(-1);
+  const src=data.views[frame.image];
+  if(img.getAttribute("src")!==src)img.src=src;
+  img.style.opacity=f?1:.42;
+  boxes($(id+"Boxes"),f);
+  action.textContent=f?command(f):"Final view";
+  const c=f&&matched(f);
+  status.textContent=!f?"Ended":c?"Matched T"+c.track:f.state==="missing"?"No detection":"Uncertain";
+  status.className="badge "+(c?"pass":f&&f.state==="unknown"?"fail":"");
+}
+function evidence(frames){
+  const body=table("evidence",["Signal",...modes]);
+  function row(label,value){
+    const tr=add(body,"tr");
+    add(tr,"th",label).scope="row";
+    for(const f of frames)add(tr,"td",f?value(f):"—");
+  }
+  $("call").textContent=frames.some(f=>f?.call)?"Policy call":"Between calls";
+  row("Top score",f=>pct(topScore(f)));
+  row("Unmatched",f=>pct(f.unmatched));
+  row("Matched range",f=>matched(f)?matched(f).range_m.toFixed(2)+" m":"—");
+  row("Heading",f=>angle(f.pose[2]));
+  row("Roll",f=>angle(f.roll));
+  row("Pitch",f=>angle(f.pitch));
+  row("Range error",f=>f.depth_error_mm==null?"—":f.depth_error_mm.toFixed(1)+" mm");
+  row("Drops / extras",f=>f.missed+" / "+f.extra);
+  row("Invalid inputs",f=>f.invalid);
+  $("evidenceNote").textContent="Range error is the mean absolute change in range. The policy receives only the resulting observations.";
+  $("reasons").replaceChildren();
+  for(const [i,f] of frames.entries()){
+    const box=add($("reasons"),"div"),mode=modes[i];
+    const id=run(mode).index;
+    add(box,"h3",[mode,id==null?null:"Episode "+id,f?command(f):"Episode ended"].filter(Boolean).join(" · "));
+    if(f){
+      add(box,"p",f.reason);
+      add(box,"p",f.intent);
+    }
+    if(labels()){
+      if(f)add(box,"p","Offline scoring · "+f.diagnostic);
+      add(box,"p","Outcome · "+(outcome[run(mode).outcome]??run(mode).outcome));
+    }
+  }
+}
+function pause(){
+  clearInterval(timer);
+  timer=null;
+  $("play").textContent="Play";
+}
+function seek(i){
+  index=Math.max(0,Math.min(last(),i));
+  const frames=modes.map(k=>at(k,index));
+  scrub.value=index;
+  $("clock").textContent=time(index)+" · Frame "+index;
+  scrub.setAttribute("aria-valuetext",$("clock").textContent);
+  $("previous").disabled=index===0;
+  $("next").disabled=index===last();
+  for(const btn of $("events").children)btn.setAttribute("aria-current",btn.value===String(index));
+  modes.forEach((k,j)=>camera(k,frames[j]));
+  evidence(frames);
+  cursor();
+}
+function move(i){pause();seek(i)}
+function play(){
+  if(timer!=null)return pause();
+  if(index===last())seek(0);
+  timer=setInterval(()=>{
+    seek(index+1);
+    if(index===last())pause();
+  },1000/data.fps);
+  $("play").textContent="Pause";
+}
+function timeline(){
+  const svg=$("timeline"),w=svg.clientWidth,h=svg.clientHeight;
+  if(!w||!h)return;
+  const small=w<640;
+  const left=small?42:110,right=w-17,bottom=h-23;
+  const x=i=>left+(right-left)*i/last();
+  const draw=(...args)=>shape(svg,...args);
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  svg.replaceChildren();
+  const plot=$("plot").value;
+  const values=Array.from({length:last()+1},(_,i)=>{
+    const f=at("Combined",i);
+    const series=!f?[null,null]:plot==="motion"?[degrees(f.roll),degrees(f.pitch)]:
+      plot==="range"?[f.depth_error_mm,null]:[f.missed,f.extra];
+    return [topScore(at("Rigid",i)),topScore(f),...series];
+  });
+  const motion=plot==="motion",range=plot==="range";
+  const peak=Math.max(1,Math.ceil(Math.max(...values.flatMap(v=>v.slice(2).map(Math.abs)))));
+  const y=(k,v)=>k<2?63-51*v:motion?bottom-30-30*v/peak:bottom-60*v/peak;
+  const axis=motion?"Body tilt":range?"Error (mm)":"Boxes";
+  $("firstLine").textContent=motion?"Roll":range?"Error (mm)":"Drops";
+  $("secondLine").textContent=motion?"Pitch":"Extras";
+  $("secondKey").hidden=range;
+  svg.setAttribute("aria-label","Leading candidate scores and "+axis.toLowerCase()+" over time");
+  draw("rect",{x:x(data.hide),y:9,width:x(Math.min(last(),data.clear))-x(data.hide),height:bottom-9,fill:"#eaf0f3"});
+  if(!small){
+    draw("text",{x:0,y:41,class:"axis"},"Top score");
+    draw("text",{x:0,y:bottom-26,class:"axis"},axis);
+  }
+  const ticks=motion?[[2,peak,peak+"°"],[2,0,"0°"],[2,-peak,"−"+peak+"°"]]:[[2,peak,peak],[2,0,0]];
+  for(const [k,v,label] of [[0,1,"100%"],[0,.5,"50%"],[0,0,"0%"],...ticks]){
+    draw("line",{x1:left,x2:right,y1:y(k,v),y2:y(k,v),stroke:palette.line});
+    draw("text",{x:left-6,y:y(k,v)+4,"text-anchor":"end"},label);
+  }
+  for(let s=0;s*data.fps<=last();s+=w<430?4:w<780?2:1){
+    draw("text",{x:x(s*data.fps),y:h-4,"text-anchor":"middle"},s+" s");
+  }
+  const colors=[palette.indigo,palette.green,"#067ca8",palette.accent];
+  for(const k of [1,0,2,3]){
+    let d="";
+    for(const [i,v] of values.entries()){
+      if(v[k]==null)continue;
+      const p=x(i)+" "+y(k,v[k]);
+      d+=(values[i-1]?.[k]==null?"M"+p+"h.1":"L"+p);
+    }
+    draw("path",{d,fill:"none",stroke:colors[k],"stroke-width":k===1?2.6:k===0?2:1.5,
+      "stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":k===0?"6 4":"none"});
+  }
+  if(range&&!values.some(v=>v[2]!=null))draw("text",{x:(left+right)/2,y:bottom-26,"text-anchor":"middle"},"No valid range samples");
+  const marker=draw("line",{y1:5,y2:bottom+2,stroke:palette.ink,"stroke-width":1.5});
+  const dots=colors.map((color,k)=>draw("circle",{r:k===0?4.8:3.6,fill:color,stroke:"white","stroke-width":1.2}));
+  cursor=()=>{
+    for(const key of ["x1","x2"])marker.setAttribute(key,x(index));
+    dots.forEach((dot,k)=>{
+      const v=values[index][k];
+      dot.setAttribute("visibility",v==null?"hidden":"visible");
+      dot.setAttribute("cx",x(index));
+      if(v!=null)dot.setAttribute("cy",y(k,v));
+    });
+  };
+  cursor();
+  function jump(e){move(Math.round((e.clientX-svg.getBoundingClientRect().left-left)/(right-left)*last()))}
+  svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);jump(e)};
+  svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))jump(e)};
+}
+function prepare(){
+  pause();
+  const c=clip(),s=c.case;
+  for(const k of modes)$(k.toLowerCase()+"Index").textContent=run(k).index==null?"":"Episode "+run(k).index;
+  $("context").textContent=[s.session,"History policy",c.arm+" rule","Starts on the "+sign(s.side),
+    "Initial forward distance "+s.distance.toFixed(2)+" m","Combined seed "+c.seed].join(" · ");
+  scrub.max=last();
+  $("endTime").textContent=time(last());
+  const difference=from=>run("Rigid").frames.findIndex((f,i)=>{
+    const b=at("Combined",i);
+    return i>=from&&b&&(f.action!==b.action||f.turn!==b.turn);
+  });
+  const first=difference(0),after=difference(data.clear);
+  const missed=run("Combined").frames.findIndex(f=>f.missed>0);
+  const events=[["Enrollment",0],["First drop",missed],["Screen closes",data.hide],["Screen clears",data.clear],
+    ["First different action",first],["Different after reveal",after],["Final frame",last()]];
+  events.sort((a,b)=>(a[1]<0?Infinity:a[1])-(b[1]<0?Infinity:b[1]));
+  $("events").replaceChildren();
+  for(const [label,i] of events){
+    if(label==="Different after reveal"&&(after===first||after<0))continue;
+    const btn=add($("events"),"button",label);
+    add(btn,"span",i<0?" · —":" · "+time(i),"stamp");
+    btn.value=i;
+    btn.disabled=i<0||i>last();
+    btn.onclick=()=>move(i);
+  }
+  index=after>=0?after:first>=0?first:Math.min(data.clear,last());
+  timeline();
+  seek(index);
+}
+$("scene").onchange=prepare;
+$("truth").onchange=()=>seek(index);
+$("play").onclick=play;
+$("previous").onclick=()=>move(index-1);
+$("next").onclick=()=>move(index+1);
+scrub.oninput=()=>move(Number(scrub.value));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||/^(SELECT|INPUT|BUTTON|SUMMARY|A)$/.test(e.target.tagName))return;
+  const actions={ArrowLeft:()=>move(index-1),ArrowRight:()=>move(index+1),Home:()=>move(0),End:()=>move(last())," ":play};
+  if(!Object.hasOwn(actions,e.key))return;
+  e.preventDefault();
+  actions[e.key]();
+});
+narrow.addEventListener("change",()=>seek(index));
+$("plot").onchange=timeline;
+new ResizeObserver(timeline).observe($("timeline"));
+options("scene",data.clips.map((c,i)=>{
+  const s=c.case;
+  const variant=s.geometry==="symmetric"?"Assignment "+(s.assignment===1?"A":"B"):capitalize(c.future);
+  const shirts=s.appearance==="equal"?"Identical":capitalize(s.appearance);
+  return [[capitalize(s.geometry),shirts+" shirts",variant,c.arm].join(" · "),i];
+}));
+prepare();
+const panel=()=>data.panels[$("panel").selectedIndex];
+const sensorAxis=()=>$("axis").value==="sensors";
+const ordered=(keys,order)=>[...new Set([...order.filter(k=>keys.includes(k)),...keys])];
+const sensors=()=>ordered(Object.keys(panel().scores),["Rigid","Gait","Depth","Detection","Independent","Combined"]);
+const arms=()=>ordered(Object.keys(panel().scores.Rigid),["Abstain","Observe","No motion","Motion decay"]);
+function selectList(id,keys,selected,fallback){
+  options(id,keys.map(x=>[x,x]));
+  $(id).value=keys.includes(selected)?selected:keys.includes(fallback)?fallback:keys[0];
+}
+function effects(){
+  const compareSensor=$("contrast").value==="sensor"&&panel().versus_rigid;
+  const keys=sensors().filter(k=>!compareSensor||k!=="Rigid");
+  if(keys.join()!==[...$("pairedSensor").options].map(o=>o.value).join()){
+    selectList("pairedSensor",keys,$("pairedSensor").value,"Combined");
+  }
+  const key=$("pairedSensor").value,arm=$("pairedRule").value;
+  $("pairedRuleLabel").hidden=!compareSensor;
+  $("question").textContent=compareSensor?"How much does the sensor change arrivals?":"Does turning for another view help?";
+  const contrast=compareSensor?panel().versus_rigid[key][arm]:null;
+  const rows=contrast?contrast.sessions:panel().effects[key];
+  $("description").textContent=contrast?
+    "For "+arm+", pair each perturbed run with its rigid control. A gain is a clean arrival only with "+key+". A loss is a clean arrival only with Rigid.":
+    "Compare Observe with Abstain on the same paths. A gain is a clean arrival only with Observe. A loss is a clean arrival only with Abstain.";
+  const body=table("effects",["Session",contrast?"Returns":"Episodes","Gains","Losses","Net change",...(contrast?["Rate change"]:[])]);
+  const delta=(a,b)=>a>b?"+"+(a-b):a===b?"0":"−"+(b-a);
+  const points=v=>(v>0?"+":"")+(100*v).toFixed(1)+" pp";
+  let gains=0,losses=0;
+  for(const s of rows){
+    const tr=add(body,"tr");
+    add(tr,"th",s.session).scope="row";
+    const nums=[contrast?s.returns:s.episodes,s.gains,s.losses,delta(s.gains,s.losses)];
+    if(contrast)nums.push(points(s.delta));
+    for(const value of nums)add(tr,"td",value);
+    gains+=s.gains;
+    losses+=s.losses;
+  }
+  if(contrast){
+    $("pairedEffect").textContent="The mean change in clean arrival rate across sessions is "+points(contrast.mean_delta)+
+      " (percentage points). Leaving out one session at a time gives a range from "+points(Math.min(...contrast.leave_one_out))+
+      " to "+points(Math.max(...contrast.leave_one_out))+".";
+    return;
+  }
+  const scores=panel().scores[key],observe=scores.Observe,abstain=scores.Abstain;
+  $("pairedEffect").textContent=key+" · Across "+observe.returns+" returns, Observe records "+observe.clean+
+    " clean arrivals and Abstain records "+abstain.clean+". The net change is "+delta(gains,losses)+
+    " across "+rows.length+" sessions.";
+}
+function compare(){
+  const factor=$("level").value,keys=sensorAxis()?sensors():arms();
+  const rigid=panel().scores.Rigid.Observe,combined=panel().scores.Combined.Observe;
+  $("experiment").textContent="The History policy runs each rigid case once and each perturbed case twice with different seeds. Each rule faces "+
+    rigid.episodes+" rigid episodes and "+combined.episodes+" episodes per perturbed model.";
+  const body=table("scores",[sensorAxis()?"Sensor":"Rule","Clean arrivals","Wrong stops","False stops","Mean exposure","Coverage","Precision","Switches","Reacquired","Mean delay"]);
+  for(const key of keys){
+    const s=sensorAxis()?panel().scores[key][factor]:panel().scores[factor][key];
+    const tr=add(body,"tr",null,key===(sensorAxis()?"Combined":"Observe")?"selected":"");
+    add(tr,"th",key).scope="row";
+    const cell=add(add(tr,"td"),"div",null,"fraction");
+    const bar=add(add(cell,"span",null,"meter"),"span");
+    bar.style.width=s.returns?pct(s.clean/s.returns):"0%";
+    add(cell,"span",s.returns?s.clean+" / "+s.returns:"—");
+    for(const v of [s.wrong_stops+" / "+s.episodes,s.false_stops+" / "+s.episodes,(s.wrong_s/s.episodes).toFixed(3)+" s",pct(s.coverage),
+      pct(s.precision),s.identity_switches,s.recovered+" / "+s.returns,s.recovery_s==null?"—":s.recovery_s.toFixed(2)+" s"])add(tr,"td",v);
+  }
+  if(!sensorAxis()&&[...$("pairedSensor").options].some(o=>o.value===factor))$("pairedSensor").value=factor;
+  if(sensorAxis())$("pairedRule").value=factor;
+  effects();
+}
+function changeAxis(){
+  $("factor").textContent=sensorAxis()?"Identity rule":"Sensor model";
+  selectList("level",sensorAxis()?arms():sensors(),$("level").value,sensorAxis()?"Observe":$("pairedSensor").value);
+  compare();
+}
+function changePanel(){
+  $("referenceLabel").hidden=!panel().versus_rigid;
+  selectList("pairedRule",arms(),$("pairedRule").value,"Observe");
+  selectList("pairedSensor",sensors(),$("pairedSensor").value,"Combined");
+  changeAxis();
+}
+options("panel",data.panels.map((p,i)=>[p.name,i]));
+$("panel").onchange=changePanel;
+$("axis").onchange=changeAxis;
+$("level").onchange=compare;
+$("contrast").onchange=$("pairedRule").onchange=$("pairedSensor").onchange=effects;
+changePanel();
+function calibration(){
+  const signal=data.sections[$("signal").selectedIndex];
+  $("source").textContent=signal.source;
+  const hasControl=signal.rows.every(r=>r.independent!=null);
+  $("baselineLabel").hidden=!hasControl;
+  const independent=hasControl&&$("baseline").value==="independent";
+  const reference=independent?"Independent":"Ideal";
+  const body=table("differences",["Measurement","Held out",reference,"Modeled",reference+" gap","Modeled gap","Closer model"]);
+  let closer=0,further=0,total=0;
+  for(const row of signal.rows){
+    const {metric,unit,observed,simulated}=row;
+    const ideal=independent?row.independent:row.ideal;
+    const tr=add(body,"tr");
+    add(tr,"th",metric+(unit?" ("+unit+")":"")).scope="row";
+    const gap=v=>v==null||observed==null?null:Math.abs(v-observed);
+    const a=gap(ideal),b=gap(simulated);
+    const decimals=[observed,ideal,simulated,a,b].some(v=>v!=null&&v!==0&&Math.abs(v)<.01)?5:3;
+    const show=v=>v==null?"—":String(Number(v.toFixed(decimals)));
+    for(const v of [observed,ideal,simulated,a,b])add(tr,"td",show(v));
+    const value=add(tr,"td");
+    if(a==null||b==null){
+      value.textContent="—";
+      continue;
+    }
+    total++;
+    const tie=Math.abs(a-b)<1e-12;
+    if(!tie&&b<a)closer++;
+    if(!tie&&b>a)further++;
+    add(value,"span",tie?"Equal":b<a?"Modeled":reference,"badge "+(tie?"":b<a?"pass":"fail"));
+  }
+  $("caption").textContent="The modeled sensor is closer on "+closer+" of "+total+
+    " comparable measurements. The "+reference.toLowerCase()+" model is closer on "+further+
+    ". Both models have the same gap on "+(total-closer-further)+".";
+}
+options("signal",data.sections.map((s,i)=>[s.name,i]));
+$("signal").onchange=$("baseline").onchange=calibration;
+calibration();
+</script>
+</body>
+</html>
