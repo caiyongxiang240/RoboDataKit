@@ -131,6 +131,27 @@ For a separate measurement on annotated video, [prepare the two recordings and d
 python examples/identity_lab.py lab26-camera --weights lab26-camera/ssdlite.pth --hota --output lab35-camera.json
 ```
 
+## Test identity decisions with measured sensor errors
+
+The [sensor study](../FIDELITY.md) asks whether turning for another view still helps when the camera tilts with each step. The [plan](fidelity.json) uses published profiles of [body motion](../reference/fidelity-motion.json), [detection errors](../reference/fidelity-detector.json) and [depth errors](../reference/fidelity-depth.json). Run the study from the repository root with a new output directory.
+
+```bash
+python -m pip install '.[benchmark]'
+robodatakit fidelity-study examples/fidelity.json --profiles reference --output lab36 --workers 3
+robodatakit fidelity-verify lab36 --reference reference/fidelity.json --workers 3
+```
+
+Open `lab36/report.html`. In **Replay**, follow the same scene under **Rigid camera** and **Combined model**. In **Policies**, compare **Observe** with **Abstain** on familiar paths and then on new paths. In **Calibration**, compare each simulated measurement with the corresponding held-out observation.
+
+A closed-loop comparison lets the robot move differently after the first disagreement. To isolate the effect on measurements, render episode 32 twice along its saved path. The original sensor samples detection errors independently over time. The second command uses the combined model, which can repeat a miss or a box displacement across consecutive images.
+
+```bash
+robodatakit fidelity-render lab36 --episode 32 --output lab36-frames
+robodatakit fidelity-render lab36 --episode 32 --sensor Combined --output lab36-combined
+```
+
+Compare the detections at matching timestamps in `measurements.json`. Each detection carries a range estimate after the depth model applies its error. The arrays in `images.npz` contain the color images and ideal range images. These stay identical across the two renders because the camera follows the same path with the same tilt.
+
 ## Prepare a training set
 
 The optional packages in the table correspond to installation extras. For example, `python -m pip install ".[replay]"` installs the video reader. Each chapter gives a complete command sequence starting with its input generator.
