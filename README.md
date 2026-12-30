@@ -120,6 +120,8 @@ Once the timer expires, which way should the robot turn? [Replay the same crossi
 
 What if two people wearing the same shirt come into view? [Compare waiting with turning for another look](examples/README.md#decide-whom-to-follow-after-an-interruption). The replay shows which observations let the robot identify the person it was following.
 
+Does the robot still recognize the person when the camera moves with each step? [Change the sensor model](examples/README.md#test-identity-decisions-with-measured-sensor-errors) and follow a missed detection from the camera view to the next command.
+
 ## Experimental results
 
 ### Does camera timing affect grasp success?
@@ -165,6 +167,7 @@ Open `lab14/reference/report.html`. Select **ACT**, **Standard**, and **Camera l
 | [Policy search under a fixed budget](SEARCH.md) | On 24 validation pairs, a timer found by random search reached the returning person without approaching a distractor in 18 cases. The original policy and each finalist proposed by the language model did so in 12. Each met the search deadline on all 24 departures. |
 | [Active perception and policy memory](ACTIVE.md) | With fixed steering and no inference delay, the selected timer produced 60 clean arrivals in 72 trials. Choosing the turn direction from recent sightings raised the count to 66. All six gains came from one of four validation sessions. Adaptive timing reduced the mean time to turn after departure from 3.10 to 1.975 seconds. |
 | [Identity uncertainty and target re-identification](REID.md) | At a confidence threshold of 0.70, turning for another view raised clean arrivals from 12 to 24 in 44 simulated returns. All 12 gains came from people near the edge of the camera view. Across all 80 primary episodes, the robot accepted matches in 19.5% of frames with detections from screen closure onward, below the 20% coverage requirement. |
+| [Sensor modeling and simulation fidelity](FIDELITY.md) | On new paths, active observation produced 19 clean arrivals in 32 simulated returns with camera tilt alone. With detection and depth errors added, the robot detected the target in all 32 returns, confirmed its identity in nine and completed no arrivals. |
 | [Reviewed corrections](FEEDBACK.md) | After retraining with reviewed corrections, mean absolute command error fell from 0.1415 to 0.0597 radians across two held-out synthetic sessions. |
 
 ## Contributing

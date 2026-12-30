@@ -1,5 +1,11 @@
 # Release history
 
+## 3.6.0
+
+- [Sensor modeling and simulation fidelity](FIDELITY.md) adds `fidelity-study`. Compare four identity rules on familiar and new paths as camera motion, detection errors and depth errors change the observations.
+- The offline report compares simulated measurements with held-out recordings and shows paired decisions under a rigid camera and the combined sensor model. `fidelity-verify` replays the study and checks its [reference results](reference/fidelity.json).
+- `fidelity-render` reconstructs color images, ideal range images and detections along a recorded trajectory. Change the sensor model while keeping the robot poses fixed.
+
 ## 3.5.0
 
 - [Identity uncertainty and target re-identification](REID.md) adds `reid-study`. The robot can leave a person unmatched and turn to gather evidence. The offline viewer shows how each detection contributes to the identity decision and the next command.

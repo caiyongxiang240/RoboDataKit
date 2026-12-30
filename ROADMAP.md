@@ -50,8 +50,10 @@ The [v3.4 active perception study](ACTIVE.md) breaks ties between timers by coun
 
 The [v3.5 identity study](REID.md) places a second person on the path the robot expects the target to follow. The robot can wait or turn for a second view when the evidence is uncertain. At the primary confidence threshold of 0.70, turning adds 12 clean arrivals in 44 returns. All 12 gains occur when the target returns near the edge of the image. When two people exchange places behind a screen and the camera views remain identical, the robot leaves the identity unresolved.
 
+The [v3.6 sensor study](FIDELITY.md) asks how much these gains depend on the camera. It fits camera motion to a recorded walk, measures detection errors on annotated video and estimates depth errors against a checkerboard. It then tests the same identity rules under each sensor model and on two new paths.
+
 ## Next research question
 
-How much do those gains depend on the camera model? Render the same recorded paths with measured camera motion, then compare the resulting detection gaps and range errors with annotated video. Replay the policy with each sensor model to test whether the same decisions still improve recovery.
+Can the robot preserve identity across a longer task? The proposed v3.7 study links search, approach, following and inspection in one episode. Track how a missed sighting during one stage affects the next and measure whether the robot can recover before the task ends.
 
 [Guide](GUIDE.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

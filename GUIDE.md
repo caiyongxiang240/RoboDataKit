@@ -114,6 +114,10 @@ A person disappears on the left and continues walking to the right behind the sc
 
 The next image may show someone else in the predicted position. [v3.5 · Identity uncertainty and target re-identification](REID.md) compares each person’s appearance, motion and depth with the robot’s earlier observations. Follow a case where turning brings the intended person back into view, then try a crossing where the camera cannot distinguish two possible identities.
 
+## Does the decision survive a change of sensors?
+
+Each step tilts the camera. A detector can lose the person for several frames, and a depth reading can shift the predicted position. [v3.6 · Sensor modeling and simulation fidelity](FIDELITY.md) measures these effects in recordings. Compare the fitted models with separate observations, then follow the same identity rules through familiar crossings and two new paths.
+
 ## Reproduce the SO-101 investigation
 
 Start from the repository root on macOS or Linux with Python 3.12. The first download retrieves the numeric tables and two camera streams. For a local introduction, start with the [three synthetic episodes](AUDIT.md). Choose new output paths on subsequent runs.
@@ -180,5 +184,6 @@ The dry run merges three decisions into two affected frames. One frame of paddin
 | [Policy search](SEARCH.md) | One grid, three random searches and three adaptive searches with 12 proposals each | [Replay the proposals](examples/README.md#choose-a-recovery-timer), compare the number of simulations each search reuses and check the validation decision. |
 | [Active perception and policy memory](ACTIVE.md) | Ten policies on 72 validation pairs across four sessions | [Replay a turn](examples/README.md#choose-when-and-where-to-turn), compare it with the predicted direction and check when the robot first receives evidence of a return. |
 | [Identity uncertainty and target re-identification](REID.md) | Two policies and 13 selection rules on 80 primary episodes and 72 depth challenges | [Replay an uncertain match](examples/README.md#decide-whom-to-follow-after-an-interruption) and compare the cost of following the wrong person with the cost of declining a correct match. |
+| [Sensor modeling and simulation fidelity](FIDELITY.md) | Four identity rules under six sensor conditions | [Reconstruct an episode](examples/README.md#test-identity-decisions-with-measured-sensor-errors) at fixed robot poses. Compare the measurements with a closed-loop run where each command changes the next view. |
 
 [Command reference](docs/README.md) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
