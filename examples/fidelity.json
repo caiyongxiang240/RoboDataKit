@@ -1,0 +1,11 @@
+{
+  "format": "robodatakit.fidelity/1",
+  "identity": "reid.json",
+  "seeds": [36, 136],
+  "sessions": [
+    {"session": "quay-a", "distance": 3.29, "turn": -1},
+    {"session": "quay-b", "distance": 3.44, "turn": 1},
+    {"session": "quay-c", "distance": 3.59, "turn": 1},
+    {"session": "quay-d", "distance": 3.79, "turn": -1}
+  ]
+}

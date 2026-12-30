@@ -324,4 +324,6 @@ The [runner](robodatakit/reid_runs.py) assigns a complete pair to one worker. It
 
 The most informative comparison is between Edge and Intercept. When the person continues moving, the predicted direction helps the camera acquire new evidence. When the person reverses course, giving that prediction too much weight can override a strong visual match. The experiment separates **where to look** from **whom to follow** so that each decision can improve independently.
 
+Even when the robot holds its heading, each step can tilt the camera. The [next study](FIDELITY.md) models that motion from recorded walks and measures how detection and depth errors affect the same identity decisions.
+
 [Previous study](ACTIVE.md) · [Examples](examples/README.md#decide-whom-to-follow-after-an-interruption) · [Guide](GUIDE.md) · [Command reference](docs/README.md)
